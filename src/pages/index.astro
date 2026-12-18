@@ -1,0 +1,44 @@
+---
+import Base from '../layouts/Base.astro';
+import PrayerTimes from '../components/PrayerTimes.astro';
+import site from '../data/site.json';
+---
+<Base>
+  <section class="hero">
+    <p class="eyebrow">Assalamu alaikum</p>
+    <h1>Islamic Center of Aubrey</h1>
+    <p>A place of worship, learning and community support in Aubrey, Texas.</p>
+  </section>
+
+  <PrayerTimes />
+
+  <a class="card ramadan" href="/ramadan/">
+    <p class="eyebrow">Ramadan 1448</p>
+    <h2>Ramadan is expected to begin around February 8</h2>
+    <p>Taraweeh, iftar, Zakat-ul-Fitr and Eid details. The start date depends on the moon sighting.</p>
+    <span class="link">Ramadan details</span>
+  </a>
+
+  <section class="card">
+    <h2>Jumuah</h2>
+    <div class="grid2">
+      {site.jumuah.map((j) => <div class="slot"><p class="muted small">{j.label}</p><p>Khutbah <strong>{j.khutbah}</strong></p><p>Salah <strong>{j.salah}</strong></p></div>)}
+    </div>
+    <p class="small"><a href="/jumuah-prayers/">Parking guidance</a> · Please leave promptly after the first Jumuah.</p>
+  </section>
+
+  <nav class="quick" aria-label="Popular">
+    <a href={site.donate}><strong>Donate</strong><span>Sadaqa, Zakat, operations</span></a>
+    <a href="/events/"><strong>Events</strong><span>Upcoming programs</span></a>
+    <a href="/education/"><strong>Education</strong><span>Maktab, Sunday School, Hifz</span></a>
+    <a href="/prayer-services/"><strong>Services</strong><span>Nikah, counseling, support</span></a>
+    <a href="/get-involved/"><strong>Volunteer</strong><span>Join a committee</span></a>
+    <a href={site.social.WhatsApp}><strong>WhatsApp</strong><span>Community updates</span></a>
+  </nav>
+
+  <section class="card">
+    <h2>Visit us</h2>
+    <p><a href={site.maps}>{site.address}</a></p>
+    <p><a class="btn" href={site.maps}>Directions</a> <a class="btn ghost" href={`tel:${site.phone.replace(/\D/g,'')}`}>Call</a></p>
+  </section>
+</Base>

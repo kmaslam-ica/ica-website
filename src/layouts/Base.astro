@@ -1,0 +1,40 @@
+---
+import site from '../data/site.json';
+const { title, description = 'Prayer times, Jumuah, events and services at the Islamic Center of Aubrey, Texas.' } = Astro.props;
+const nav = [
+  ['Prayer times', '/#prayer-times'], ['Ramadan', '/ramadan/'], ['Jumuah', '/jumuah-prayers/'], ['Events', '/events/'],
+  ['Education', '/education/'], ['Services', '/prayer-services/'], ['About', '/about-us/'], ['Get involved', '/get-involved/'],
+  ['Membership', '/membership/'], ['Contact', '/contact/'],
+];
+const path = Astro.url.pathname;
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b5d4b" />
+  <title>{title ? `${title} | ${site.name}` : site.name}</title>
+  <meta name="description" content={description} />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="/"><img src="/favicon.svg" alt="" width="32" height="32" /><span>Islamic Center<br/>of Aubrey</span></a>
+    <details class="menu">
+      <summary aria-label="Menu">Menu</summary>
+      <nav><ul>{nav.map(([l, h]) => <li><a href={h} aria-current={path === h ? 'page' : undefined}>{l}</a></li>)}</ul></nav>
+    </details>
+  </header>
+  <main><slot /></main>
+  <footer class="foot">
+    <p><strong>{site.name}</strong><br/><a href={site.maps}>{site.address}</a><br/><a href={`tel:${site.phone.replace(/\D/g,'')}`}>{site.phone}</a> · <a href={`mailto:${site.email}`}>{site.email}</a></p>
+    <p class="social">{Object.entries(site.social).map(([k, v]) => <a href={v}>{k}</a>)}</p>
+    <p class="small"><a href="/privacy/">Privacy</a> · <a href="/terms/">Terms</a> · <a href="/bylaws/">Bylaws</a> · A 501(c)(3) nonprofit</p>
+  </footer>
+  <nav class="tabbar" aria-label="Quick links">
+    <a href="/#prayer-times">Prayer</a><a href="/events/">Events</a><a class="give" href={site.donate}>Donate</a><a href="/contact/">Contact</a>
+  </nav>
+</body>
+</html>

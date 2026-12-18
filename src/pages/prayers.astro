@@ -1,0 +1,13 @@
+---
+import Base from '../layouts/Base.astro';
+import PrayerTimes from '../components/PrayerTimes.astro';
+---
+<Base title="Prayer times">
+  <PrayerTimes />
+  <section class="card">
+    <h2>Monthly timetable</h2>
+    <p>The full month will appear here from Masjidal once the live feed is connected. Until then, use the current monthly schedule.</p>
+    <p><a class="btn" href="https://timing.athanplus.com/masjid/widgets/monthly?theme=4&masjid_id=DAgkYeA0">Open monthly schedule</a></p>
+  </section>
+  <section class="card"><h2>Jumuah</h2><p>Two Jumuah prayers every Friday. <a href="/jumuah-prayers/">Times and parking</a>.</p></section>
+</Base>

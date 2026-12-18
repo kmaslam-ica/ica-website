@@ -1,0 +1,19 @@
+{
+  "name": "Islamic Center of Aubrey",
+  "short": "ICA",
+  "phone": "(469) 200-2131",
+  "email": "contact@aubreymasjid.org",
+  "address": "26875 US Highway 380 Suite #100, Aubrey, TX 76227",
+  "maps": "https://www.google.com/maps/search/?api=1&query=26875+US+Highway+380+Suite+100+Aubrey+TX+76227",
+  "donate": "https://payments.madinaapps.com/aubreymasjid/all",
+  "social": {
+    "WhatsApp": "https://chat.whatsapp.com/HEF8OsVXUEU65dD7Cazsa9",
+    "YouTube": "https://www.youtube.com/channel/UCGAPGRySCEb891dttJAEskg",
+    "Instagram": "https://www.instagram.com/islamiccenterofaubrey/",
+    "Facebook": "https://www.facebook.com/islamiccenterofaubrey/"
+  },
+  "jumuah": [
+    { "label": "1st Jumuah", "khutbah": "1:35 PM", "salah": "1:50 PM" },
+    { "label": "2nd Jumuah", "khutbah": "2:30 PM", "salah": "2:45 PM" }
+  ]
+}

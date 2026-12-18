@@ -1,0 +1,17 @@
+---
+import t from '../data/prayer-times.sample.json';
+---
+<section id="prayer-times" class="card prayer">
+  <div class="prayer-head">
+    <div><h2>Prayer times</h2><p class="muted">{t.date} · {t.hijri}</p></div>
+    <a class="btn ghost" href="/prayers/">Monthly</a>
+  </div>
+  {t.sample && <p class="note">Sample times for the preview. The live site shows today's times from Masjidal.</p>}
+  <table>
+    <thead><tr><th scope="col">Prayer</th><th scope="col">Adhan</th><th scope="col">Iqamah</th></tr></thead>
+    <tbody>
+      {t.prayers.map((p) => <tr data-prayer={p.name}><th scope="row">{p.name}</th><td>{p.adhan}</td><td><strong>{p.iqamah}</strong></td></tr>)}
+    </tbody>
+  </table>
+  <p class="muted small">Sunrise {t.sunrise}</p>
+</section>

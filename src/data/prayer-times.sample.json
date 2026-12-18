@@ -1,0 +1,13 @@
+{
+  "sample": true,
+  "date": "Friday, December 18",
+  "hijri": "Jumada al-Akhirah 1448",
+  "sunrise": "7:23 AM",
+  "prayers": [
+    { "name": "Fajr", "adhan": "6:12 AM", "iqamah": "6:30 AM" },
+    { "name": "Dhuhr", "adhan": "12:22 PM", "iqamah": "1:30 PM" },
+    { "name": "Asr", "adhan": "3:08 PM", "iqamah": "3:45 PM" },
+    { "name": "Maghrib", "adhan": "5:26 PM", "iqamah": "5:31 PM" },
+    { "name": "Isha", "adhan": "6:45 PM", "iqamah": "8:00 PM" }
+  ]
+}
