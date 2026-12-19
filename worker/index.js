@@ -99,8 +99,11 @@ function renderMonth(days, today) {
       date = new Date((Number.isNaN(t) ? Date.parse(`${today}T12:00:00Z`) + n * 864e5 : t + 12 * 36e5)).toISOString().slice(0, 10);
     }
     const d = new Date(`${date}T12:00:00Z`);
-    const cells = PRAYERS.map((p) => { const a = fmt(pick(pairs, p, false)).replace(/ [AP]M/, ''); const i = fmt(pick(pairs, p, true)).replace(/ [AP]M/, ''); return `<td><strong>${esc(i || a)}</strong>${i && a ? `<span>${esc(a)}</span>` : ''}</td>`; }).join('');
+    let cells = PRAYERS.map((p) => { const a = fmt(pick(pairs, p, false)).replace(/ [AP]M/, ''); const i = fmt(pick(pairs, p, true)).replace(/ [AP]M/, ''); return `<td><strong>${esc(i || a)}</strong>${i && a ? `<span>${esc(a)}</span>` : ''}</td>`; }).join('');
     const fri = d.getUTCDay() === 5 ? ' class="is-fri"' : '';
+    // Fridays: the Dhuhr column shows the Jumuah times instead.
+    const jum = pairs.filter(([p, v]) => /jumm?ah\d/.test(p) && v && !/n\/a/i.test(String(v))).map(([, v]) => fmt(v).replace(/ [AP]M/, ''));
+    if (fri && jum.length) cells = cells.split('</td>').map((c, i) => (i === 1 ? `<td><strong>${esc(jum.join(' · '))}</strong><span>Jumuah</span>` : c)).join('</td>');
     return `<tr${date === today ? ' class="is-today" aria-current="date"' : fri}><th scope="row">${wd.format(d)}<span>${md.format(d)}</span></th>${cells}</tr>`;
   }).join('\n');
   if (!body.trim()) return '';
@@ -223,7 +226,6 @@ export default {
           const end = new Date(Date.parse(`${date}T12:00:00Z`) + 29 * 864e5).toISOString().slice(0, 10);
           const mdata = await fetchTimings(env, ctx, date, end);
           const html = renderMonth(findDays(mdata) || [], date);
-          console.log('month days', (findDays(mdata) || []).length, html.length);
           if (html) rw.on('section#month-times', { element(el) { el.setInnerContent(html, { html: true }); } });
         } catch (e) { console.error('month times', e); }
       }
