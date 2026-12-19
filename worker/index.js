@@ -248,7 +248,7 @@ export default {
       const on = (sel, html) => { if (html) rw.on(sel, { element(el) { el.setInnerContent(html, { html: true }); el.removeAttribute('hidden'); } }); };
       on('#live-banner', renderLiveBanner(live));
       on('#live-stream', renderLive(live));
-      on('#latest-videos', renderVideos(vids, path === '/' ? 3 : 9));
+      on('#latest-videos', renderVideos(vids, path === '/' ? 3 : 8));
       on('#insta-feed', renderInstagram(ig));
     }
     return rw.transform(new Response(res.body, res));
