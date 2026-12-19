@@ -1,0 +1,9 @@
+---
+import Base from '../layouts/Base.astro';
+import Form from '../components/Form.astro';
+import { Content, frontmatter } from '../content/contact.md';
+---
+<Base title={frontmatter.title}>
+  <article class="prose"><Content /></article>
+  <Form id="contact" />
+</Base>

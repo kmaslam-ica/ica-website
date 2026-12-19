@@ -9,7 +9,8 @@ url: https://www.aubreymasjid.org/get-involved/
 
 ## Get Involved
 
-> This form will be rebuilt in the new site.
+Volunteers keep ICA running. Pick the committees you would like to help, and the committee lead will contact you.
+
 
 ## Committees & Opportunities
 
@@ -36,7 +37,3 @@ Ensures all ICA facilities are safe, clean, and well-maintained, coordinating re
 ### IT
 
 Manages ICA’s technology infrastructure, including the website, livestreams, and internal systems that support communication, security, and operational efficiency.
-
-## showcase your specialization
-
-> This form will be rebuilt in the new site.

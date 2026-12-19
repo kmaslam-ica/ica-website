@@ -1,0 +1,60 @@
+{
+  "contact": {
+    "title": "Send us a message",
+    "notify": "contact@aubreymasjid.org",
+    "subject": "Website contact form",
+    "submit": "Send message",
+    "fields": [
+      { "name": "name", "label": "Name", "type": "text", "required": true, "autocomplete": "name" },
+      { "name": "email", "label": "Email", "type": "email", "required": true, "autocomplete": "email" },
+      { "name": "phone", "label": "Phone", "type": "tel", "autocomplete": "tel" },
+      { "name": "message", "label": "Message", "type": "textarea", "required": true }
+    ]
+  },
+  "volunteer": {
+    "title": "Join a committee",
+    "notify": "contact@aubreymasjid.org",
+    "subject": "Get Involved: committee interest",
+    "submit": "Sign me up",
+    "fields": [
+      { "name": "name", "label": "Name", "type": "text", "required": true, "autocomplete": "name" },
+      { "name": "email", "label": "Email", "type": "email", "required": true, "autocomplete": "email" },
+      { "name": "phone", "label": "Phone", "type": "tel", "autocomplete": "tel" },
+      { "name": "committees", "label": "Committees you are interested in", "type": "checkboxes", "required": true,
+        "options": ["Physical Security", "Events", "Social Services", "Donations", "Business & Strategy", "Maintenance", "IT"] },
+      { "name": "message", "label": "Anything else we should know?", "type": "textarea" }
+    ]
+  },
+  "specialization": {
+    "title": "Share your specialization",
+    "notify": "contact@aubreymasjid.org",
+    "subject": "Get Involved: specialization",
+    "submit": "Submit",
+    "fields": [
+      { "name": "name", "label": "Name", "type": "text", "required": true, "autocomplete": "name" },
+      { "name": "email", "label": "Email", "type": "email", "required": true, "autocomplete": "email" },
+      { "name": "phone", "label": "Phone", "type": "tel", "autocomplete": "tel" },
+      { "name": "specialty", "label": "Your specialty", "type": "text", "required": true },
+      { "name": "portfolio", "label": "Portfolio or LinkedIn link", "type": "url" },
+      { "name": "message", "label": "How would you like to help?", "type": "textarea" }
+    ]
+  },
+  "pledge": {
+    "title": "Pledge form",
+    "notify": "contact@aubreymasjid.org",
+    "subject": "Fundraiser pledge",
+    "submit": "Submit pledge",
+    "fields": [
+      { "name": "name", "label": "Full name", "type": "text", "required": true, "autocomplete": "name" },
+      { "name": "email", "label": "Email", "type": "email", "required": true, "autocomplete": "email" },
+      { "name": "phone", "label": "Phone", "type": "tel", "required": true, "autocomplete": "tel" },
+      { "name": "honor", "label": "In honor or memory of (optional)", "type": "text" },
+      { "name": "address", "label": "Street address", "type": "text", "autocomplete": "street-address" },
+      { "name": "city", "label": "City", "type": "text", "autocomplete": "address-level2" },
+      { "name": "state", "label": "State", "type": "text", "autocomplete": "address-level1", "default": "TX" },
+      { "name": "zip", "label": "ZIP code", "type": "text", "autocomplete": "postal-code", "inputmode": "numeric" },
+      { "name": "amount", "label": "Pledge amount", "type": "radio", "required": true, "options": ["$10,000", "$5,000", "$2,500", "$1,000", "Other"] },
+      { "name": "other_amount", "label": "Other amount (USD)", "type": "number", "min": 1 }
+    ]
+  }
+}

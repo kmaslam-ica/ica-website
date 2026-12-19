@@ -11,7 +11,7 @@ url: https://www.aubreymasjid.org/fundraiser/
 
 [Tickets](#fr-tickets)
 
-[Pledge Form](#fr-pledge)
+[Pledge Form](#pledge)
 
 [Donate Now](/expansion)
 
@@ -28,4 +28,3 @@ where children learn Quran, families connect, and neighbors are welcomed. Togeth
 
 ### Pledge Form
 
-> This form will be rebuilt in the new site.

@@ -23,7 +23,3 @@ contact@aubreymasjid.org
 
 26875 US Highway 380 Suite #100,
 Aubrey, TX 76227
-
-## Get In Touch
-
-> This form will be rebuilt in the new site.

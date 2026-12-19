@@ -1,3 +1,4 @@
+import FORMS from '../src/data/forms.json';
 // Cloudflare Worker: serves the static Astro build and fills in live prayer times.
 const TZ = 'America/Chicago';
 const PRAYERS = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
@@ -80,10 +81,58 @@ ${rows.map((r) => `<tr><th scope="row">${r.name}</th><td>${esc(r.adhan)}</td><td
 </tbody></table>${sunrise ? `<p class="muted small">Sunrise ${esc(sunrise)}</p>` : ''}`;
 }
 
+
+// ---------- Forms ----------
+const FROM = 'ICA Website <website@aubreymasjid.org>';
+
+function page(title, body, status = 200) {
+  return new Response(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(title)}</title><link rel="stylesheet" href="/styles.css"></head><body><main><section class="card"><h1>${esc(title)}</h1>${body}<p><a class="btn" href="javascript:history.back()">Go back</a></p></section></main></body></html>`, { status, headers: { 'content-type': 'text/html; charset=utf-8' } });
+}
+
+async function handleForm(request, env, ctx, id) {
+  const def = FORMS[id];
+  if (!def) return new Response('Not found', { status: 404 });
+  if (request.method !== 'POST') return Response.redirect(new URL('/', request.url), 303);
+  const fd = await request.formData();
+  if ((fd.get('website') || '').toString().trim()) return Response.redirect(new URL('/thanks/', request.url), 303); // honeypot
+  const data = {};
+  const missing = [];
+  for (const f of def.fields) {
+    let v = f.type === 'checkboxes' ? fd.getAll(f.name).map(String).filter((x) => f.options.includes(x)) : (fd.get(f.name) || '').toString().trim();
+    if (typeof v === 'string') v = v.slice(0, f.type === 'textarea' ? 5000 : 300);
+    if (f.type === 'radio' && v && !f.options.includes(v)) v = '';
+    if (f.required && (!v || (Array.isArray(v) && !v.length))) missing.push(f.label);
+    data[f.name] = v;
+  }
+  if (data.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email)) missing.push('a valid email');
+  if (missing.length) return page('Please complete the form', `<p>Missing: ${missing.map(esc).join(', ')}.</p>`, 400);
+
+  let rowId = null;
+  if (env.DB) {
+    const r = await env.DB.prepare('INSERT INTO submissions (form, name, email, phone, data, ip_country) VALUES (?, ?, ?, ?, ?, ?) RETURNING id')
+      .bind(id, data.name || null, data.email || null, data.phone || null, JSON.stringify(data), request.cf?.country || null).first();
+    rowId = r?.id ?? null;
+  }
+  if (env.EMAIL) {
+    const lines = def.fields.map((f) => `${f.label}: ${Array.isArray(data[f.name]) ? data[f.name].join(', ') : data[f.name] || '-'}`);
+    ctx.waitUntil((async () => {
+      try {
+        await env.EMAIL.send({ from: FROM, to: def.notify, replyTo: data.email || undefined, subject: `${def.subject}${data.name ? ' from ' + data.name : ''}`, text: lines.join('\n') + `\n\nSubmitted on aubreymasjid.org${rowId ? ' (entry #' + rowId + ')' : ''}.` });
+        if (env.DB && rowId) await env.DB.prepare('UPDATE submissions SET emailed = 1 WHERE id = ?').bind(rowId).run();
+      } catch (e) { console.error('form email failed', e); }
+    })());
+  }
+  return Response.redirect(new URL('/thanks/', request.url), 303);
+}
+
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     const date = todayISO();
+
+    const m = url.pathname.match(/^\/api\/forms\/([a-z-]+)\/?$/);
+    if (m) return handleForm(request, env, ctx, m[1]);
+    if (url.pathname.startsWith('/api/')) return new Response('Not found', { status: 404 });
 
     const res = await env.ASSETS.fetch(request);
     const isPrayerPage = url.pathname === '/' || url.pathname === '/prayers/';
