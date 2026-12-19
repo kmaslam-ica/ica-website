@@ -153,11 +153,14 @@ const linkify = (t) => esc(t).replace(/(https:\/\/[^\s<]+)/g, '<a href="$1">$1</
 function renderEvents(list) {
   if (!list.length) return '<p class="card">No events are scheduled in the next two months. Check back soon.</p>';
   let html = '', last = '';
+  const seen = new Set();
   for (const e of list.slice(0, 40)) {
     const d = e.start.slice(0, 10);
     if (d !== last) { html += `<h2 class="ev-day">${esc(dayLabel(d))}</h2>`; last = d; }
     const x = new Date(`${d}T12:00:00Z`);
-    const desc = (e.description || '').replace(/<[^>]+>/g, ' ').trim();
+    const key = e.uid || e.summary;
+    const desc = seen.has(key) ? '' : (e.description || '').replace(/<[^>]+>/g, ' ').replace(/\*App-[A-Za-z]+\*/g, '').trim();
+    seen.add(key);
     html += `<article class="card ev"><div class="date"><span>${MON[x.getUTCMonth()]}</span><b>${x.getUTCDate()}</b></div><div><h3>${esc(e.summary || 'Event')}</h3><p class="muted">${esc(when(e))}</p>${e.location ? `<p class="small"><a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(e.location)}">${esc(e.location)}</a></p>` : ''}${desc ? `<p class="small">${linkify(desc.slice(0, 400))}${desc.length > 400 ? '…' : ''}</p>` : ''}</div></article>`;
   }
   return html;
