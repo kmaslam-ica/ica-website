@@ -1,37 +1,37 @@
-/* Design tokens. Brand colours come from the ICA crescent logo: deep purple and gold.
-   Flat colour fields, white ground, one readable typeface (Lexend) for all ages. */
+/* Design tokens. Apple-like restraint: white and light grey fields, near-black text,
+   the logo purple for links and buttons, gold kept for one or two accents. */
 :root {
   --bg: #ffffff;
-  --tint: #f5f2f9;          /* quiet alternate band */
+  --tint: #f5f5f7;          /* Apple light grey field */
   --gold-soft: #fdf3dc;
-  --ink: #1b1724;
-  --ink-2: #3a3547;
-  --muted: #5d5868;
-  --line: #e4dfea;
-  --line-2: #cfc7da;
-  --plum: #351760;          /* dominant brand field */
-  --plum-2: #26104a;        /* footer */
-  --purple: #5e2b97;        /* logo purple: buttons and links */
+  --ink: #1d1d1f;
+  --ink-2: #424245;
+  --muted: #6e6e73;
+  --line: #d2d2d7;
+  --line-2: #c7c7cc;
+  --plum: #2a1246;          /* dark panel */
+  --plum-2: #1a0b2e;
+  --purple: #5e2b97;        /* logo purple: links and buttons */
   --purple-2: #4a1f7a;
-  --gold: #f5b324;          /* logo gold: the one sharp accent */
+  --gold: #f5b324;          /* logo gold */
   --on-plum: #ffffff;
-  --on-plum-2: #d9cdea;
+  --on-plum-2: #c9bedb;
   --note: #fff4d6;
   --note-ink: #5c4300;
   --error: #b3261e;
 
-  --font: "Lexend", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --fs-sm: 0.9375rem;       /* 15px */
-  --fs: 1.0625rem;          /* 17px body */
+  --font: "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+  --fs-sm: 0.9375rem;
+  --fs: 1.0625rem;          /* 17px, like Apple body copy */
   --fs-lg: 1.1875rem;
-  --fs-xl: 1.375rem;
-  --fs-h3: 1.25rem;
-  --fs-h2: clamp(1.625rem, 1.3rem + 1.2vw, 2.25rem);
-  --fs-h1: clamp(2.125rem, 1.6rem + 2.4vw, 3.25rem);
+  --fs-xl: 1.5rem;
+  --fs-h3: 1.3125rem;
+  --fs-h2: clamp(2rem, 1.5rem + 2vw, 3rem);
+  --fs-h1: clamp(2.5rem, 1.6rem + 4vw, 4.5rem);
 
-  --s1: 0.5rem; --s2: 0.75rem; --s3: 1rem; --s4: 1.5rem; --s5: 2rem; --s6: 3rem; --s7: 4rem;
-  --band: clamp(2.5rem, 1.8rem + 3vw, 4.5rem);
-  --r: 10px;
-  --tap: 50px;
-  --max: 1240px;
+  --s1: 0.5rem; --s2: 0.75rem; --s3: 1rem; --s4: 1.5rem; --s5: 2rem; --s6: 3rem; --s7: 4.5rem;
+  --band: clamp(3rem, 2rem + 4vw, 6rem);
+  --r: 18px;
+  --tap: 48px;
+  --max: 1100px;
 }
