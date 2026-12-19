@@ -90,10 +90,14 @@ ${rows.map((r) => `<tr><th scope="row">${r.name}</th><td>${esc(r.adhan)}</td><td
 function renderMonth(days, today) {
   const wd = new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', weekday: 'short' });
   const md = new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', month: 'short', day: 'numeric' });
-  const body = days.map((day) => {
+  const body = days.map((day, n) => {
     const pairs = flatten(day);
-    const date = String((pairs.find(([p]) => p === 'date') || [])[1] || '').slice(0, 10);
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return '';
+    // Masjidal's date format is not documented; use it when it is ISO, otherwise count from today.
+    let date = String((pairs.find(([p]) => p === 'date') || [])[1] || '').slice(0, 10);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+      const t = Date.parse(String((pairs.find(([p]) => p === 'date') || [])[1] || ''));
+      date = new Date((Number.isNaN(t) ? Date.parse(`${today}T12:00:00Z`) + n * 864e5 : t + 12 * 36e5)).toISOString().slice(0, 10);
+    }
     const d = new Date(`${date}T12:00:00Z`);
     const cells = PRAYERS.map((p) => { const a = fmt(pick(pairs, p, false)).replace(/ [AP]M/, ''); const i = fmt(pick(pairs, p, true)).replace(/ [AP]M/, ''); return `<td><strong>${esc(i || a)}</strong>${i && a ? `<span>${esc(a)}</span>` : ''}</td>`; }).join('');
     const fri = d.getUTCDay() === 5 ? ' class="is-fri"' : '';
@@ -219,6 +223,7 @@ export default {
           const end = new Date(Date.parse(`${date}T12:00:00Z`) + 29 * 864e5).toISOString().slice(0, 10);
           const mdata = await fetchTimings(env, ctx, date, end);
           const html = renderMonth(findDays(mdata) || [], date);
+          console.log('month days', (findDays(mdata) || []).length, html.length);
           if (html) rw.on('section#month-times', { element(el) { el.setInnerContent(html, { html: true }); } });
         } catch (e) { console.error('month times', e); }
       }
