@@ -14,9 +14,13 @@ async function fetchTimings(env, ctx, start, end) {
   const hit = await cache.match(key);
   if (hit) return hit.json();
   const res = await fetch(`https://api.masjidal.com/timings?start_date=${start}&end_date=${end}`, {
-    headers: { Accept: 'application/vnd.masjidal.com.v1+json', 'x-api-key': env.MASJIDAL_SERVER_KEY },
+    headers: { Accept: 'application/vnd.masjidal.com.v1+json', 'x-api-key': (env.MASJIDAL_SERVER_KEY || '').trim(), 'User-Agent': 'ICA-Website/1.0 (+https://www.aubreymasjid.org)' },
   });
-  if (!res.ok) throw new Error(`Masjidal ${res.status}`);
+  if (!res.ok) {
+    const k = (env.MASJIDAL_SERVER_KEY || '').trim();
+    const body = (await res.text()).slice(0, 300);
+    throw new Error(`Masjidal ${res.status} (key prefix ${k.slice(0, 7)}, length ${k.length}): ${body}`);
+  }
   const data = await res.json();
   ctx.waitUntil(cache.put(key, new Response(JSON.stringify(data), { headers: { 'Cache-Control': 'max-age=21600', 'Content-Type': 'application/json' } })));
   return data;
