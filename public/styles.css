@@ -276,3 +276,15 @@ main { display: block; }
   .quick strong { font-size: var(--text-xl); }
   .prose { font-size: 1.0625rem; }
 }
+
+/* ---------- Inner pages: keep content in a readable column with side margins ---------- */
+main > .prose, main > .card, main > .form, main > div > .form, main > #events-list, main > section.card, main > .hero:not(:has(.container)) {
+  width: min(100% - 2 * var(--space-lg), 48rem); margin-inline: auto;
+}
+main > .prose { padding-block: var(--space-2xl) var(--space-lg); max-width: none; }
+main > .card, main > .form, main > div > .form, main > section.card { margin-block: var(--space-lg); border-radius: var(--radius-card); border: var(--rule-hair) solid var(--color-rule); box-shadow: 0 1px 2px var(--color-shadow); }
+.form input:not([type=checkbox]):not([type=radio]), .form textarea { border-radius: var(--radius-input); }
+main > :last-child { margin-bottom: var(--section-gap-s); }
+.ev { border-radius: var(--radius-card); border: var(--rule-hair) solid var(--color-rule); margin-block: var(--space-sm); }
+.ev .date { background: var(--color-accent); color: var(--color-accent-ink); }
+.ev-day { margin: var(--space-xl) 0 var(--space-xs); font-size: var(--text-sm); color: var(--color-muted); text-transform: uppercase; letter-spacing: 0.06em; }
