@@ -17,9 +17,7 @@ async function fetchTimings(env, ctx, start, end) {
     headers: { Accept: 'application/vnd.masjidal.com.v1+json', 'x-api-key': (env.MASJIDAL_SERVER_KEY || '').trim(), 'User-Agent': 'ICA-Website/1.0 (+https://www.aubreymasjid.org)' },
   });
   if (!res.ok) {
-    const k = (env.MASJIDAL_SERVER_KEY || '').trim();
-    const body = (await res.text()).slice(0, 300);
-    throw new Error(`Masjidal ${res.status} (key prefix ${k.slice(0, 7)}, length ${k.length}): ${body}`);
+    throw new Error(`Masjidal ${res.status}: ${(await res.text()).slice(0, 200)}`);
   }
   const data = await res.json();
   ctx.waitUntil(cache.put(key, new Response(JSON.stringify(data), { headers: { 'Cache-Control': 'max-age=21600', 'Content-Type': 'application/json' } })));
@@ -67,7 +65,9 @@ function render(day, date) {
   const pairs = flatten(day);
   const rows = PRAYERS.map((p) => ({ name: LABELS[p], adhan: fmt(pick(pairs, p, false)), iqamah: fmt(pick(pairs, p, true)) }));
   const sunrise = fmt((pairs.find(([p]) => p.includes('sunrise') || p.includes('shuruq')) || [])[1]);
-  const hijri = (pairs.find(([p]) => p.includes('hijri')) || [])[1] || '';
+  const hd = String((pairs.find(([p]) => p === 'hijri_date') || [])[1] || '');
+  const hm = String((pairs.find(([p]) => p === 'hijri_month') || [])[1] || '');
+  const hijri = hd && hm ? hd.replace(/^(\d+),\s*(\d+)$/, `$1 ${hm} $2`) : hd || '';
   const pretty = new Intl.DateTimeFormat('en-US', { timeZone: TZ, weekday: 'long', month: 'long', day: 'numeric' }).format(new Date(`${date}T12:00:00Z`));
   return `<div class="prayer-head"><div><h2>Prayer times</h2><p class="muted">${esc(pretty)}${hijri ? ' · ' + esc(hijri) : ''}</p></div><a class="btn ghost" href="/prayers/">Monthly</a></div>
 <table><thead><tr><th scope="col">Prayer</th><th scope="col">Adhan</th><th scope="col">Iqamah</th></tr></thead><tbody>
@@ -79,12 +79,6 @@ export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     const date = todayISO();
-
-    if (url.pathname === '/api/prayer-times/raw') {
-      // Debug view of Masjidal's public timings for today (no key is ever returned).
-      try { return Response.json(await fetchTimings(env, ctx, date, date)); }
-      catch (e) { return Response.json({ error: String(e.message || e) }, { status: 502 }); }
-    }
 
     const res = await env.ASSETS.fetch(request);
     const isPrayerPage = url.pathname === '/' || url.pathname === '/prayers/';
