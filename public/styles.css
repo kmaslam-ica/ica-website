@@ -353,3 +353,6 @@ main > .card { width: min(100% - 2 * var(--space-md), 44rem); margin: var(--spac
 .slot dt, .slot dd { white-space: nowrap; }
 .jumuah__slots--stack { grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); }
 .jumuah__slots--stack .slot { padding: var(--space-md); }
+.banner-photo { position: relative; border-radius: var(--radius-card); overflow: hidden; }
+.banner-photo img { width: 100%; height: clamp(12rem, 30vw, 20rem); object-fit: cover; }
+.banner-photo figcaption { position: absolute; inset: auto 0 0 0; padding: var(--space-xl) var(--space-lg) var(--space-lg); background: linear-gradient(transparent, rgba(20,8,40,0.85)); color: #fff; font-size: var(--text-xl); font-weight: 700; }

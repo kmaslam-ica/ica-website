@@ -11,7 +11,7 @@ const items = [
 ];
 ---
 <Base title="Ramadan" description="Ramadan 1448 at the Islamic Center of Aubrey: Taraweeh, iftar, Zakat-ul-Fitr and Eid.">
-  <header class="page-head page-head--band">
+  <header class="page-head page-head--photo" style="--bg:url(/images/lanterns.jpg)">
     <div class="container">
       <p class="eyebrow">Ramadan 1448 · 2027</p>
       <h1>Ramadan at ICA</h1>
@@ -21,6 +21,7 @@ const items = [
     </div>
   </header>
   <div class="container stack">
+    <figure class="banner-photo"><img src="/images/iftar-table.jpg" width="1000" height="750" alt="A table full of food shared at iftar" loading="lazy" /><figcaption>Iftar is better together. Join us, or sponsor a night for the community.</figcaption></figure>
     <div class="cards2">
       {items.map(([i, t, d, todo]) => (
         <section class="card service service--purple"><span class="service__icon"><Icon name={i} size={30} /></span><h2>{t}</h2><p>{d}</p><p class="note">{todo}</p></section>
