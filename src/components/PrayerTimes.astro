@@ -1,12 +1,14 @@
 ---
 import t from '../data/prayer-times.sample.json';
+// The Worker replaces this section's inner content with today's times from Masjidal (worker/index.js, render()).
+// Keep the id, and keep the class names render() writes: prayer-head, muted, small, btn ghost.
 ---
-<section id="prayer-times" class="card prayer">
+<section id="prayer-times" class="sheet prayer" aria-label="Today's prayer times">
   <div class="prayer-head">
-    <div><h2>Prayer times</h2><p class="muted">{t.date} · {t.hijri}</p></div>
+    <div><h2>Prayer times</h2><p class="muted">{t.date}, {t.hijri}</p></div>
     <a class="btn ghost" href="/prayers/">Monthly</a>
   </div>
-  {t.sample && <p class="note">Sample times for the preview. The live site shows today's times from Masjidal.</p>}
+  {t.sample && <p class="note">Sample times for the preview. The live site shows today’s times from Masjidal.</p>}
   <table>
     <thead><tr><th scope="col">Prayer</th><th scope="col">Adhan</th><th scope="col">Iqamah</th></tr></thead>
     <tbody>
