@@ -1,0 +1,17 @@
+/* Base: reset, type scale and layout container. */
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; scroll-padding-top: 88px; }
+body { margin: 0; background: var(--color-paper); font-family: var(--font-body); line-height: 1.6; -webkit-font-smoothing: antialiased; padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
+@media (min-width: 60rem) { body { padding-bottom: 0; } }
+h1, h2, h3, h4 { margin: 0; font-family: var(--font-display); font-weight: 600; line-height: 1.15; letter-spacing: -0.02em; text-wrap: balance; }
+h1 { font-size: var(--text-display-s); }
+h2 { font-size: var(--text-section); }
+h3 { font-size: var(--text-title); }
+p { margin: 0; }
+p + p { margin-top: var(--space-sm); }
+a { color: var(--color-accent); text-underline-offset: 0.18em; }
+img { max-width: 100%; height: auto; display: block; }
+figure { margin: 0; }
+table { font-variant-numeric: tabular-nums; }
+.container { width: min(100% - 2 * var(--space-lg), 72rem); margin-inline: auto; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; scroll-behavior: auto !important; } }

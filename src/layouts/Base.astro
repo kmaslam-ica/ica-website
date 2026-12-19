@@ -17,16 +17,17 @@ const path = Astro.url.pathname;
   <meta name="theme-color" content="#0b5d4b" />
   <title>{title ? `${title} | ${site.name}` : site.name}</title>
   <meta name="description" content={description} />
-  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="icon" href="/images/logo-mark.png" type="image/png" />
+  <link rel="apple-touch-icon" href="/images/logo-mark.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=IBM+Plex+Mono:wght@400;500&display=swap" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap" />
   <link rel="stylesheet" href="/styles.css" />
 </head>
 <body>
   <header class="top">
     <div class="container top__bar">
-      <a class="brand" href="/" aria-label={`${site.name}, home`}><img src="/favicon.svg" alt="" width="32" height="32" /><span>Islamic Center<br />of Aubrey</span></a>
+      <a class="brand" href="/" aria-label={`${site.name}, home`}><img src="/images/logo-wide.png" alt="Islamic Center of Aubrey" width="166" height="64" /></a>
       <nav class="top__links" aria-label="Main">
         <ul>{nav.filter((n) => n[2]).map(([l, h]) => <li><a href={h} aria-current={path === h ? 'page' : undefined}>{l}</a></li>)}</ul>
       </nav>
