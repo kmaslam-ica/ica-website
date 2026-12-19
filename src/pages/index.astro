@@ -2,45 +2,77 @@
 import Base from '../layouts/Base.astro';
 import PrayerTimes from '../components/PrayerTimes.astro';
 import site from '../data/site.json';
+const tel = `tel:${site.phone.replace(/\D/g, '')}`;
 ---
 <Base>
   <section class="hero">
-    <p class="eyebrow">Assalamu alaikum</p>
-    <h1>Islamic Center of Aubrey</h1>
-    <p>A place of worship, learning and community support in Aubrey, Texas.</p>
+    <div class="container hero__grid">
+      <div class="hero__text">
+        <h1>Islamic Center of Aubrey</h1>
+        <p class="lead">Assalamu alaikum. A place of worship, learning and community support in Aubrey, Texas.</p>
+        <p class="actions"><a class="btn btn--primary" href={site.maps}>Directions</a> <a class="btn btn--quiet" href={site.donate}>Donate</a></p>
+      </div>
+      <PrayerTimes />
+    </div>
   </section>
 
-  <PrayerTimes />
+  <section class="jumuah" aria-labelledby="jumuah-head">
+    <div class="container jumuah__grid">
+      <div class="jumuah__head">
+        <h2 id="jumuah-head">Jumuah</h2>
+        <p class="small"><a href="/jumuah-prayers/">Parking guidance</a></p>
+      </div>
+      <ol class="jumuah__slots">
+        {site.jumuah.map((j) => (
+          <li class="slot">
+            <h3>{j.label}</h3>
+            <dl>
+              <div><dt>Khutbah</dt><dd class="num">{j.khutbah}</dd></div>
+              <div><dt>Salah</dt><dd class="num">{j.salah}</dd></div>
+            </dl>
+          </li>
+        ))}
+      </ol>
+      <p class="jumuah__note">Please leave promptly after the first Jumuah.</p>
+    </div>
+  </section>
 
-  <a class="card ramadan" href="/ramadan/">
-    <p class="eyebrow">Ramadan 1448</p>
-    <h2>Ramadan is expected to begin around February 8</h2>
-    <p>Taraweeh, iftar, Zakat-ul-Fitr and Eid details. The start date depends on the moon sighting.</p>
-    <span class="link">Ramadan details</span>
+  <a class="band ramadan" href="/ramadan/">
+    <div class="container ramadan__grid">
+      <div>
+        <h2>Ramadan is expected to begin around February 8</h2>
+        <p class="lead">Taraweeh, iftar, Zakat-ul-Fitr and Eid details. The start date depends on the moon sighting.</p>
+        <span class="link">Ramadan details</span>
+      </div>
+      <p class="ramadan__date"><span class="num">Feb 8</span><span class="ramadan__cap">Ramadan 1448, expected</span></p>
+    </div>
   </a>
 
-  <section class="card">
-    <h2>Jumuah</h2>
-    <div class="grid2">
-      {site.jumuah.map((j) => <div class="slot"><p class="muted small">{j.label}</p><p>Khutbah <strong>{j.khutbah}</strong></p><p>Salah <strong>{j.salah}</strong></p></div>)}
-    </div>
-    <p class="small"><a href="/jumuah-prayers/">Parking guidance</a> · Please leave promptly after the first Jumuah.</p>
-  </section>
-
-  <section id="upcoming-events" class="card"><h2>Upcoming events</h2><p><a href="/events/">See the events calendar</a></p></section>
+  <div class="events-wrap">
+    <section id="upcoming-events" class="container events-mini"><h2>Upcoming events</h2><p><a href="/events/">See the events calendar</a></p></section>
+  </div>
 
   <nav class="quick" aria-label="Popular">
-    <a href={site.donate}><strong>Donate</strong><span>Sadaqa, Zakat, operations</span></a>
-    <a href="/events/"><strong>Events</strong><span>Upcoming programs</span></a>
-    <a href="/education/"><strong>Education</strong><span>Maktab, Sunday School, Hifz</span></a>
-    <a href="/prayer-services/"><strong>Services</strong><span>Nikah, counseling, support</span></a>
-    <a href="/get-involved/"><strong>Volunteer</strong><span>Join a committee</span></a>
-    <a href={site.social.WhatsApp}><strong>WhatsApp</strong><span>Community updates</span></a>
+    <div class="container quick__grid">
+      <a href={site.donate}><strong>Donate</strong><span>Sadaqa, Zakat, operations</span></a>
+      <a href="/events/"><strong>Events</strong><span>Upcoming programs</span></a>
+      <a href="/education/"><strong>Education</strong><span>Maktab, Sunday School, Hifz</span></a>
+      <a href="/prayer-services/"><strong>Services</strong><span>Nikah, counseling, support</span></a>
+      <a href="/get-involved/"><strong>Volunteer</strong><span>Join a committee</span></a>
+      <a href={site.social.WhatsApp}><strong>WhatsApp</strong><span>Community updates</span></a>
+    </div>
   </nav>
 
-  <section class="card">
-    <h2>Visit us</h2>
-    <p><a href={site.maps}>{site.address}</a></p>
-    <p><a class="btn" href={site.maps}>Directions</a> <a class="btn ghost" href={`tel:${site.phone.replace(/\D/g,'')}`}>Call</a></p>
+  <section class="visit" aria-labelledby="visit-head">
+    <div class="container visit__grid">
+      <div class="visit__text">
+        <h2 id="visit-head">Visit us</h2>
+        <p class="visit__addr"><a href={site.maps}>{site.address}</a></p>
+        <p class="actions"><a class="btn btn--primary" href={site.maps}>Directions</a> <a class="btn btn--quiet" href={tel}>Call</a></p>
+      </div>
+      <figure class="photo visit__photo" data-slot="front-door" data-alt="The front entrance of the Islamic Center of Aubrey, a larger original if you have one">
+        <img src="/images/front-door.jpg" width="346" height="510" alt="The front entrance of the Islamic Center of Aubrey, under its sign, Suite 100" loading="lazy" decoding="async" />
+      </figure>
+    </div>
   </section>
 </Base>
