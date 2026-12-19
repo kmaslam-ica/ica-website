@@ -9,5 +9,6 @@
     "run_worker_first": ["/", "/prayers/", "/api/*"]
   },
   "d1_databases": [{ "binding": "DB", "database_name": "ica-forms", "database_id": "f919a27f-2271-4b26-b5e9-b6442d33a197" }],
+  "send_email": [{ "name": "EMAIL" }],
   "observability": { "enabled": true }
 }
