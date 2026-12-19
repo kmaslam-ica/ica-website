@@ -2,15 +2,16 @@
 import Base from '../layouts/Base.astro';
 import Form from '../components/Form.astro';
 import Icon from '../components/Icon.astro';
-const tickets = 'https://www.zeffy.com/en-US/ticketing/ica-annual-fundraiser-building-for-generations';
+import site from '../data/site.json';
+const tickets = site.zeffy.fundraiser;
 ---
 <Base title="Fundraiser: Building for Generations" description="ICA's annual fundraiser for the masjid expansion. Buy tickets or make a pledge.">
-  <header class="page-head page-head--photo" style="--bg:url(/images/hero-courtyard.jpg)">
+  <header class="page-head">
     <div class="container">
       <p class="eyebrow">Annual fundraiser</p>
       <h1>Building for Generations</h1>
       <p class="lead">Help us build classrooms, prayer space and community rooms, where children learn the Quran, families connect and neighbors are welcome.</p>
-      <p class="actions"><a class="btn btn--gold btn--big" href={tickets}><Icon name="gift" />Get tickets</a> <a class="btn btn--light btn--big" href="#pledge">Make a pledge</a></p>
+      <p class="actions"><a class="btn btn--gold btn--big" href={tickets}><Icon name="gift" />Get tickets</a> <a class="btn btn--light btn--big" href="#pledge">Make a pledge</a> <a class="btn btn--light btn--big" href={site.zeffy.construction}>Give to the expansion</a></p>
     </div>
   </header>
   <div class="container stack">

@@ -10,10 +10,11 @@ const tiles = [
   ['Classes', 'Quran and Sunday School', '/education/', 'book-open', 'blue'],
   ['Events', 'What is happening', '/events/', 'calendar-days', 'rose'],
   ['Donate', 'Support your masjid', '/donate/', 'heart', 'gold'],
-  ['Get help', 'Imam, nikah, support', '/services/', 'heart-handshake', 'purple'],
+  ['Watch live', 'Videos and livestream', '/watch/', 'sparkles', 'purple'],
 ];
 ---
 <Base>
+  <div id="live-banner" class="container" hidden></div>
   <section class="hero hero--photo">
     <div class="container hero__grid">
       <div class="hero__text">
@@ -102,6 +103,30 @@ const tiles = [
         <p class="lead">Your monthly gift keeps the doors open, the lights on and the classes running. Every amount helps, from $25 a month.</p>
       </div>
       <p class="actions"><a class="btn btn--gold btn--big" href="/donate/"><Icon name="heart" />Ways to give</a> <a class="btn btn--light btn--big" href="/get-involved/"><Icon name="hand-heart" />Volunteer</a></p>
+    </div>
+  </section>
+
+  <section class="section section--tint" aria-labelledby="media-head">
+    <div class="container">
+      <div class="section__head">
+        <h2 id="media-head">Watch and follow</h2>
+        <a class="link" href="/watch/">Videos and livestream <Icon name="arrow-right" size={18} /></a>
+      </div>
+      <div id="latest-videos"><p>See our talks and khutbahs on <a href={site.social.YouTube}>YouTube</a>.</p></div>
+      <ul class="social-row">
+        <li><a class="social social--yt" href={site.social.YouTube}><strong>YouTube</strong><span>Talks and live Taraweeh</span></a></li>
+        <li><a class="social social--ig" href={site.social.Instagram}><strong>Instagram</strong><span>Photos from the masjid</span></a></li>
+        <li><a class="social social--fb" href={site.social.Facebook}><strong>Facebook</strong><span>News and events</span></a></li>
+        <li><a class="social social--wa" href={site.social.WhatsApp}><strong>WhatsApp</strong><span>Quick updates</span></a></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section news-band" aria-labelledby="news-head">
+    <div class="container news">
+      <span class="service__icon"><Icon name="mail" size={32} /></span>
+      <div><h2 id="news-head">Get the ICA newsletter</h2><p>Events, classes and Ramadan news in your inbox.</p></div>
+      <a class="btn btn--primary btn--big" href={site.zeffy.newsletter}>Sign up</a>
     </div>
   </section>
 

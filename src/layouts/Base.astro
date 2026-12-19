@@ -8,6 +8,7 @@ const nav = [
   ['Events', '/events/', 'calendar-days'],
   ['Classes', '/education/', 'book-open'],
   ['Services', '/services/', 'heart-handshake'],
+  ['Watch', '/watch/', 'sparkles'],
   ['About', '/about/', 'users'],
   ['Contact', '/contact/', 'phone'],
 ];
@@ -77,6 +78,7 @@ const tel = `tel:${site.phone.replace(/\D/g, '')}`;
       <div>
         <h2 class="foot__head">Stay in touch</h2>
         <ul class="foot__list">{Object.entries(site.social).map(([k, v]) => <li><a href={v}>{k}</a></li>)}</ul>
+        <p class="foot__news"><a class="btn btn--gold btn--small" href={site.zeffy.newsletter}>Get the newsletter</a></p>
         <ul class="foot__list foot__small"><li><a href="/privacy/">Privacy</a></li><li><a href="/terms/">Terms</a></li><li><a href="/files/ica-bylaws.pdf">Bylaws (PDF)</a></li></ul>
       </div>
     </div>

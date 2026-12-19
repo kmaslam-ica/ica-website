@@ -11,7 +11,7 @@ const items = [
 ];
 ---
 <Base title="Ramadan" description="Ramadan 1448 at the Islamic Center of Aubrey: Taraweeh, iftar, Zakat-ul-Fitr and Eid.">
-  <header class="page-head page-head--photo" style="--bg:url(/images/lanterns.jpg)">
+  <header class="page-head">
     <div class="container">
       <p class="eyebrow">Ramadan 1448 · 2027</p>
       <h1>Ramadan at ICA</h1>
@@ -21,12 +21,19 @@ const items = [
     </div>
   </header>
   <div class="container stack">
+    <section id="live-stream" class="card live-card" hidden></section>
+    <section class="card service service--rose live-off">
+      <span class="service__icon"><Icon name="sparkles" size={30} /></span>
+      <h2>Watch Taraweeh live</h2>
+      <p>Can't come to the masjid? We stream Taraweeh every night of Ramadan. When we are live, the video plays right here and on the <a href="/watch/">Watch page</a>.</p>
+      <p class="actions"><a class="btn btn--primary" href={`https://www.youtube.com/channel/${site.youtubeChannelId}?sub_confirmation=1`}><Icon name="bell" size={20} />Subscribe on YouTube for alerts</a></p>
+    </section>
     <figure class="banner-photo"><img src="/images/iftar-table.jpg" width="1000" height="750" alt="A table full of food shared at iftar" loading="lazy" /><figcaption>Iftar is better together. Join us, or sponsor a night for the community.</figcaption></figure>
     <div class="cards2">
       {items.map(([i, t, d, todo]) => (
         <section class="card service service--purple"><span class="service__icon"><Icon name={i} size={30} /></span><h2>{t}</h2><p>{d}</p><p class="note">{todo}</p></section>
       ))}
-      <section class="card service service--gold"><span class="service__icon"><Icon name="heart" size={30} /></span><h2>Give in Ramadan</h2><p>Pay Zakat, Zakat-ul-Fitr or Sadaqah online. Rewards are multiplied in this month.</p><p class="actions"><a class="btn btn--primary" href="/donate/">Ways to give</a></p></section>
+      <section class="card service service--gold"><span class="service__icon"><Icon name="heart" size={30} /></span><h2>Give in Ramadan</h2><p>Pay Zakat, Zakat-ul-Fitr or Sadaqah online. Rewards are multiplied in this month.</p><p class="actions"><a class="btn btn--primary" href={site.zeffy.sadaqa}>Give Sadaqah</a> <a class="btn btn--quiet" href="/donate/">All ways to give</a></p></section>
     </div>
     <section class="card card--soft"><h2><Icon name="file-text" /> Eid letter for work or school</h2><p><a href="/files/eid-work-excuse.pdf">Download the Eid excuse letter (PDF)</a></p></section>
   </div>

@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
+import site from '../data/site.json';
 const board = [
   ['President', 'Abulfazal Irfan', 'president'],
   ['Vice President', 'Aslam Mohamed', 'vicepresident'],
@@ -12,7 +13,7 @@ const board = [
 const zips = '76227, 76259, 76266, 75068, 76262, 75033, 75034, 75035, 75036, 75078, 75072, 75071, 75009, 76258';
 ---
 <Base title="About us" description="The story, leadership and membership of the Islamic Center of Aubrey.">
-  <header class="page-head page-head--photo" style="--bg:url(/images/hero-courtyard.jpg)">
+  <header class="page-head">
     <div class="container">
       <p class="eyebrow">About us</p>
       <h1>A masjid built by local families</h1>
@@ -58,7 +59,7 @@ const zips = '76227, 76259, 76266, 75068, 76262, 75033, 75034, 75035, 75036, 750
         <li>You live in one of our ZIP codes: {zips}</li>
         <li>You agree to ICA's mission, policies and code of conduct</li>
       </ul>
-      <p class="actions"><a class="btn btn--primary btn--big" href="mailto:admin@aubreymasjid.org?subject=Membership%20application">Apply for membership</a></p>
+      <p class="actions"><a class="btn btn--primary btn--big" href={site.zeffy.membership}>Apply for membership</a></p>
       <details class="faq">
         <summary>Read the full membership terms</summary>
         <ol>

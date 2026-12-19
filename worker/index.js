@@ -1,6 +1,7 @@
 import FORMS from '../src/data/forms.json';
 import SITE from '../src/data/site.json';
 import { upcoming } from './ics.js';
+import { videos, liveNow, instagram, renderVideos, renderLive, renderLiveBanner, renderInstagram } from './media.js';
 // Cloudflare Worker: serves the static Astro build and fills in live prayer times.
 const TZ = 'America/Chicago';
 const PRAYERS = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
@@ -211,7 +212,7 @@ export default {
     const res = await env.ASSETS.fetch(request);
     const html = (res.headers.get('content-type') || '').includes('text/html');
     const path = url.pathname;
-    if (!html || !['/', '/prayers/', '/events/'].includes(path)) return res;
+    if (!html || !['/', '/prayers/', '/events/', '/watch/', '/ramadan/'].includes(path)) return res;
 
     const rw = new HTMLRewriter();
     if ((path === '/' || path === '/prayers/') && env.MASJIDAL_SERVER_KEY) {
@@ -236,6 +237,19 @@ export default {
         if (path === '/') rw.on('section#upcoming-events', { element(el) { el.setInnerContent(renderMini(list), { html: true }); } });
         else rw.on('section#events-list', { element(el) { el.setInnerContent(renderEvents(list), { html: true }); } });
       } catch (e) { console.error('events', e); }
+    }
+    const ch = SITE.youtubeChannelId;
+    if (ch && ['/', '/watch/', '/ramadan/'].includes(path)) {
+      const [live, vids, ig] = await Promise.all([
+        liveNow(ctx, ch),
+        path === '/ramadan/' ? [] : videos(ctx, ch).catch((e) => { console.error('youtube', e); return []; }),
+        path === '/watch/' ? instagram(ctx, SITE.instagramFeed).catch((e) => { console.error('instagram', e); return []; }) : [],
+      ]);
+      const on = (sel, html) => { if (html) rw.on(sel, { element(el) { el.setInnerContent(html, { html: true }); el.removeAttribute('hidden'); } }); };
+      on('#live-banner', renderLiveBanner(live));
+      on('#live-stream', renderLive(live));
+      on('#latest-videos', renderVideos(vids, path === '/' ? 3 : 9));
+      on('#insta-feed', renderInstagram(ig));
     }
     return rw.transform(new Response(res.body, res));
   },

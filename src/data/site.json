@@ -27,5 +27,15 @@
   "calendar": {
     "ics": "https://calendar.google.com/calendar/ical/c_d882c9569455596c1c88307fc1470d690b03df08ba6ff2442fe387cda9c4c79a%40group.calendar.google.com/public/basic.ics",
     "subscribe": "https://calendar.google.com/calendar/u/0/r?cid=c_d882c9569455596c1c88307fc1470d690b03df08ba6ff2442fe387cda9c4c79a@group.calendar.google.com"
-  }
+  },
+  "zeffy": {
+    "newsletter": "https://www.zeffy.com/en-US/newsletter-form/sign-up-for-our-newsletter-5138",
+    "membership": "https://www.zeffy.com/en-US/ticketing/islamic-center-of-aubrey-membership",
+    "operations": "https://www.zeffy.com/en-US/donation-form/support-the-heart-of-our-community-masjid-operations",
+    "sadaqa": "https://www.zeffy.com/en-US/donation-form/sadaqa-14",
+    "construction": "https://www.zeffy.com/en-US/donation-form/icas-expansion-project",
+    "fundraiser": "https://www.zeffy.com/en-US/ticketing/ica-annual-fundraiser-building-for-generations"
+  },
+  "youtubeChannelId": "UCGAPGRySCEb891dttJAEskg",
+  "instagramFeed": ""
 }

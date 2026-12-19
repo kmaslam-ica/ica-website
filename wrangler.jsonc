@@ -6,7 +6,7 @@
     "directory": "./dist",
     "binding": "ASSETS",
     "not_found_handling": "404-page",
-    "run_worker_first": ["/", "/prayers/", "/events/", "/api/*"]
+    "run_worker_first": ["/", "/prayers/", "/events/", "/watch/", "/ramadan/", "/api/*"]
   },
   "d1_databases": [{ "binding": "DB", "database_name": "ica-forms", "database_id": "f919a27f-2271-4b26-b5e9-b6442d33a197" }],
   "send_email": [{ "name": "EMAIL" }],

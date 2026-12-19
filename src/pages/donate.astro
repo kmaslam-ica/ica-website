@@ -2,58 +2,79 @@
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
 import site from '../data/site.json';
+const z = site.zeffy;
 const pillar = 'https://tinyurl.com/Pillar-of-ICA';
+// Zeffy takes no platform fee, so 100% of each gift reaches ICA (donors may add an optional tip to Zeffy).
+const ways = [
+  ['operations', 'Masjid operations', 'Keep the lights on: rent, utilities, cleaning, the Imam and daily programs. This is where help is needed most.', 'landmark', 'purple', 'Give to operations'],
+  ['sadaqa', 'Sadaqah', 'General charity. Your Sadaqah supports the masjid and families in need in our community.', 'hand-coins', 'green', 'Give Sadaqah'],
+  ['construction', 'Masjid expansion', 'Help build more prayer space, classrooms and community rooms for the next generation.', 'school', 'gold', 'Give to the expansion'],
+];
 const levels = [
-  ['Cornerstone', '$25', 'Helps keep the masjid doors open every day.'],
-  ['Foundation', '$50', 'Supports prayers, classes and community programs.'],
+  ['Cornerstone', '$25', 'Keeps the masjid doors open every day.'],
+  ['Foundation', '$50', 'Supports prayers, classes and programs.'],
   ['Pillar', '$100', 'Helps run the masjid day to day.'],
   ['Legacy', '$250+', 'Builds the masjid for the next generation.'],
 ];
 ---
-<Base title="Donate" description="Give Sadaqah, Zakat or a monthly gift to the Islamic Center of Aubrey.">
-  <header class="page-head page-head--photo" style="--bg:url(/images/quran-dates.jpg)">
+<Base title="Donate" description="Give to masjid operations, Sadaqah or the expansion of the Islamic Center of Aubrey. Secure giving through Zeffy.">
+  <header class="page-head">
     <div class="container">
-      <p class="eyebrow">Sadaqah · Zakat · Monthly giving</p>
+      <p class="eyebrow">Donate</p>
       <h1>Support your masjid</h1>
-      <p class="lead">ICA runs on gifts from people like you. We are a 501(c)(3) nonprofit, so your donation is tax-deductible.</p>
-      <p class="actions"><a class="btn btn--gold btn--big" href={site.donate}><Icon name="heart" />Give now</a></p>
+      <p class="lead">Choose where your gift goes. Every donation is secure, goes 100% to ICA, and is tax-deductible because we are a 501(c)(3) nonprofit.</p>
+      <nav class="chips" aria-label="On this page"><a href="#give">Give once</a><a href="#monthly">Give monthly</a><a href="#member">Membership</a><a href="#news">Newsletter</a></nav>
     </div>
   </header>
 
   <div class="container stack">
-    <section class="card pillar" aria-labelledby="pillar-h">
+    <section id="give" aria-labelledby="give-h">
+      <h2 id="give-h" class="sr-only">Choose where to give</h2>
+      <div class="cards3">
+        {ways.map(([k, t, d, i, c, cta]) => (
+          <a class={`card service service--${c} give-card`} href={z[k]}>
+            <span class="service__icon"><Icon name={i} size={32} /></span>
+            <h3>{t}</h3>
+            <p>{d}</p>
+            <span class="btn btn--primary">{cta} <Icon name="arrow-right" size={20} /></span>
+          </a>
+        ))}
+      </div>
+      <p class="secure"><Icon name="info" size={20} /> Payments are handled by Zeffy, a free platform for nonprofits. Zeffy may ask for an optional tip; you can set it to $0.</p>
+    </section>
+
+    <section class="card pillar" id="monthly" aria-labelledby="pillar-h">
       <div>
         <p class="eyebrow">Our goal: 150 monthly pillars</p>
         <h2 id="pillar-h">Be a pillar of ICA</h2>
-        <p>A strong masjid begins with a strong community. A small gift every month pays for daily prayers, Quran classes, youth programs, events and support for new Muslims.</p>
+        <p>A strong masjid begins with a strong community. A small gift every month pays for daily prayers, Quran classes, youth programs and support for new Muslims.</p>
         <ul class="levels">
           {levels.map(([n, a, d]) => <li><strong>{a}<small>/month</small></strong><span class="levels__name">{n}</span><span>{d}</span></li>)}
         </ul>
-        <p class="actions"><a class="btn btn--primary btn--big" href={pillar}>Become a pillar</a></p>
-        <p class="small">Questions? Email <a href="mailto:admin@aubreymasjid.org">admin@aubreymasjid.org</a>.</p>
+        <p class="actions"><a class="btn btn--primary btn--big" href={pillar}>Become a monthly pillar</a></p>
       </div>
       <a href="/images/pillar-flyer.jpg" class="pillar__flyer"><img src="/images/pillar-flyer.jpg" width="1024" height="1280" alt="Be a Pillar of ICA flyer with the four monthly levels and a QR code" loading="lazy" /></a>
     </section>
 
-    <div class="cards3">
-      <a class="card service service--purple" href={site.donate}>
-        <span class="service__icon"><Icon name="hand-coins" size={32} /></span>
-        <h2>One-time gift</h2>
-        <p>Give Sadaqah, Zakat or a gift for masjid costs with a card or bank account.</p>
-        <span class="link">Donate online <Icon name="arrow-right" size={18} /></span>
-      </a>
-      <a class="card service service--gold" href="/fundraiser/">
-        <span class="service__icon"><Icon name="landmark" size={32} /></span>
-        <h2>Building for Generations</h2>
-        <p>Help us expand with more prayer space and classrooms. Buy dinner tickets or make a pledge.</p>
-        <span class="link">Fundraiser and pledges <Icon name="arrow-right" size={18} /></span>
-      </a>
-      <a class="card service service--green" href="/get-involved/">
-        <span class="service__icon"><Icon name="hand-heart" size={32} /></span>
-        <h2>Give your time</h2>
-        <p>Volunteering is giving too. Join a committee and help with events, security, cleaning or IT.</p>
-        <span class="link">Volunteer <Icon name="arrow-right" size={18} /></span>
-      </a>
+    <div class="cards2">
+      <section class="card service service--blue" id="member" aria-labelledby="member-h">
+        <span class="service__icon"><Icon name="users" size={32} /></span>
+        <h2 id="member-h">Become a member</h2>
+        <p>Members vote in ICA elections. Membership is $50 a year for Muslims 18 and older who live in our area.</p>
+        <p class="actions"><a class="btn btn--primary" href={z.membership}>Sign up for membership</a> <a class="btn btn--quiet" href="/about/#membership">Who can join</a></p>
+      </section>
+      <section class="card service service--rose" id="news" aria-labelledby="news-h">
+        <span class="service__icon"><Icon name="mail" size={32} /></span>
+        <h2 id="news-h">Get our newsletter</h2>
+        <p>News, events and Ramadan updates by email. No spam, and you can unsubscribe anytime.</p>
+        <p class="actions"><a class="btn btn--primary" href={z.newsletter}>Sign up for the newsletter</a></p>
+      </section>
     </div>
+
+    <section class="card card--soft">
+      <h2><Icon name="landmark" /> Annual fundraiser: Building for Generations</h2>
+      <p>Join our yearly dinner or make a pledge toward the expansion. <a href="/fundraiser/">Tickets and pledge form</a>.</p>
+      <p class="small">You can also give with a card or bank account through <a href={site.donate}>Madina Apps</a>.</p>
+    </section>
   </div>
 </Base>
