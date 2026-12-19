@@ -34,7 +34,8 @@ function flatten(obj, prefix = '', out = []) {
 
 function findDays(data) {
   if (Array.isArray(data)) return data;
-  for (const v of Object.values(data || {})) {
+  if (!data || typeof data !== 'object') return null;
+  for (const v of Object.values(data)) {
     const d = findDays(v);
     if (d && d.length) return d;
   }
@@ -64,6 +65,10 @@ const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&
 function render(day, date) {
   const pairs = flatten(day);
   const rows = PRAYERS.map((p) => ({ name: LABELS[p], adhan: fmt(pick(pairs, p, false)), iqamah: fmt(pick(pairs, p, true)) }));
+  // On Fridays show Jumuah in place of Dhuhr, using Masjidal's jummah times.
+  const isFriday = new Date(`${date}T12:00:00Z`).getUTCDay() === 5;
+  const jummah = pairs.filter(([p, v]) => /jumm?ah\d/.test(p) && v && !/n\/a/i.test(String(v))).map(([, v]) => fmt(v));
+  if (isFriday && jummah.length) rows[1] = { name: 'Jumuah', adhan: '', iqamah: jummah.join(' · ') };
   const sunrise = fmt((pairs.find(([p]) => p.includes('sunrise') || p.includes('shuruq')) || [])[1]);
   const hd = String((pairs.find(([p]) => p === 'hijri_date') || [])[1] || '');
   const hm = String((pairs.find(([p]) => p === 'hijri_month') || [])[1] || '');
