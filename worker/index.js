@@ -108,7 +108,7 @@ function renderMonth(days, today) {
     return `<tr${date === today ? ' class="is-today" aria-current="date"' : fri}><th scope="row">${wd.format(d)}<span>${md.format(d)}</span></th>${cells}</tr>`;
   }).join('\n');
   if (!body.trim()) return '';
-  return `<h2>Next 30 days</h2><p class="muted">Big number: iqamah (congregation). Small number: adhan. Times are AM for Fajr, PM for the rest.</p>
+  return `<h2>Next 30 days</h2><p class="muted">Iqamah in bold, adhan below.</p>
 <div class="month-wrap"><table class="month"><thead><tr><th scope="col">Day</th>${PRAYERS.map((p) => `<th scope="col">${LABELS[p]}</th>`).join('')}</tr></thead><tbody>
 ${body}
 </tbody></table></div>`;

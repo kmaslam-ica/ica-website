@@ -8,7 +8,6 @@ const tel = `tel:${site.phone.replace(/\D/g, '')}`;
   <header class="page-head">
     <div class="container">
       <h1>Services</h1>
-      <p class="lead">Getting married, need advice, or going through a hard time? Reach out. Everything is handled with care and kept private.</p>
       <nav class="chips" aria-label="On this page">
         <a href="#imam">Talk to the Imam</a><a href="#nikah">Nikah</a><a href="#help">Help for families</a><a href="#training">Skills training</a>
       </nav>
@@ -20,21 +19,14 @@ const tel = `tel:${site.phone.replace(/\D/g, '')}`;
       <section class="card service service--purple" id="imam" aria-labelledby="imam-h">
         <span class="service__icon"><Icon name="message-circle" size={32} /></span>
         <h2 id="imam-h">Talk to the Imam</h2>
-        <p>Ask a question about the deen, ask for advice, or book a meeting with Imam Sajid Ali. Marriage counseling is coming soon.</p>
+        <p>Questions, advice or a meeting with Imam Sajid Ali. Marriage counseling is coming soon.</p>
         <p class="actions"><a class="btn btn--primary" href="mailto:imam@aubreymasjid.org?subject=Meeting%20with%20the%20Imam"><Icon name="mail" />Email the Imam</a> <a class="btn btn--quiet" href={tel}><Icon name="phone" />Call</a></p>
       </section>
 
       <section class="card service service--rose" id="nikah" aria-labelledby="nikah-h">
         <span class="service__icon"><Icon name="heart" size={32} /></span>
         <h2 id="nikah-h">Nikah (marriage)</h2>
-        <p>Get married at the masjid. The Imam leads the Nikah with the offer and acceptance, a short khutbah, and two witnesses.</p>
-        <details class="faq"><summary>What do we need?</summary>
-          <ul>
-            <li>Both bride and groom freely agree. A forced marriage is not valid in Islam.</li>
-            <li>A mahr, a gift from the groom that belongs to the bride.</li>
-            <li>At least two adult Muslim witnesses.</li>
-          </ul>
-        </details>
+        <p>Book the Imam for your Nikah at the masjid.</p>
         <p class="actions"><a class="btn btn--primary" href="mailto:imam@aubreymasjid.org?subject=Nikah%20request"><Icon name="mail" />Request a Nikah</a></p>
       </section>
 
@@ -48,7 +40,7 @@ const tel = `tel:${site.phone.replace(/\D/g, '')}`;
       <section class="card service service--blue" id="training" aria-labelledby="training-h">
         <span class="service__icon"><Icon name="graduation-cap" size={32} /></span>
         <h2 id="training-h">Skills training</h2>
-        <p>The masjid hosts classes and workshops so community members can learn new skills for work and life. Ask us what is coming up, or offer to teach.</p>
+        <p>Workshops to learn new skills. Ask what is coming up, or offer to teach.</p>
         <p class="actions"><a class="btn btn--primary" href="mailto:admin@aubreymasjid.org?subject=Skills%20training"><Icon name="mail" />Ask about training</a></p>
       </section>
     </div>

@@ -22,7 +22,7 @@
 .more a::after, .more span::after { content: " ›"; }
 .more a:hover { text-decoration: underline; }
 .actions { display: flex; flex-wrap: wrap; gap: var(--s2); margin-top: var(--s4); }
-.stack { display: grid; gap: var(--s4); padding-block: var(--s5) var(--band); }
+.stack { display: grid; gap: 12px; padding-block: var(--s3) var(--band); }
 .stack-sm { display: grid; gap: var(--s2); align-content: start; }
 
 /* ---------- Buttons: Apple-style pills ---------- */
@@ -66,23 +66,23 @@
 @media (min-width: 66rem) { .top__links { display: block; } .menu summary span { display: none; } }
 
 /* ---------- Home intro: name, three words, today's prayer times ---------- */
-.intro { background: var(--tint); text-align: center; padding-block: var(--s7) var(--s6); }
+.intro { background: var(--tint); text-align: center; padding-block: var(--s6) var(--s5); }
 .intro h1 { font-size: var(--fs-h1); }
 .intro__sub { font-size: clamp(1.375rem, 1.1rem + 1.2vw, 2rem); color: var(--ink-2); margin-top: var(--s2); font-weight: 500; letter-spacing: -0.01em; }
-.intro__times { margin-top: var(--s6); text-align: left; }
+.intro__times { margin-top: var(--s5); text-align: left; }
 
 /* ---------- Prayer times (the Worker fills #prayer-times) ---------- */
-.prayer { background: #fff; color: var(--ink); border-radius: var(--r); padding: var(--s5); }
+.prayer { background: #fff; color: var(--ink); border-radius: var(--r); padding: var(--s4) var(--s5); }
 .prayer-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s3); flex-wrap: wrap; }
 .prayer-head h2 { font-size: var(--fs-xl); }
 .prayer-head .muted { margin-top: 0.25em; }
 .prayer-head .btn { min-height: 0; padding: 0; border: 0; background: none; color: var(--purple); font-weight: 400; font-size: var(--fs); }
 .prayer-head .btn::after { content: " ›"; }
 .prayer-head .btn:hover { text-decoration: underline; background: none; color: var(--purple); }
-.prayer table { width: 100%; border-collapse: collapse; margin-top: var(--s4); }
+.prayer table { width: 100%; border-collapse: collapse; margin-top: var(--s3); }
 .prayer thead { display: none; }
 .prayer tbody { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--s2); }
-.prayer tbody tr { display: grid; text-align: center; padding: var(--s4) var(--s2); border-radius: 14px; background: var(--tint); }
+.prayer tbody tr { display: grid; text-align: center; padding: var(--s3) var(--s2); border-radius: 14px; background: var(--tint); }
 .prayer tbody th { font-weight: 600; font-size: var(--fs-lg); }
 .prayer td { color: var(--muted); font-size: var(--fs-sm); }
 .prayer td:last-child { order: -1; }
@@ -110,14 +110,14 @@
 @media (max-width: 48rem) { .page-grid .prayer tbody tr { background: none; } }
 
 /* ---------- Home mosaic: two-up panels like apple.com ---------- */
-.mosaic { display: grid; gap: var(--s3); padding-block: var(--s3); }
+.mosaic { display: grid; gap: 12px; padding-block: 12px; }
 @media (min-width: 52rem) { .mosaic { grid-template-columns: 1fr 1fr; } }
-.panel { position: relative; display: flex; flex-direction: column; min-height: 30rem; border-radius: var(--r); overflow: hidden; background: var(--tint); color: var(--ink); text-decoration: none; text-align: center; }
-.panel__text { padding: var(--s6) var(--s4) var(--s4); position: relative; z-index: 1; }
+.panel { position: relative; display: flex; flex-direction: column; min-height: 24rem; border-radius: var(--r); overflow: hidden; background: var(--tint); color: var(--ink); text-decoration: none; text-align: center; }
+.panel__text { padding: var(--s5) var(--s4) var(--s4); position: relative; z-index: 1; }
 .panel h2 { font-size: clamp(1.875rem, 1.4rem + 1.6vw, 2.5rem); }
 .panel p { margin-top: var(--s1); font-size: var(--fs-lg); color: var(--ink-2); }
 .panel .more { margin-top: var(--s3); }
-.panel img { margin-top: auto; width: 100%; height: 15rem; object-fit: cover; }
+.panel img { margin-top: auto; width: 100%; height: 12.5rem; object-fit: cover; }
 .panel__art { border-radius: 14px 14px 0 0; width: calc(100% - 2 * var(--s6)) !important; margin-inline: auto; }
 .panel:hover .more span { text-decoration: underline; }
 .panel--plum { background: var(--plum); color: #fff; }
@@ -139,7 +139,7 @@
 
 /* Events + videos strip */
 .strip { padding-block: var(--band); }
-.strip__grid { display: grid; gap: var(--s6); }
+.strip__grid { display: grid; gap: var(--s5); }
 @media (min-width: 60rem) { .strip__grid { grid-template-columns: 1fr 1.2fr; } }
 .strip h2, .events-mini h2 { font-size: var(--fs-xl); margin-bottom: var(--s3); }
 .strip__side .videos { grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); }
@@ -166,7 +166,7 @@
 .facts .icon { color: var(--muted); margin-top: 0.15em; }
 
 /* ---------- Inner page header: centred, quiet ---------- */
-.page-head { text-align: center; padding-block: var(--s7) var(--s5); }
+.page-head { text-align: center; padding-block: var(--s6) var(--s4); }
 .page-head h1 { font-size: var(--fs-h1); max-width: 18ch; margin-inline: auto; }
 .page-head .lead { margin: var(--s3) auto 0; font-size: clamp(1.1875rem, 1rem + 0.6vw, 1.5rem); }
 .page-head .eyebrow { margin-bottom: var(--s2); }
@@ -190,7 +190,7 @@
 .card h2 + p, .card .eyebrow + h2 { margin-top: var(--s1); }
 .card > p { margin-top: var(--s2); }
 .card--soft { background: var(--tint); }
-.cards2, .cards3 { display: grid; gap: var(--s3); }
+.cards2, .cards3 { display: grid; gap: 12px; }
 @media (min-width: 48rem) { .cards2 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .cards3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .cards2--forms { align-items: start; }
 .section { padding-block: var(--band); }
@@ -268,7 +268,7 @@ a.service:hover h2, a.service:hover h3 { color: var(--purple); }
 .teams .card { padding: var(--s4); }
 .teams h2 { font-size: var(--fs-lg); }
 .teams p { margin-top: var(--s1); color: var(--ink-2); }
-.give-card { text-align: center; align-items: center; padding-block: var(--s6); }
+.give-card { text-align: center; align-items: center; padding-block: var(--s5); }
 .give-card h3 { font-size: clamp(1.5rem, 1.2rem + 1vw, 2rem); }
 .give-card p { margin-bottom: var(--s3); color: var(--ink-2); max-width: 26rem; }
 .give-card .btn { margin-top: auto; }

@@ -9,7 +9,6 @@ const fb = `https://www.facebook.com/plugins/page.php?href=${encodeURIComponent(
   <header class="page-head">
     <div class="container">
       <h1>Watch live and stay connected</h1>
-      <p class="lead">Watch Taraweeh live in Ramadan, catch up on talks, and see what is happening at the masjid.</p>
       <nav class="chips" aria-label="On this page"><a href="#videos">YouTube</a><a href="#instagram">Instagram</a><a href="#facebook">Facebook</a><a href={site.social.WhatsApp}>WhatsApp</a></nav>
     </div>
   </header>
@@ -18,7 +17,7 @@ const fb = `https://www.facebook.com/plugins/page.php?href=${encodeURIComponent(
     <section id="live-stream" class="card live-card" hidden></section>
     <section class="card card--soft live-off">
       <h2><Icon name="bell" /> Taraweeh live every night in Ramadan</h2>
-      <p>When we are streaming, the video plays right here and a "Live now" banner shows on the home page. Subscribe on YouTube to get a notification when we go live.</p>
+      <p>The stream plays here when we are live.</p>
       <p class="actions"><a class="btn btn--primary" href={`https://www.youtube.com/channel/${site.youtubeChannelId}?sub_confirmation=1`}><Icon name="bell" size={20} />Subscribe on YouTube</a></p>
     </section>
 
@@ -31,7 +30,6 @@ const fb = `https://www.facebook.com/plugins/page.php?href=${encodeURIComponent(
       <section class="card" id="instagram" aria-labelledby="ig-h">
         <div class="section__head"><h2 id="ig-h"><span class="brand-dot brand-dot--ig"></span> Instagram</h2><a class="link" href={site.social.Instagram}>@islamiccenterofaubrey <Icon name="arrow-right" size={18} /></a></div>
         <div id="insta-feed">
-          <p>Photos from events, classes and Eid.</p>
           <p class="actions"><a class="btn btn--primary" href={site.social.Instagram}>Follow on Instagram</a></p>
         </div>
       </section>
@@ -44,7 +42,7 @@ const fb = `https://www.facebook.com/plugins/page.php?href=${encodeURIComponent(
     <section class="card service service--green">
       <span class="service__icon"><Icon name="message-circle" size={32} /></span>
       <h2>WhatsApp community</h2>
-      <p>The quickest way to hear about Eid, moon sighting, janazah and last-minute changes.</p>
+      <p>Eid, moon sighting, janazah and last-minute changes.</p>
       <p class="actions"><a class="btn btn--primary" href={site.social.WhatsApp}>Join on WhatsApp</a> <a class="btn btn--quiet" href={site.zeffy.newsletter}><Icon name="mail" size={20} />Email newsletter</a></p>
     </section>
   </div>

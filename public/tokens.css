@@ -27,10 +27,10 @@
   --fs-xl: 1.5rem;
   --fs-h3: 1.3125rem;
   --fs-h2: clamp(2rem, 1.5rem + 2vw, 3rem);
-  --fs-h1: clamp(2.5rem, 1.6rem + 4vw, 4.5rem);
+  --fs-h1: clamp(2.25rem, 1.6rem + 3vw, 3.75rem);
 
-  --s1: 0.5rem; --s2: 0.75rem; --s3: 1rem; --s4: 1.5rem; --s5: 2rem; --s6: 3rem; --s7: 4.5rem;
-  --band: clamp(3rem, 2rem + 4vw, 6rem);
+  --s1: 0.4rem; --s2: 0.6rem; --s3: 0.875rem; --s4: 1.25rem; --s5: 1.75rem; --s6: 2.25rem; --s7: 3rem;
+  --band: clamp(2rem, 1.5rem + 2vw, 3.25rem);
   --r: 18px;
   --tap: 48px;
   --max: 1100px;

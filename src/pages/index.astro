@@ -29,7 +29,6 @@ const tel = `tel:${site.phone.replace(/\D/g, '')}`;
     <a class="panel" href="/prayers/#jumuah">
       <div class="panel__text">
         <h2>Jumuah</h2>
-        <p>Two prayers every Friday.</p>
         <dl class="panel__times">
           {site.jumuah.map((j) => <div><dt>{j.label}</dt><dd>{j.khutbah}</dd></div>)}
         </dl>
