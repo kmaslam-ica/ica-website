@@ -1,66 +1,37 @@
-/* Design tokens. Brand colours come from the ICA crescent logo (purple and gold).
-   Warm, low-glare background; large type and tap targets for every age. */
+/* Design tokens. Brand colours come from the ICA crescent logo: deep purple and gold.
+   Flat colour fields, white ground, one readable typeface (Lexend) for all ages. */
 :root {
-  --color-paper: #f7f2ea;       /* warm page background, not pure white */
-  --color-paper-2: #efe7da;     /* alternating band */
-  --color-sheet: #fffdf9;       /* cards */
-  --color-ink: #1d1530;
-  --color-ink-2: #3b3350;
-  --color-muted: #5f5873;       /* still 6:1 on paper */
-  --color-rule: #e4dccd;
-  --color-rule-2: #d3c8b5;
-  --color-accent: #5e2b97;      /* logo purple */
-  --color-accent-2: #46207a;
-  --color-accent-soft: #ece3f7;
-  --color-accent-ink: #ffffff;
-  --color-seal: #f5b324;        /* logo gold */
-  --color-seal-soft: #fdf0d2;
-  --color-band: #2b1548;
-  --color-band-2: #3b1d63;
-  --color-band-ink: #ffffff;
-  --color-band-muted: #ddd1ee;
-  --color-green: #1f6f5c;
-  --color-green-soft: #dcefe8;
-  --color-rose: #a63d5a;
-  --color-rose-soft: #f8e1e7;
-  --color-blue: #275d9b;
-  --color-blue-soft: #dfeaf7;
-  --color-note: #fff1cc;
-  --color-note-ink: #5c4300;
-  --color-error: #b3261e;
-  --color-focus: #f5b324;
-  --color-field-edge: #bfb3a0;
-  --color-shadow: rgba(43, 21, 72, 0.10);
+  --bg: #ffffff;
+  --tint: #f5f2f9;          /* quiet alternate band */
+  --gold-soft: #fdf3dc;
+  --ink: #1b1724;
+  --ink-2: #3a3547;
+  --muted: #5d5868;
+  --line: #e4dfea;
+  --line-2: #cfc7da;
+  --plum: #351760;          /* dominant brand field */
+  --plum-2: #26104a;        /* footer */
+  --purple: #5e2b97;        /* logo purple: buttons and links */
+  --purple-2: #4a1f7a;
+  --gold: #f5b324;          /* logo gold: the one sharp accent */
+  --on-plum: #ffffff;
+  --on-plum-2: #d9cdea;
+  --note: #fff4d6;
+  --note-ink: #5c4300;
+  --error: #b3261e;
 
-  --font-display: "Hanken Grotesk", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --font-body: "Hanken Grotesk", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --text-sm: 1rem;              /* smallest text on the site is 16px */
-  --text-md: 1.125rem;          /* body 18px */
-  --text-lg: 1.25rem;
-  --text-lead: clamp(1.2rem, 1.1rem + 0.5vw, 1.4rem);
-  --text-xl: 1.5rem;
-  --text-title: 1.375rem;
-  --text-2xl: clamp(1.5rem, 1.3rem + 0.8vw, 1.875rem);
-  --text-section: clamp(1.75rem, 1.4rem + 1.4vw, 2.375rem);
-  --text-display-s: clamp(2.25rem, 1.6rem + 3vw, 3.5rem);
+  --font: "Lexend", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --fs-sm: 0.9375rem;       /* 15px */
+  --fs: 1.0625rem;          /* 17px body */
+  --fs-lg: 1.1875rem;
+  --fs-xl: 1.375rem;
+  --fs-h3: 1.25rem;
+  --fs-h2: clamp(1.625rem, 1.3rem + 1.2vw, 2.25rem);
+  --fs-h1: clamp(2.125rem, 1.6rem + 2.4vw, 3.25rem);
 
-  --space-2xs: 0.25rem;
-  --space-xs: 0.5rem;
-  --space-sm: 0.75rem;
-  --space-md: 1rem;
-  --space-lg: 1.5rem;
-  --space-xl: 2rem;
-  --space-2xl: 3rem;
-  --space-3xl: 4rem;
-  --section-gap: clamp(2.25rem, 1.5rem + 3vw, 3.5rem);
-  --gap-columns: clamp(1rem, 0.5rem + 1.5vw, 1.5rem);
-
-  --radius-pill: 999px;
-  --radius-input: 12px;
-  --radius-card: 20px;
-  --tap: 52px;                  /* minimum button height */
-  --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
-  --dur-short: 180ms;
-  --z-sticky-nav: 20;
-  --z-dropdown: 30;
+  --s1: 0.5rem; --s2: 0.75rem; --s3: 1rem; --s4: 1.5rem; --s5: 2rem; --s6: 3rem; --s7: 4rem;
+  --band: clamp(2.5rem, 1.8rem + 3vw, 4.5rem);
+  --r: 10px;
+  --tap: 50px;
+  --max: 1240px;
 }
