@@ -1,4 +1,6 @@
 import FORMS from '../src/data/forms.json';
+import SITE from '../src/data/site.json';
+import { upcoming } from './ics.js';
 // Cloudflare Worker: serves the static Astro build and fills in live prayer times.
 const TZ = 'America/Chicago';
 const PRAYERS = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
@@ -125,6 +127,47 @@ async function handleForm(request, env, ctx, id) {
   return Response.redirect(new URL('/thanks/', request.url), 303);
 }
 
+// ---------- Events (Google Calendar) ----------
+async function getEvents(ctx) {
+  const cache = caches.default;
+  const key = new Request('https://cache.internal/calendar/v1');
+  let text;
+  const hit = await cache.match(key);
+  if (hit) text = await hit.text();
+  else {
+    const res = await fetch(SITE.calendar.ics, { headers: { 'User-Agent': 'ICA-Website/1.0' } });
+    if (!res.ok) throw new Error(`Calendar ${res.status}`);
+    text = await res.text();
+    ctx.waitUntil(cache.put(key, new Response(text, { headers: { 'Cache-Control': 'max-age=3600' } })));
+  }
+  return upcoming(text, 60);
+}
+
+const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const WD = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+function t12(s) { let h = +s.slice(11, 13); const m = s.slice(14, 16); const ap = h >= 12 ? 'PM' : 'AM'; h = h % 12 || 12; return `${h}:${m} ${ap}`; }
+function when(e) { return e.allDay ? 'All day' : `${t12(e.start)}${e.end && e.end.slice(0, 10) === e.start.slice(0, 10) ? ' – ' + t12(e.end) : ''}`; }
+function dayLabel(d) { const x = new Date(`${d}T12:00:00Z`); return `${WD[x.getUTCDay()]}, ${MON[x.getUTCMonth()]} ${x.getUTCDate()}`; }
+const linkify = (t) => esc(t).replace(/(https:\/\/[^\s<]+)/g, '<a href="$1">$1</a>').replace(/\n/g, '<br>');
+
+function renderEvents(list) {
+  if (!list.length) return '<p class="card">No events are scheduled in the next two months. Check back soon.</p>';
+  let html = '', last = '';
+  for (const e of list.slice(0, 40)) {
+    const d = e.start.slice(0, 10);
+    if (d !== last) { html += `<h2 class="ev-day">${esc(dayLabel(d))}</h2>`; last = d; }
+    const x = new Date(`${d}T12:00:00Z`);
+    const desc = (e.description || '').replace(/<[^>]+>/g, ' ').trim();
+    html += `<article class="card ev"><div class="date"><span>${MON[x.getUTCMonth()]}</span><b>${x.getUTCDate()}</b></div><div><h3>${esc(e.summary || 'Event')}</h3><p class="muted">${esc(when(e))}</p>${e.location ? `<p class="small"><a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(e.location)}">${esc(e.location)}</a></p>` : ''}${desc ? `<p class="small">${linkify(desc.slice(0, 400))}${desc.length > 400 ? '…' : ''}</p>` : ''}</div></article>`;
+  }
+  return html;
+}
+
+function renderMini(list) {
+  const items = list.slice(0, 3).map((e) => { const x = new Date(`${e.start.slice(0, 10)}T12:00:00Z`); return `<li><time>${MON[x.getUTCMonth()]} ${x.getUTCDate()}<br><span class="muted small">${esc(e.allDay ? 'All day' : t12(e.start))}</span></time><span>${esc(e.summary || 'Event')}</span></li>`; }).join('');
+  return `<h2>Upcoming events</h2>${items ? `<ul class="ev-mini">${items}</ul>` : '<p class="muted">No events scheduled yet.</p>'}<p class="small"><a href="/events/">All events</a></p>`;
+}
+
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
@@ -135,20 +178,26 @@ export default {
     if (url.pathname.startsWith('/api/')) return new Response('Not found', { status: 404 });
 
     const res = await env.ASSETS.fetch(request);
-    const isPrayerPage = url.pathname === '/' || url.pathname === '/prayers/';
-    if (!isPrayerPage || !env.MASJIDAL_SERVER_KEY || !(res.headers.get('content-type') || '').includes('text/html')) return res;
+    const html = (res.headers.get('content-type') || '').includes('text/html');
+    const path = url.pathname;
+    if (!html || !['/', '/prayers/', '/events/'].includes(path)) return res;
 
-    let html;
-    try {
-      const data = await fetchTimings(env, ctx, date, date);
-      const days = findDays(data) || [data];
-      html = render(days[0], date);
-    } catch (e) {
-      console.error('prayer times', e);
-      return res; // fall back to the static page
+    const rw = new HTMLRewriter();
+    if ((path === '/' || path === '/prayers/') && env.MASJIDAL_SERVER_KEY) {
+      try {
+        const data = await fetchTimings(env, ctx, date, date);
+        const days = findDays(data) || [data];
+        const block = render(days[0], date);
+        rw.on('section#prayer-times', { element(el) { el.setInnerContent(block, { html: true }); } });
+      } catch (e) { console.error('prayer times', e); }
     }
-    return new HTMLRewriter()
-      .on('section#prayer-times', { element(el) { el.setInnerContent(html, { html: true }); } })
-      .transform(new Response(res.body, res));
+    if (path === '/' || path === '/events/') {
+      try {
+        const list = await getEvents(ctx);
+        if (path === '/') rw.on('section#upcoming-events', { element(el) { el.setInnerContent(renderMini(list), { html: true }); } });
+        else rw.on('section#events-list', { element(el) { el.setInnerContent(renderEvents(list), { html: true }); } });
+      } catch (e) { console.error('events', e); }
+    }
+    return rw.transform(new Response(res.body, res));
   },
 };

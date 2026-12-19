@@ -1,0 +1,13 @@
+---
+import Base from '../layouts/Base.astro';
+import site from '../data/site.json';
+---
+<Base title="Events" description="Upcoming events at the Islamic Center of Aubrey.">
+  <section class="hero"><p class="eyebrow">What's on</p><h1>Upcoming events</h1><p>Programs, classes and community gatherings for the next two months.</p></section>
+  <section id="events-list"><p class="card muted">Loading the calendar. If nothing appears, <a href={site.calendar.subscribe}>open the calendar in Google</a>.</p></section>
+  <section class="card">
+    <h2>Never miss an event</h2>
+    <p>Add the ICA calendar to your phone and new events appear automatically.</p>
+    <p><a class="btn" href={site.calendar.subscribe}>Add to Google Calendar</a> <a class="btn ghost" href={site.calendar.ics.replace('https://', 'webcal://')}>Apple Calendar</a></p>
+  </section>
+</Base>

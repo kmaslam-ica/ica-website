@@ -13,7 +13,19 @@
     "Facebook": "https://www.facebook.com/islamiccenterofaubrey/"
   },
   "jumuah": [
-    { "label": "1st Jumuah", "khutbah": "1:35 PM", "salah": "1:50 PM" },
-    { "label": "2nd Jumuah", "khutbah": "2:30 PM", "salah": "2:45 PM" }
-  ]
+    {
+      "label": "1st Jumuah",
+      "khutbah": "1:35 PM",
+      "salah": "1:50 PM"
+    },
+    {
+      "label": "2nd Jumuah",
+      "khutbah": "2:30 PM",
+      "salah": "2:45 PM"
+    }
+  ],
+  "calendar": {
+    "ics": "https://calendar.google.com/calendar/ical/c_d882c9569455596c1c88307fc1470d690b03df08ba6ff2442fe387cda9c4c79a%40group.calendar.google.com/public/basic.ics",
+    "subscribe": "https://calendar.google.com/calendar/u/0/r?cid=c_d882c9569455596c1c88307fc1470d690b03df08ba6ff2442fe387cda9c4c79a@group.calendar.google.com"
+  }
 }
