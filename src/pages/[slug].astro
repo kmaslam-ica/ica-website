@@ -1,14 +1,19 @@
 ---
 import Base from '../layouts/Base.astro';
+// Pages merged into hub pages (prayers, education, services, about, donate, contact) are left out here
+// and redirected in public/_redirects.
 export function getStaticPaths() {
+  const MERGED = ['ramadan', 'prayers', 'contact', 'get-involved', 'fundraiser', 'events', 'education', 'maktab', 'sunday-school', 'tajweed', 'fiqh', 'hifz-hifdh',
+    'prayer-services', 'nikah-services', 'counseling', 'social-services', 'professional-training', 'ask-imam', 'jumuah-prayers',
+    'about-us', 'membership', 'organizational-structure', 'bylaws', 'social-media'];
   const mods = import.meta.glob('../content/*.md', { eager: true });
   return Object.values(mods)
-    .filter((m) => !['ramadan', 'prayers', 'contact', 'get-involved', 'fundraiser', 'events'].includes(m.frontmatter.slug))
+    .filter((m) => !MERGED.includes(m.frontmatter.slug))
     .map((m) => ({ params: { slug: m.frontmatter.slug }, props: { m } }));
 }
 const { m } = Astro.props;
 const { Content } = m;
 ---
 <Base title={m.frontmatter.title}>
-  <article class="prose"><Content /></article>
+  <div class="container"><article class="card prose"><Content /></article></div>
 </Base>

@@ -1,0 +1,10 @@
+---
+// Inline Lucide icon (ISC licence). Usage: <Icon name="clock" />
+const icons = import.meta.glob('/node_modules/lucide-static/icons/*.svg', { query: '?raw', import: 'default', eager: true });
+const { name, size = 24, class: cls = '' } = Astro.props;
+const raw = icons[`/node_modules/lucide-static/icons/${name}.svg`] || '';
+const svg = raw
+  .replace(/<!--[\s\S]*?-->/g, '')
+  .replace(/<svg[^>]*>/, (tag) => tag.replace(/\s(class|width|height)="[^"]*"/g, '').replace('<svg', `<svg class="icon ${cls}" width="${size}" height="${size}" aria-hidden="true" focusable="false"`));
+---
+<Fragment set:html={svg} />

@@ -1,23 +1,32 @@
 ---
 import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import site from '../data/site.json';
+const items = [
+  ['clock', 'Daily schedule', 'Suhoor ends at Fajr and iftar is at Maghrib. The full month of times will be on the prayer times page.', 'To be confirmed: Isha and Taraweeh times.'],
+  ['moon', 'Taraweeh', 'Night prayers in the masjid every night of Ramadan.', "To be confirmed: start time, number of rak'ah and the night we complete the Quran."],
+  ['utensils', 'Community iftar', 'Break your fast together with the community.', 'To be confirmed: dates and how to sponsor an iftar.'],
+  ['hand-coins', 'Zakat-ul-Fitr', 'Every Muslim pays it for each person in the family before Eid prayer.', 'To be confirmed: amount per person (last year $12) and the deadline.'],
+  ['star', 'Eid-ul-Fitr', 'Celebrate Eid prayer with the whole community.', 'To be confirmed: place, takbeer and prayer time.'],
+];
 ---
-<Base title="Ramadan">
-  <article class="prose">
-    <p class="eyebrow">Ramadan 1448 · 2027</p>
-    <h1>Ramadan at ICA</h1>
-    <blockquote>O you who have believed, decreed upon you is fasting as it was decreed upon those before you, that you may become righteous. <cite>Qur'an 2:183</cite></blockquote>
-    <p>Ramadan is expected to begin around <strong>Monday, February 8, 2027</strong>, depending on the moon sighting. We will confirm the first night of Taraweeh here and on WhatsApp.</p>
-    <h2>Daily schedule</h2>
-    <p class="note">To be confirmed by the admin: suhoor end (Fajr), iftar (Maghrib), Isha and Taraweeh times. The live site will show the full month from Masjidal.</p>
-    <h2>Taraweeh</h2>
-    <p class="note">To be confirmed: start time, number of rak'ah, and khatm night.</p>
-    <h2>Community iftar</h2>
-    <p class="note">To be confirmed: dates and how to sponsor an iftar.</p>
-    <h2>Zakat-ul-Fitr</h2>
-    <p class="note">To be confirmed: amount per person (last year $12) and the collection deadline.</p>
-    <p><a class="btn" href="https://payments.madinaapps.com/aubreymasjid/all">Pay Zakat or donate</a></p>
-    <h2>Eid-ul-Fitr</h2>
-    <p class="note">To be confirmed: location, takbeerat and prayer time.</p>
-    <p><a href="https://www.aubreymasjid.org/wp-content/uploads/2026/03/Work-Excuse-Eid-2025.pdf">Eid excuse letter for work or school (PDF)</a></p>
-  </article>
+<Base title="Ramadan" description="Ramadan 1448 at the Islamic Center of Aubrey: Taraweeh, iftar, Zakat-ul-Fitr and Eid.">
+  <header class="page-head page-head--band">
+    <div class="container">
+      <p class="eyebrow">Ramadan 1448 · 2027</p>
+      <h1>Ramadan at ICA</h1>
+      <p class="lead">Ramadan is expected to begin around <strong>Monday, February 8, 2027</strong>, depending on the moon. We will confirm the first night of Taraweeh here and on WhatsApp.</p>
+      <blockquote>“O you who believe, fasting is prescribed for you as it was for those before you, so that you may become mindful of God.” <cite>Quran 2:183</cite></blockquote>
+      <p class="actions"><a class="btn btn--gold btn--big" href={site.social.WhatsApp}><Icon name="bell" />Get updates on WhatsApp</a></p>
+    </div>
+  </header>
+  <div class="container stack">
+    <div class="cards2">
+      {items.map(([i, t, d, todo]) => (
+        <section class="card service service--purple"><span class="service__icon"><Icon name={i} size={30} /></span><h2>{t}</h2><p>{d}</p><p class="note">{todo}</p></section>
+      ))}
+      <section class="card service service--gold"><span class="service__icon"><Icon name="heart" size={30} /></span><h2>Give in Ramadan</h2><p>Pay Zakat, Zakat-ul-Fitr or Sadaqah online. Rewards are multiplied in this month.</p><p class="actions"><a class="btn btn--primary" href="/donate/">Ways to give</a></p></section>
+    </div>
+    <section class="card card--soft"><h2><Icon name="file-text" /> Eid letter for work or school</h2><p><a href="/files/eid-work-excuse.pdf">Download the Eid excuse letter (PDF)</a></p></section>
+  </div>
 </Base>

@@ -1,10 +1,33 @@
 ---
 import Base from '../layouts/Base.astro';
 import Form from '../components/Form.astro';
-import { Content, frontmatter } from '../content/get-involved.md';
+import Icon from '../components/Icon.astro';
+const teams = [
+  ['Events', 'calendar-days', 'Plan Eid parties, family nights, talks and gatherings.'],
+  ['Social Services', 'hand-heart', 'Food drives, aid and referrals for neighbors in need, of any faith.'],
+  ['Physical Security', 'landmark', 'Keep everyone safe and help with parking on Fridays.'],
+  ['Donations', 'hand-coins', 'Run fundraising campaigns and keep giving transparent.'],
+  ['Business & Strategy', 'sparkles', 'Plan for the long term and build partnerships.'],
+  ['Maintenance', 'school', 'Keep the masjid clean, safe and in good repair.'],
+  ['IT', 'info', 'Look after the website, livestreams and systems.'],
+];
 ---
-<Base title={frontmatter.title}>
-  <article class="prose"><Content /></article>
-  <Form id="volunteer" />
-  <Form id="specialization" />
+<Base title="Volunteer" description="Join a committee and volunteer at the Islamic Center of Aubrey.">
+  <header class="page-head">
+    <div class="container">
+      <p class="eyebrow">Get involved</p>
+      <h1>Volunteer with us</h1>
+      <p class="lead">Volunteers keep ICA running. Choose the teams you would like to help and the team lead will get in touch.</p>
+      <p class="actions"><a class="btn btn--gold btn--big" href="#volunteer-form">Sign up to volunteer</a></p>
+    </div>
+  </header>
+  <div class="container stack">
+    <ul class="teams">
+      {teams.map(([t, i, d]) => <li class="card"><span class="service__icon"><Icon name={i} size={28} /></span><h2>{t}</h2><p>{d}</p></li>)}
+    </ul>
+    <div class="cards2 cards2--forms">
+      <div id="volunteer-form"><Form id="volunteer" /></div>
+      <div><Form id="specialization" /></div>
+    </div>
+  </div>
 </Base>

@@ -77,7 +77,7 @@ function render(day, date) {
   const hm = String((pairs.find(([p]) => p === 'hijri_month') || [])[1] || '');
   const hijri = hd && hm ? hd.replace(/^(\d+),\s*(\d+)$/, `$1 ${hm} $2`) : hd || '';
   const pretty = new Intl.DateTimeFormat('en-US', { timeZone: TZ, weekday: 'long', month: 'long', day: 'numeric' }).format(new Date(`${date}T12:00:00Z`));
-  return `<div class="prayer-head"><div><h2>Prayer times</h2><p class="muted">${esc(pretty)}${hijri ? ' · ' + esc(hijri) : ''}</p></div><a class="btn ghost" href="/prayers/">Monthly</a></div>
+  return `<div class="prayer-head"><div><h2>Prayer times</h2><p class="muted">${esc(pretty)}${hijri ? ' · ' + esc(hijri) : ''}</p></div><a class="btn ghost" href="/prayers/#month">Full month</a></div>
 <table><thead><tr><th scope="col">Prayer</th><th scope="col">Adhan</th><th scope="col">Iqamah</th></tr></thead><tbody>
 ${rows.map((r) => `<tr><th scope="row">${r.name}</th><td>${esc(r.adhan)}</td><td><strong>${esc(r.iqamah || '')}</strong></td></tr>`).join('\n')}
 </tbody></table>${sunrise ? `<p class="muted small">Sunrise ${esc(sunrise)}</p>` : ''}`;
@@ -85,6 +85,27 @@ ${rows.map((r) => `<tr><th scope="row">${r.name}</th><td>${esc(r.adhan)}</td><td
 
 
 // ---------- Forms ----------
+
+// A 30-day timetable for /prayers/. Iqamah is the big number; adhan sits under it.
+function renderMonth(days, today) {
+  const wd = new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', weekday: 'short' });
+  const md = new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', month: 'short', day: 'numeric' });
+  const body = days.map((day) => {
+    const pairs = flatten(day);
+    const date = String((pairs.find(([p]) => p === 'date') || [])[1] || '').slice(0, 10);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return '';
+    const d = new Date(`${date}T12:00:00Z`);
+    const cells = PRAYERS.map((p) => { const a = fmt(pick(pairs, p, false)).replace(/ [AP]M/, ''); const i = fmt(pick(pairs, p, true)).replace(/ [AP]M/, ''); return `<td><strong>${esc(i || a)}</strong>${i && a ? `<span>${esc(a)}</span>` : ''}</td>`; }).join('');
+    const fri = d.getUTCDay() === 5 ? ' class="is-fri"' : '';
+    return `<tr${date === today ? ' class="is-today" aria-current="date"' : fri}><th scope="row">${wd.format(d)}<span>${md.format(d)}</span></th>${cells}</tr>`;
+  }).join('\n');
+  if (!body.trim()) return '';
+  return `<h2>Next 30 days</h2><p class="muted">Big number: iqamah (congregation). Small number: adhan. Times are AM for Fajr, PM for the rest.</p>
+<div class="month-wrap"><table class="month"><thead><tr><th scope="col">Day</th>${PRAYERS.map((p) => `<th scope="col">${LABELS[p]}</th>`).join('')}</tr></thead><tbody>
+${body}
+</tbody></table></div>`;
+}
+
 const FROM = 'ICA Website <website@aubreymasjid.org>';
 
 function page(title, body, status = 200) {
@@ -193,6 +214,14 @@ export default {
         const block = render(days[0], date);
         rw.on('section#prayer-times', { element(el) { el.setInnerContent(block, { html: true }); } });
       } catch (e) { console.error('prayer times', e); }
+      if (path === '/prayers/') {
+        try {
+          const end = new Date(Date.parse(`${date}T12:00:00Z`) + 29 * 864e5).toISOString().slice(0, 10);
+          const mdata = await fetchTimings(env, ctx, date, end);
+          const html = renderMonth(findDays(mdata) || [], date);
+          if (html) rw.on('section#month-times', { element(el) { el.setInnerContent(html, { html: true }); } });
+        } catch (e) { console.error('month times', e); }
+      }
     }
     if (path === '/' || path === '/events/') {
       try {

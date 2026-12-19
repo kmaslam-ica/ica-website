@@ -1,0 +1,78 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+const board = [
+  ['President', 'Abulfazal Irfan', 'president'],
+  ['Vice President', 'Aslam Mohamed', 'vicepresident'],
+  ['Secretary', 'Fatir Sheikh', 'secretary'],
+  ['Director of Operations', 'Rokan Uddin', 'operations'],
+  ['Treasurer', 'Shoaib Mohammed', 'treasurer'],
+  ['Administrative Manager', 'Safiya Raqib', 'admin'],
+];
+const zips = '76227, 76259, 76266, 75068, 76262, 75033, 75034, 75035, 75036, 75078, 75072, 75071, 75009, 76258';
+---
+<Base title="About us" description="The story, leadership and membership of the Islamic Center of Aubrey.">
+  <header class="page-head page-head--photo" style="--bg:url(/images/hero-courtyard.jpg)">
+    <div class="container">
+      <p class="eyebrow">About us</p>
+      <h1>A masjid built by local families</h1>
+      <p class="lead">To be a place of worship, guidance and support, and to promote compassion, justice, peace and unity in our town.</p>
+      <nav class="chips" aria-label="On this page"><a href="#story">Our story</a><a href="#leaders">Leadership</a><a href="#membership">Membership</a></nav>
+    </div>
+  </header>
+
+  <div class="container stack">
+    <section class="card story" id="story" aria-labelledby="story-h">
+      <div>
+        <h2 id="story-h">Our story</h2>
+        <p>In August 2018 a few Muslim families in Aubrey started praying Jumuah together in each other's homes. As more families moved to the area, they needed a real masjid.</p>
+        <p>In January 2019 we rented an office on Highway 380, and in 2021 we moved into the larger space we use today. Volunteers have renovated and expanded it several times since.</p>
+        <p>Today we hold the five daily prayers, Jumuah, Taraweeh and Eid. We run Sunday School and Maktab, host family nights and interfaith events, and collect food, toys and clothes for people in need.</p>
+      </div>
+      <img src="/images/front-door.jpg" width="346" height="510" alt="The front entrance of the Islamic Center of Aubrey" loading="lazy" />
+    </section>
+
+    <div class="tiles__grid tiles__grid--4">
+      <div class="tile tile--purple tile--static"><span class="tile__icon"><Icon name="moon" size={30} /></span><strong>Worship</strong><span>Daily prayers, Jumuah, Taraweeh, Eid</span></div>
+      <div class="tile tile--blue tile--static"><span class="tile__icon"><Icon name="book-open" size={30} /></span><strong>Learn</strong><span>Classes for children and adults</span></div>
+      <div class="tile tile--green tile--static"><span class="tile__icon"><Icon name="hand-heart" size={30} /></span><strong>Support</strong><span>Counseling and help for families</span></div>
+      <div class="tile tile--rose tile--static"><span class="tile__icon"><Icon name="users" size={30} /></span><strong>Belong</strong><span>Events for the whole family</span></div>
+    </div>
+
+    <section class="card" id="leaders" aria-labelledby="leaders-h">
+      <h2 id="leaders-h">Leadership</h2>
+      <p>ICA is run by an elected Board of Trustees and a small staff. You can email any of them directly.</p>
+      <ul class="people">
+        {board.map(([role, name, box]) => (
+          <li><a href={`mailto:${box}@aubreymasjid.org`}><strong>{name}</strong><span>{role}</span></a></li>
+        ))}
+      </ul>
+      <p class="small"><a href="/files/ica-bylaws.pdf"><Icon name="file-text" size={20} /> Read the ICA bylaws (PDF)</a></p>
+    </section>
+
+    <section class="card" id="membership" aria-labelledby="mem-h">
+      <h2 id="mem-h">Become a member</h2>
+      <p>Members vote in ICA elections and general body meetings. Membership is <strong>$50 a year</strong>. If that is hard for you, ask Social Services about a waiver.</p>
+      <ul class="checks">
+        <li>You are a Muslim, 18 or older</li>
+        <li>You live in one of our ZIP codes: {zips}</li>
+        <li>You agree to ICA's mission, policies and code of conduct</li>
+      </ul>
+      <p class="actions"><a class="btn btn--primary btn--big" href="mailto:admin@aubreymasjid.org?subject=Membership%20application">Apply for membership</a></p>
+      <details class="faq">
+        <summary>Read the full membership terms</summary>
+        <ol>
+          <li><strong>Purpose.</strong> Membership affirms your support for ICA's mission and lets you take part in governance under the bylaws.</li>
+          <li><strong>Good standing.</strong> Your details are up to date, your dues are paid or waived, you live in an eligible ZIP code, and you follow the code of conduct.</li>
+          <li><strong>Dues.</strong> $50 per member per year, collected once a year and not refundable. Hardship waivers: socialservices@aubreymasjid.org. Membership may pause until you renew.</li>
+          <li><strong>Voting.</strong> Members in good standing have one vote each. Proxy voting is not allowed.</li>
+          <li><strong>Conduct.</strong> Keep Islamic manners, respect the Imam, trustees, volunteers and members, avoid division and slander, follow facility rules, and do not collect money at ICA for other causes without approval from the Board or Imam.</li>
+          <li><strong>Discipline.</strong> The Board may suspend or end membership for harm to ICA's mission or unity, harassment, or false information. You may ask to be reinstated after a waiting period.</li>
+          <li><strong>Moving away.</strong> If you move out of the eligible ZIP codes, your membership may change or end.</li>
+          <li><strong>Privacy.</strong> We keep member information private and never sell it.</li>
+        </ol>
+        <p>Membership is a trust (amanah) and a responsibility.</p>
+      </details>
+    </section>
+  </div>
+</Base>

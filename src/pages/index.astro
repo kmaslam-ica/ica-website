@@ -1,78 +1,125 @@
 ---
 import Base from '../layouts/Base.astro';
 import PrayerTimes from '../components/PrayerTimes.astro';
+import Icon from '../components/Icon.astro';
 import site from '../data/site.json';
 const tel = `tel:${site.phone.replace(/\D/g, '')}`;
+const tiles = [
+  ['Prayer times', 'Today and this month', '/prayers/', 'clock', 'purple'],
+  ['Jumuah', 'Fridays, two prayers', '/prayers/#jumuah', 'users', 'green'],
+  ['Classes', 'Quran and Sunday School', '/education/', 'book-open', 'blue'],
+  ['Events', 'What is happening', '/events/', 'calendar-days', 'rose'],
+  ['Donate', 'Support your masjid', '/donate/', 'heart', 'gold'],
+  ['Get help', 'Imam, nikah, support', '/services/', 'heart-handshake', 'purple'],
+];
 ---
 <Base>
-  <section class="hero">
+  <section class="hero hero--photo">
     <div class="container hero__grid">
       <div class="hero__text">
-        <h1>Islamic Center of Aubrey</h1>
-        <p class="lead">Assalamu alaikum. A place of worship, learning and community support in Aubrey, Texas.</p>
-        <p class="actions"><a class="btn btn--primary" href={site.maps}>Directions</a> <a class="btn btn--quiet" href={site.donate}>Donate</a></p>
+        <p class="hero__greet">Assalamu alaikum</p>
+        <h1>Welcome to your masjid in Aubrey</h1>
+        <p class="lead">Pray with us five times a day, bring your children to learn the Quran, and find a caring community. Everyone is welcome.</p>
+        <p class="actions">
+          <a class="btn btn--gold btn--big" href={site.maps}><Icon name="navigation" />Directions</a>
+          <a class="btn btn--light btn--big" href={tel}><Icon name="phone" />Call us</a>
+        </p>
       </div>
       <PrayerTimes />
     </div>
   </section>
 
-  <section class="jumuah" aria-labelledby="jumuah-head">
-    <div class="container jumuah__grid">
-      <div class="jumuah__head">
-        <h2 id="jumuah-head">Jumuah</h2>
-        <p class="small"><a href="/jumuah-prayers/">Parking guidance</a></p>
+  <nav class="tiles" aria-label="Popular">
+    <div class="container tiles__grid">
+      {tiles.map(([t, s, h, i, c]) => (
+        <a class={`tile tile--${c}`} href={h}><span class="tile__icon"><Icon name={i} size={30} /></span><strong>{t}</strong><span>{s}</span></a>
+      ))}
+    </div>
+  </nav>
+
+  <section class="section" aria-labelledby="jumuah-head" id="jumuah">
+    <div class="container jumuah">
+      <div class="jumuah__intro">
+        <p class="eyebrow">Every Friday</p>
+        <h2 id="jumuah-head">Jumuah prayer</h2>
+        <p>Two Jumuah prayers so there is room for everyone. If you come to the first, please leave soon after so others can park.</p>
+        <p><a class="link" href="/prayers/#parking">Where to park <Icon name="arrow-right" size={18} /></a></p>
       </div>
       <ol class="jumuah__slots">
         {site.jumuah.map((j) => (
           <li class="slot">
             <h3>{j.label}</h3>
             <dl>
-              <div><dt>Khutbah</dt><dd class="num">{j.khutbah}</dd></div>
-              <div><dt>Salah</dt><dd class="num">{j.salah}</dd></div>
+              <div><dt>Khutbah (talk)</dt><dd>{j.khutbah}</dd></div>
+              <div><dt>Prayer</dt><dd>{j.salah}</dd></div>
             </dl>
           </li>
         ))}
       </ol>
-      <p class="jumuah__note">Please leave promptly after the first Jumuah.</p>
     </div>
   </section>
 
-  <a class="band ramadan" href="/ramadan/">
-    <div class="container ramadan__grid">
+  <section class="section section--tint">
+    <div class="container split">
+      <section id="upcoming-events" class="card events-mini"><h2>Upcoming events</h2><p><a href="/events/">See the events calendar</a></p></section>
+      <a class="card ramadan-card" href="/ramadan/">
+        <span class="ramadan-card__icon"><Icon name="moon" size={40} /></span>
+        <p class="eyebrow">Ramadan 1448</p>
+        <h2>Ramadan starts around February 8</h2>
+        <p>Taraweeh, iftar, Zakat-ul-Fitr and Eid. The exact date depends on the moon.</p>
+        <span class="btn btn--gold">Ramadan details <Icon name="arrow-right" size={20} /></span>
+      </a>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="learn-head">
+    <div class="container">
+      <div class="section__head">
+        <h2 id="learn-head">Learn with us</h2>
+        <a class="link" href="/education/">All classes <Icon name="arrow-right" size={18} /></a>
+      </div>
+      <div class="cards3">
+        <a class="photo-card" href="/education/#maktab">
+          <img src="/images/quran-open.jpg" alt="An open Quran on a red cushion" width="934" height="1400" loading="lazy" />
+          <div><h3>Maktab: read the Quran</h3><p>Tuesday to Thursday, 6 to 7 PM. Boys and girls in separate classes.</p></div>
+        </a>
+        <a class="photo-card" href="/education/#sunday-school">
+          <img src="/images/mosque-window.jpg" alt="A Quran stand in front of an arched mosque window" width="1400" height="933" loading="lazy" />
+          <div><h3>Sunday School</h3><p>Islamic studies and good character for children, every Sunday.</p></div>
+        </a>
+        <a class="photo-card" href="/education/#adults">
+          <img src="/images/quran-tasbih.jpg" alt="Prayer beads resting beside a Quran app on a tablet" width="934" height="1400" loading="lazy" />
+          <div><h3>Classes for adults</h3><p>Tajweed and Fiqh for teens and adults, in English.</p></div>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--band" aria-labelledby="give-head">
+    <div class="container give">
       <div>
-        <h2>Ramadan is expected to begin around February 8</h2>
-        <p class="lead">Taraweeh, iftar, Zakat-ul-Fitr and Eid details. The start date depends on the moon sighting.</p>
-        <span class="link">Ramadan details</span>
+        <h2 id="give-head">Be a pillar of your masjid</h2>
+        <p class="lead">Your monthly gift keeps the doors open, the lights on and the classes running. Every amount helps, from $25 a month.</p>
       </div>
-      <p class="ramadan__date"><span class="num">Feb 8</span><span class="ramadan__cap">Ramadan 1448, expected</span></p>
+      <p class="actions"><a class="btn btn--gold btn--big" href="/donate/"><Icon name="heart" />Ways to give</a> <a class="btn btn--light btn--big" href="/get-involved/"><Icon name="hand-heart" />Volunteer</a></p>
     </div>
-  </a>
+  </section>
 
-  <div class="events-wrap">
-    <section id="upcoming-events" class="container events-mini"><h2>Upcoming events</h2><p><a href="/events/">See the events calendar</a></p></section>
-  </div>
-
-  <nav class="quick" aria-label="Popular">
-    <div class="container quick__grid">
-      <a href={site.donate}><strong>Donate</strong><span>Sadaqa, Zakat, operations</span></a>
-      <a href="/events/"><strong>Events</strong><span>Upcoming programs</span></a>
-      <a href="/education/"><strong>Education</strong><span>Maktab, Sunday School, Hifz</span></a>
-      <a href="/prayer-services/"><strong>Services</strong><span>Nikah, counseling, support</span></a>
-      <a href="/get-involved/"><strong>Volunteer</strong><span>Join a committee</span></a>
-      <a href={site.social.WhatsApp}><strong>WhatsApp</strong><span>Community updates</span></a>
-    </div>
-  </nav>
-
-  <section class="visit" aria-labelledby="visit-head">
-    <div class="container visit__grid">
-      <div class="visit__text">
-        <h2 id="visit-head">Visit us</h2>
-        <p class="visit__addr"><a href={site.maps}>{site.address}</a></p>
-        <p class="actions"><a class="btn btn--primary" href={site.maps}>Directions</a> <a class="btn btn--quiet" href={tel}>Call</a></p>
-      </div>
-      <figure class="photo visit__photo" data-slot="front-door" data-alt="The front entrance of the Islamic Center of Aubrey, a larger original if you have one">
-        <img src="/images/front-door.jpg" width="346" height="510" alt="The front entrance of the Islamic Center of Aubrey, under its sign, Suite 100" loading="lazy" decoding="async" />
+  <section class="section" aria-labelledby="visit-head">
+    <div class="container visit">
+      <figure class="visit__photo">
+        <img src="/images/front-door.jpg" width="346" height="510" alt="The front entrance of the Islamic Center of Aubrey, Suite 100" loading="lazy" />
       </figure>
+      <div class="visit__text">
+        <h2 id="visit-head">Come and visit</h2>
+        <ul class="facts">
+          <li><Icon name="map-pin" /><a href={site.maps}>{site.address}</a></li>
+          <li><Icon name="phone" /><a href={tel}>{site.phone}</a></li>
+          <li><Icon name="mail" /><a href={`mailto:${site.email}`}>{site.email}</a></li>
+          <li><Icon name="message-circle" /><a href={site.social.WhatsApp}>Join our WhatsApp for updates</a></li>
+        </ul>
+        <p class="actions"><a class="btn btn--primary btn--big" href={site.maps}><Icon name="navigation" />Get directions</a> <a class="btn btn--quiet btn--big" href="/contact/"><Icon name="mail" />Send a message</a></p>
+      </div>
     </div>
   </section>
 </Base>

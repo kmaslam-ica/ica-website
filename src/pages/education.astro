@@ -1,0 +1,82 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+const madina = 'https://members.madinaapps.com/clients/aubreymasjid/login';
+const zeffy = 'https://www.zeffy.com/en-US/ticketing/sunday-school-registration-2026--27';
+---
+<Base title="Classes" description="Maktab Quran classes, Sunday School, Tajweed, Fiqh and Hifz at the Islamic Center of Aubrey.">
+  <header class="page-head page-head--photo" style="--bg:url(/images/man-reading.jpg)">
+    <div class="container">
+      <p class="eyebrow">Education</p>
+      <h1>Classes for every age</h1>
+      <p class="lead">From a child's first Arabic letter to adults learning the rules of prayer, there is a class for you.</p>
+      <nav class="chips" aria-label="On this page">
+        <a href="#maktab">Maktab</a><a href="#sunday-school">Sunday School</a><a href="#adults">Tajweed and Fiqh</a><a href="#hifz">Hifz</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="container stack">
+    <section class="program" id="maktab" aria-labelledby="maktab-h">
+      <img src="/images/quran-open.jpg" alt="An open Quran on a red cushion" width="934" height="1400" loading="lazy" />
+      <div class="program__body">
+        <p class="eyebrow">For children</p>
+        <h2 id="maktab-h">Maktab: learn to read the Quran</h2>
+        <p>Children learn to read the Quran correctly, letter by letter, with Tajweed. Boys are taught by a male teacher and girls by a female teacher, in separate classes.</p>
+        <ul class="facts">
+          <li><Icon name="calendar-days" /><span><strong>Tuesday, Wednesday and Thursday</strong>, 6 to 7 PM</span></li>
+          <li><Icon name="hand-coins" /><span><strong>$100 a month</strong> per student, books included</span></li>
+          <li><Icon name="users" /><span>Taught by Hafidh Saboor Irfan and Sister Nawall Irfan, overseen by Imam Sajid Ali</span></li>
+          <li><Icon name="mail" /><span><a href="mailto:maktab@aubreymasjid.org">maktab@aubreymasjid.org</a></span></li>
+        </ul>
+        <p class="note">Before you register, email <a href="mailto:admin@aubreymasjid.org">admin@aubreymasjid.org</a> for instructions. After you join, sign up for ClassTag to get class news.</p>
+        <p class="actions"><a class="btn btn--primary btn--big" href={madina}>Register for Maktab</a></p>
+        <details class="faq"><summary>Can I sponsor a student?</summary><p>Yes. You can sponsor a student and share in the reward for every letter they learn. Email maktab@aubreymasjid.org.</p></details>
+      </div>
+    </section>
+
+    <section class="program program--flip" id="sunday-school" aria-labelledby="ss-h">
+      <img src="/images/mosque-window.jpg" alt="A Quran stand in front of an arched mosque window" width="1400" height="933" loading="lazy" />
+      <div class="program__body">
+        <p class="eyebrow">For children</p>
+        <h2 id="ss-h">Sunday School</h2>
+        <p>Our Sunday School helps children understand Islam, build good character and feel proud of who they are, as Muslims and as Americans. Teachers include certified educators, with helpers in every class.</p>
+        <ul class="facts">
+          <li><Icon name="calendar-days" /><span><strong>Sundays</strong>, 11:30 AM to 2:10 PM. Pick-up is after Dhuhr prayer.</span></li>
+          <li><Icon name="hand-coins" /><span><strong>$70 a month</strong>, with discounts for brothers and sisters</span></li>
+          <li><Icon name="mail" /><span><a href="mailto:school@aubreymasjid.org">school@aubreymasjid.org</a></span></li>
+        </ul>
+        <p class="actions"><a class="btn btn--primary btn--big" href={zeffy}>Register for Sunday School</a> <a class="btn btn--quiet btn--big" href="/files/student-handbook.pdf"><Icon name="file-text" />Parent handbook (PDF)</a></p>
+      </div>
+    </section>
+
+    <section class="card" id="adults" aria-labelledby="adults-h">
+      <p class="eyebrow">For teens and adults</p>
+      <h2 id="adults-h">Tajweed and Fiqh</h2>
+      <p>Weekly classes in English, 1.5 hours each, in person at the masjid with a qualified scholar. Start dates will be announced here and on WhatsApp.</p>
+      <div class="cards2">
+        <div class="mini mini--blue">
+          <h3><Icon name="book-open" /> Tajweed</h3>
+          <p>Recite the Quran as it was revealed: how each letter sounds, the rules of Noon Saakin, Meem Saakin and Madd, and practice with feedback.</p>
+          <p class="small">For beginners and anyone who wants to read more fluently.</p>
+        </div>
+        <div class="mini mini--green">
+          <h3><Icon name="scale" /> Fiqh</h3>
+          <p>How to live Islam day to day: purification, prayer, fasting, Zakah, Hajj, halal and haram, family life and money matters.</p>
+          <p class="small">For teens, adults and new Muslims.</p>
+        </div>
+      </div>
+      <p class="actions"><a class="btn btn--primary" href="/contact/">Tell me when it starts</a></p>
+    </section>
+
+    <section class="card card--soft" id="hifz" aria-labelledby="hifz-h">
+      <h2 id="hifz-h"><Icon name="star" /> Hifz: memorize the Quran</h2>
+      <p>A Hifz program is coming soon, in sha Allah. <a href="/contact/">Contact us</a> if your child is interested and we will let you know.</p>
+    </section>
+
+    <section class="card card--soft">
+      <h2><Icon name="file-text" /> School absence letter for Eid</h2>
+      <p>Need a letter so your child can miss school or you can miss work for Eid? <a href="/files/eid-excuse-letter.pdf">Download the fillable letter (PDF)</a>.</p>
+    </section>
+  </div>
+</Base>

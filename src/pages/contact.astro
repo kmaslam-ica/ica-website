@@ -1,9 +1,26 @@
 ---
 import Base from '../layouts/Base.astro';
 import Form from '../components/Form.astro';
-import { Content, frontmatter } from '../content/contact.md';
+import Icon from '../components/Icon.astro';
+import site from '../data/site.json';
+const tel = `tel:${site.phone.replace(/\D/g, '')}`;
 ---
-<Base title={frontmatter.title}>
-  <article class="prose"><Content /></article>
-  <Form id="contact" />
+<Base title="Contact us" description="Call, email, message or visit the Islamic Center of Aubrey.">
+  <header class="page-head">
+    <div class="container">
+      <p class="eyebrow">Contact</p>
+      <h1>We would love to hear from you</h1>
+      <p class="lead">Call, send a message, or just stop by after a prayer.</p>
+    </div>
+  </header>
+  <div class="container page-grid page-grid--contact">
+    <div class="stack-sm">
+      <a class="card contact-row" href={tel}><span class="service__icon"><Icon name="phone" size={28} /></span><span><strong>Call</strong>{site.phone}</span></a>
+      <a class="card contact-row" href={`mailto:${site.email}`}><span class="service__icon"><Icon name="mail" size={28} /></span><span><strong>Email</strong>{site.email}</span></a>
+      <a class="card contact-row" href={site.maps}><span class="service__icon"><Icon name="map-pin" size={28} /></span><span><strong>Visit</strong>{site.address}</span></a>
+      <a class="card contact-row" href={site.social.WhatsApp}><span class="service__icon"><Icon name="message-circle" size={28} /></span><span><strong>WhatsApp</strong>Join the community group for news</span></a>
+      <a class="card contact-row" href="mailto:imam@aubreymasjid.org"><span class="service__icon"><Icon name="book-open" size={28} /></span><span><strong>Ask the Imam</strong>imam@aubreymasjid.org</span></a>
+    </div>
+    <Form id="contact" />
+  </div>
 </Base>

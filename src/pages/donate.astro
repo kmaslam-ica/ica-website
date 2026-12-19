@@ -1,0 +1,59 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import site from '../data/site.json';
+const pillar = 'https://tinyurl.com/Pillar-of-ICA';
+const levels = [
+  ['Cornerstone', '$25', 'Helps keep the masjid doors open every day.'],
+  ['Foundation', '$50', 'Supports prayers, classes and community programs.'],
+  ['Pillar', '$100', 'Helps run the masjid day to day.'],
+  ['Legacy', '$250+', 'Builds the masjid for the next generation.'],
+];
+---
+<Base title="Donate" description="Give Sadaqah, Zakat or a monthly gift to the Islamic Center of Aubrey.">
+  <header class="page-head">
+    <div class="container">
+      <p class="eyebrow">Sadaqah · Zakat · Monthly giving</p>
+      <h1>Support your masjid</h1>
+      <p class="lead">ICA runs on gifts from people like you. We are a 501(c)(3) nonprofit, so your donation is tax-deductible.</p>
+      <p class="actions"><a class="btn btn--gold btn--big" href={site.donate}><Icon name="heart" />Give now</a></p>
+    </div>
+  </header>
+
+  <div class="container stack">
+    <section class="card pillar" aria-labelledby="pillar-h">
+      <div>
+        <p class="eyebrow">Our goal: 150 monthly pillars</p>
+        <h2 id="pillar-h">Be a pillar of ICA</h2>
+        <p>A strong masjid begins with a strong community. A small gift every month pays for daily prayers, Quran classes, youth programs, events and support for new Muslims.</p>
+        <ul class="levels">
+          {levels.map(([n, a, d]) => <li><strong>{a}<small>/month</small></strong><span class="levels__name">{n}</span><span>{d}</span></li>)}
+        </ul>
+        <p class="actions"><a class="btn btn--primary btn--big" href={pillar}>Become a pillar</a></p>
+        <p class="small">Questions? Email <a href="mailto:admin@aubreymasjid.org">admin@aubreymasjid.org</a>.</p>
+      </div>
+      <a href="/images/pillar-flyer.jpg" class="pillar__flyer"><img src="/images/pillar-flyer.jpg" width="1024" height="1280" alt="Be a Pillar of ICA flyer with the four monthly levels and a QR code" loading="lazy" /></a>
+    </section>
+
+    <div class="cards3">
+      <a class="card service service--purple" href={site.donate}>
+        <span class="service__icon"><Icon name="hand-coins" size={32} /></span>
+        <h2>One-time gift</h2>
+        <p>Give Sadaqah, Zakat or a gift for masjid costs with a card or bank account.</p>
+        <span class="link">Donate online <Icon name="arrow-right" size={18} /></span>
+      </a>
+      <a class="card service service--gold" href="/fundraiser/">
+        <span class="service__icon"><Icon name="landmark" size={32} /></span>
+        <h2>Building for Generations</h2>
+        <p>Help us expand with more prayer space and classrooms. Buy dinner tickets or make a pledge.</p>
+        <span class="link">Fundraiser and pledges <Icon name="arrow-right" size={18} /></span>
+      </a>
+      <a class="card service service--green" href="/get-involved/">
+        <span class="service__icon"><Icon name="hand-heart" size={32} /></span>
+        <h2>Give your time</h2>
+        <p>Volunteering is giving too. Join a committee and help with events, security, cleaning or IT.</p>
+        <span class="link">Volunteer <Icon name="arrow-right" size={18} /></span>
+      </a>
+    </div>
+  </div>
+</Base>

@@ -1,13 +1,18 @@
 ---
 import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
 import site from '../data/site.json';
 ---
-<Base title="Events" description="Upcoming events at the Islamic Center of Aubrey.">
-  <section class="hero"><p class="eyebrow">What's on</p><h1>Upcoming events</h1><p>Programs, classes and community gatherings for the next two months.</p></section>
-  <section id="events-list"><p class="card muted">Loading the calendar. If nothing appears, <a href={site.calendar.subscribe}>open the calendar in Google</a>.</p></section>
-  <section class="card">
-    <h2>Never miss an event</h2>
-    <p>Add the ICA calendar to your phone and new events appear automatically.</p>
-    <p><a class="btn" href={site.calendar.subscribe}>Add to Google Calendar</a> <a class="btn ghost" href={site.calendar.ics.replace('https://', 'webcal://')}>Apple Calendar</a></p>
-  </section>
+<Base title="Events" description="Upcoming events and classes at the Islamic Center of Aubrey.">
+  <header class="page-head">
+    <div class="container">
+      <p class="eyebrow">What's on</p>
+      <h1>Events and programs</h1>
+      <p class="lead">Classes, talks and family gatherings for the next two months.</p>
+      <p class="actions"><a class="btn btn--gold" href={site.calendar.subscribe}><Icon name="calendar-days" />Add to Google Calendar</a> <a class="btn btn--light" href={site.calendar.ics.replace('https://', 'webcal://')}><Icon name="calendar" />Add to iPhone calendar</a></p>
+    </div>
+  </header>
+  <div class="container events-page">
+    <section id="events-list"><p class="card muted">Loading the calendar. If nothing appears, <a href={site.calendar.subscribe}>open the calendar in Google</a>.</p></section>
+  </div>
 </Base>

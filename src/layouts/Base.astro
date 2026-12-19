@@ -1,89 +1,115 @@
 ---
 import site from '../data/site.json';
-const { title, description = 'Prayer times, Jumuah, events and services at the Islamic Center of Aubrey, Texas.' } = Astro.props;
-// `main` links show in the bar on wide screens; the rest sit under More. All of them are in the phone menu.
+import Icon from '../components/Icon.astro';
+const { title, description = 'Prayer times, Jumuah, classes, events and services at the Islamic Center of Aubrey, Texas.' } = Astro.props;
+// Six main pages show in the bar on wide screens. The phone menu lists everything.
 const nav = [
-  ['Prayer times', '/#prayer-times', 'main'], ['Ramadan', '/ramadan/'], ['Jumuah', '/jumuah-prayers/', 'main'], ['Events', '/events/', 'main'],
-  ['Education', '/education/', 'main'], ['Services', '/prayer-services/'], ['About', '/about-us/', 'main'], ['Get involved', '/get-involved/'],
-  ['Membership', '/membership/'], ['Contact', '/contact/'],
+  ['Prayer times', '/prayers/', 'clock'],
+  ['Events', '/events/', 'calendar-days'],
+  ['Classes', '/education/', 'book-open'],
+  ['Services', '/services/', 'heart-handshake'],
+  ['About', '/about/', 'users'],
+  ['Contact', '/contact/', 'phone'],
+];
+const extra = [
+  ['Ramadan', '/ramadan/', 'moon'],
+  ['Volunteer', '/get-involved/', 'hand-heart'],
+  ['Donate', '/donate/', 'heart'],
+  ['Fundraiser', '/fundraiser/', 'landmark'],
 ];
 const path = Astro.url.pathname;
+const here = (h) => (path === h || (h !== '/' && path.startsWith(h)) ? 'page' : undefined);
+const tel = `tel:${site.phone.replace(/\D/g, '')}`;
 ---
 <!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="theme-color" content="#0b5d4b" />
+  <meta name="theme-color" content="#2b1548" />
   <title>{title ? `${title} | ${site.name}` : site.name}</title>
   <meta name="description" content={description} />
   <link rel="icon" href="/images/logo-mark.png" type="image/png" />
   <link rel="apple-touch-icon" href="/images/logo-mark.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&display=swap" />
   <link rel="stylesheet" href="/styles.css" />
 </head>
 <body>
+  <a class="skip" href="#main">Skip to content</a>
   <header class="top">
     <div class="container top__bar">
       <a class="brand" href="/" aria-label={`${site.name}, home`}><img src="/images/logo-wide.png" alt="Islamic Center of Aubrey" width="166" height="64" /></a>
       <nav class="top__links" aria-label="Main">
-        <ul>{nav.filter((n) => n[2]).map(([l, h]) => <li><a href={h} aria-current={path === h ? 'page' : undefined}>{l}</a></li>)}</ul>
+        <ul>{nav.map(([l, h]) => <li><a href={h} aria-current={here(h)}>{l}</a></li>)}</ul>
       </nav>
       <div class="top__end">
+        <a class="btn btn--gold top__give" href="/donate/"><Icon name="heart" size={20} />Donate</a>
         <details class="menu">
-          <summary><span class="menu__phone">Menu</span><span class="menu__wide">More</span></summary>
-          <nav aria-label="All pages"><ul>{nav.map(([l, h, main]) => <li class={main ? 'is-main' : undefined}><a href={h} aria-current={path === h ? 'page' : undefined}>{l}</a></li>)}</ul></nav>
+          <summary><Icon name="menu" size={26} /><span>Menu</span></summary>
+          <nav class="menu__panel" aria-label="All pages">
+            <ul>{[['Home', '/', 'sparkles'], ...nav, ...extra].map(([l, h, i]) => <li><a href={h} aria-current={path === h ? 'page' : undefined}><Icon name={i} size={22} />{l}</a></li>)}</ul>
+            <p class="menu__call"><a class="btn btn--primary" href={tel}><Icon name="phone" size={20} />Call {site.phone}</a></p>
+          </nav>
         </details>
-        <a class="btn btn--quiet btn--small top__give" href={site.donate}>Donate</a>
       </div>
     </div>
   </header>
-  <main><slot /></main>
+  <main id="main"><slot /></main>
   <footer class="foot">
-    <div class="container">
-      <p class="foot__mark">{site.name}</p>
-      <div class="foot__cols">
-        <div>
-          <h2 class="foot__head">Visit</h2>
-          <p><a href={site.maps}>{site.address}</a></p>
-          <p><a href={`tel:${site.phone.replace(/\D/g,'')}`}>{site.phone}</a></p>
-          <p><a href={`mailto:${site.email}`}>{site.email}</a></p>
-        </div>
-        <div>
-          <h2 class="foot__head">Follow</h2>
-          <ul class="foot__list">{Object.entries(site.social).map(([k, v]) => <li><a href={v}>{k}</a></li>)}</ul>
-        </div>
-        <div>
-          <h2 class="foot__head">The center</h2>
-          <ul class="foot__list">
-            <li><a href="/privacy/">Privacy</a></li>
-            <li><a href="/terms/">Terms</a></li>
-            <li><a href="/bylaws/">Bylaws</a></li>
-          </ul>
-          <p class="foot__legal">A 501(c)(3) nonprofit</p>
-        </div>
+    <div class="container foot__grid">
+      <div class="foot__about">
+        <img src="/images/logo-wide.png" alt="" width="166" height="64" class="foot__logo" />
+        <p>A place to pray, learn and belong, serving Aubrey and the surrounding towns since 2018.</p>
+        <p class="foot__legal">Islamic Center of Aubrey is a 501(c)(3) nonprofit. Donations are tax-deductible.</p>
+      </div>
+      <div>
+        <h2 class="foot__head">Visit</h2>
+        <p><a href={site.maps}>{site.address}</a></p>
+        <p><a href={tel}>{site.phone}</a></p>
+        <p><a href={`mailto:${site.email}`}>{site.email}</a></p>
+      </div>
+      <div>
+        <h2 class="foot__head">Pages</h2>
+        <ul class="foot__list">{[...nav, ...extra].map(([l, h]) => <li><a href={h}>{l}</a></li>)}</ul>
+      </div>
+      <div>
+        <h2 class="foot__head">Stay in touch</h2>
+        <ul class="foot__list">{Object.entries(site.social).map(([k, v]) => <li><a href={v}>{k}</a></li>)}</ul>
+        <ul class="foot__list foot__small"><li><a href="/privacy/">Privacy</a></li><li><a href="/terms/">Terms</a></li><li><a href="/files/ica-bylaws.pdf">Bylaws (PDF)</a></li></ul>
       </div>
     </div>
   </footer>
   <nav class="tabbar" aria-label="Quick links">
-    <a href="/#prayer-times">Prayer</a><a href="/events/">Events</a><a class="give" href={site.donate}>Donate</a><a href="/contact/">Contact</a>
+    <a href="/prayers/" aria-current={here('/prayers/')}><Icon name="clock" />Prayer</a>
+    <a href="/events/" aria-current={here('/events/')}><Icon name="calendar-days" />Events</a>
+    <a href="/education/" aria-current={here('/education/')}><Icon name="book-open" />Classes</a>
+    <a class="give" href="/donate/" aria-current={here('/donate/')}><Icon name="heart" />Donate</a>
   </nav>
   <script is:inline>
-    // Mark the next iqamah in today's timetable. The table reads the same without this.
+    // Highlight the next iqamah and say how long until it. The table reads the same without this.
     (function () {
-      var rows = document.querySelectorAll('#prayer-times tbody tr');
+      var box = document.getElementById('prayer-times');
+      var rows = box ? box.querySelectorAll('tbody tr') : [];
       if (!rows.length) return;
-      var now = new Date(), mins = now.getHours() * 60 + now.getMinutes(), next = null;
+      var now = new Date(), mins = now.getHours() * 60 + now.getMinutes(), next = null, at = 0;
       rows.forEach(function (tr) {
         var cell = tr.querySelector('td:last-child');
         var m = cell && cell.textContent.match(/(\d{1,2}):(\d{2})\s*(AM|PM)/i);
         if (!m) return;
         var h = (+m[1] % 12) + (/pm/i.test(m[3]) ? 12 : 0), t = h * 60 + +m[2];
-        if (next === null && t >= mins) next = tr;
+        if (next === null && t >= mins) { next = tr; at = t; }
       });
-      if (next) { next.classList.add('is-next'); next.setAttribute('aria-current', 'time'); }
+      if (!next) return;
+      next.classList.add('is-next'); next.setAttribute('aria-current', 'time');
+      var left = at - mins, hrs = Math.floor(left / 60), min = left % 60;
+      var name = next.querySelector('th').textContent, time = next.querySelector('td:last-child').textContent.trim();
+      var p = document.createElement('p');
+      p.className = 'next-prayer';
+      p.textContent = 'Next: ' + name + ' at ' + time + (left < 1 ? ', starting now' : ', in ' + (hrs ? hrs + ' hr ' : '') + (min ? min + ' min' : ''));
+      var head = box.querySelector('.prayer-head');
+      head ? head.after(p) : box.prepend(p);
     })();
   </script>
 </body>

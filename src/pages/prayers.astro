@@ -1,13 +1,70 @@
 ---
 import Base from '../layouts/Base.astro';
 import PrayerTimes from '../components/PrayerTimes.astro';
+import Icon from '../components/Icon.astro';
+import site from '../data/site.json';
 ---
-<Base title="Prayer times">
-  <PrayerTimes />
-  <section class="card">
-    <h2>Monthly timetable</h2>
-    <p>The full month will appear here from Masjidal once the live feed is connected. Until then, use the current monthly schedule.</p>
-    <p><a class="btn" href="https://timing.athanplus.com/masjid/widgets/monthly?theme=4&masjid_id=DAgkYeA0">Open monthly schedule</a></p>
+<Base title="Prayer times and Jumuah" description="Daily prayer and iqamah times, Jumuah times and parking at the Islamic Center of Aubrey.">
+  <header class="page-head">
+    <div class="container">
+      <p class="eyebrow">Salah</p>
+      <h1>Prayer times</h1>
+      <p class="lead">Adhan is the call to prayer. Iqamah is when the prayer starts in the masjid, so try to arrive a few minutes before it.</p>
+    </div>
+  </header>
+
+  <div class="container page-grid">
+    <PrayerTimes />
+    <section class="card" id="jumuah" aria-labelledby="jumuah-head">
+      <h2 id="jumuah-head"><Icon name="users" /> Jumuah on Fridays</h2>
+      <ol class="jumuah__slots jumuah__slots--stack">
+        {site.jumuah.map((j) => (
+          <li class="slot">
+            <h3>{j.label}</h3>
+            <dl>
+              <div><dt>Khutbah (talk)</dt><dd>{j.khutbah}</dd></div>
+              <div><dt>Prayer</dt><dd>{j.salah}</dd></div>
+            </dl>
+          </li>
+        ))}
+      </ol>
+      <p class="note">If you attend the first Jumuah, please leave soon after so families coming for the second can park.</p>
+    </section>
+  </div>
+
+  <section class="container section-tight" id="month">
+    <section id="month-times" class="card">
+      <h2>This month</h2>
+      <p>The full month is loading. You can also <a href="https://timing.athanplus.com/masjid/widgets/monthly?theme=4&masjid_id=DAgkYeA0">open the monthly schedule</a>.</p>
+    </section>
   </section>
-  <section class="card"><h2>Jumuah</h2><p>Two Jumuah prayers every Friday. <a href="/jumuah-prayers/">Times and parking</a>.</p></section>
+
+  <section class="container section-tight" id="parking" aria-labelledby="parking-head">
+    <div class="card parking">
+      <div>
+        <h2 id="parking-head"><Icon name="car" /> Parking on Fridays</h2>
+        <div class="two-lists">
+          <div class="good">
+            <h3>Please park here</h3>
+            <ul>
+              <li>The green areas on the map</li>
+              <li>Greenview Ln, Chattahoochee St and Spanish Moss Dr</li>
+              <li>Any parking spot in the complex that is not reserved</li>
+              <li>Nearby streets in the neighborhood, unless a sign says no</li>
+            </ul>
+          </div>
+          <div class="bad">
+            <h3>Please do not park</h3>
+            <ul>
+              <li>In front of shops, homes, mailboxes or driveways</li>
+              <li>In fire lanes, by the dumpsters, or blocking another car</li>
+              <li>Along Gardenia Blvd</li>
+            </ul>
+          </div>
+        </div>
+        <p>Volunteers in vests will guide you to a spot. Please follow their directions.</p>
+      </div>
+      <a href="/images/parking-map.jpg" class="parking__map"><img src="/images/parking-map.jpg" width="1400" height="788" alt="Parking map. Allowed areas are shaded green." loading="lazy" /><span class="small">Tap to enlarge the map</span></a>
+    </div>
+  </section>
 </Base>
