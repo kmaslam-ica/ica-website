@@ -1,9 +1,10 @@
 ---
 import site from '../data/site.json';
 const { title, description = 'Prayer times, Jumuah, events and services at the Islamic Center of Aubrey, Texas.' } = Astro.props;
+// `main` links show in the bar on wide screens; the rest sit under More. All of them are in the phone menu.
 const nav = [
-  ['Prayer times', '/#prayer-times'], ['Ramadan', '/ramadan/'], ['Jumuah', '/jumuah-prayers/'], ['Events', '/events/'],
-  ['Education', '/education/'], ['Services', '/prayer-services/'], ['About', '/about-us/'], ['Get involved', '/get-involved/'],
+  ['Prayer times', '/#prayer-times', 'main'], ['Ramadan', '/ramadan/'], ['Jumuah', '/jumuah-prayers/', 'main'], ['Events', '/events/', 'main'],
+  ['Education', '/education/', 'main'], ['Services', '/prayer-services/'], ['About', '/about-us/', 'main'], ['Get involved', '/get-involved/'],
   ['Membership', '/membership/'], ['Contact', '/contact/'],
 ];
 const path = Astro.url.pathname;
@@ -17,24 +18,72 @@ const path = Astro.url.pathname;
   <title>{title ? `${title} | ${site.name}` : site.name}</title>
   <meta name="description" content={description} />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=IBM+Plex+Mono:wght@400;500&display=swap" />
   <link rel="stylesheet" href="/styles.css" />
 </head>
 <body>
   <header class="top">
-    <a class="brand" href="/"><img src="/favicon.svg" alt="" width="32" height="32" /><span>Islamic Center<br/>of Aubrey</span></a>
-    <details class="menu">
-      <summary aria-label="Menu">Menu</summary>
-      <nav><ul>{nav.map(([l, h]) => <li><a href={h} aria-current={path === h ? 'page' : undefined}>{l}</a></li>)}</ul></nav>
-    </details>
+    <div class="container top__bar">
+      <a class="brand" href="/" aria-label={`${site.name}, home`}><img src="/favicon.svg" alt="" width="32" height="32" /><span>Islamic Center<br />of Aubrey</span></a>
+      <nav class="top__links" aria-label="Main">
+        <ul>{nav.filter((n) => n[2]).map(([l, h]) => <li><a href={h} aria-current={path === h ? 'page' : undefined}>{l}</a></li>)}</ul>
+      </nav>
+      <div class="top__end">
+        <details class="menu">
+          <summary><span class="menu__phone">Menu</span><span class="menu__wide">More</span></summary>
+          <nav aria-label="All pages"><ul>{nav.map(([l, h, main]) => <li class={main ? 'is-main' : undefined}><a href={h} aria-current={path === h ? 'page' : undefined}>{l}</a></li>)}</ul></nav>
+        </details>
+        <a class="btn btn--quiet btn--small top__give" href={site.donate}>Donate</a>
+      </div>
+    </div>
   </header>
   <main><slot /></main>
   <footer class="foot">
-    <p><strong>{site.name}</strong><br/><a href={site.maps}>{site.address}</a><br/><a href={`tel:${site.phone.replace(/\D/g,'')}`}>{site.phone}</a> · <a href={`mailto:${site.email}`}>{site.email}</a></p>
-    <p class="social">{Object.entries(site.social).map(([k, v]) => <a href={v}>{k}</a>)}</p>
-    <p class="small"><a href="/privacy/">Privacy</a> · <a href="/terms/">Terms</a> · <a href="/bylaws/">Bylaws</a> · A 501(c)(3) nonprofit</p>
+    <div class="container">
+      <p class="foot__mark">{site.name}</p>
+      <div class="foot__cols">
+        <div>
+          <h2 class="foot__head">Visit</h2>
+          <p><a href={site.maps}>{site.address}</a></p>
+          <p><a href={`tel:${site.phone.replace(/\D/g,'')}`}>{site.phone}</a></p>
+          <p><a href={`mailto:${site.email}`}>{site.email}</a></p>
+        </div>
+        <div>
+          <h2 class="foot__head">Follow</h2>
+          <ul class="foot__list">{Object.entries(site.social).map(([k, v]) => <li><a href={v}>{k}</a></li>)}</ul>
+        </div>
+        <div>
+          <h2 class="foot__head">The center</h2>
+          <ul class="foot__list">
+            <li><a href="/privacy/">Privacy</a></li>
+            <li><a href="/terms/">Terms</a></li>
+            <li><a href="/bylaws/">Bylaws</a></li>
+          </ul>
+          <p class="foot__legal">A 501(c)(3) nonprofit</p>
+        </div>
+      </div>
+    </div>
   </footer>
   <nav class="tabbar" aria-label="Quick links">
     <a href="/#prayer-times">Prayer</a><a href="/events/">Events</a><a class="give" href={site.donate}>Donate</a><a href="/contact/">Contact</a>
   </nav>
+  <script is:inline>
+    // Mark the next iqamah in today's timetable. The table reads the same without this.
+    (function () {
+      var rows = document.querySelectorAll('#prayer-times tbody tr');
+      if (!rows.length) return;
+      var now = new Date(), mins = now.getHours() * 60 + now.getMinutes(), next = null;
+      rows.forEach(function (tr) {
+        var cell = tr.querySelector('td:last-child');
+        var m = cell && cell.textContent.match(/(\d{1,2}):(\d{2})\s*(AM|PM)/i);
+        if (!m) return;
+        var h = (+m[1] % 12) + (/pm/i.test(m[3]) ? 12 : 0), t = h * 60 + +m[2];
+        if (next === null && t >= mins) next = tr;
+      });
+      if (next) { next.classList.add('is-next'); next.setAttribute('aria-current', 'time'); }
+    })();
+  </script>
 </body>
 </html>
