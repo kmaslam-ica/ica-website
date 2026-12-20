@@ -661,3 +661,22 @@ html.theme-dark .prayer-head .btn { color: var(--purple); border: 0; background:
 .foot .theme-pick input { position: absolute; opacity: 0; width: 1px; height: 1px; }
 .foot .theme-pick label:has(input:focus-visible) { outline: 2px solid var(--gold); outline-offset: 2px; }
 html.theme-dark .foot__news .btn { background: #fff; color: #16121b; border-color: #fff; }
+
+/* Donate: four funds, then Zelle */
+.give-grid { display: grid; gap: var(--s6) var(--s5); }
+@media (min-width: 48rem) { .give-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 72rem) { .give-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s5); } }
+.zelle { border-top: 1px solid var(--ink); padding-top: var(--s4); margin-top: var(--s5); }
+.zelle h2 { font-size: clamp(1.6rem, 1.3rem + 1vw, 2.1rem); }
+.zelle__intro { margin-top: var(--s2); font-size: var(--fs-lg); color: var(--ink-2); }
+.zelle__steps { margin: var(--s4) 0 0; padding-left: 1.4em; display: grid; gap: var(--s2); font-size: var(--fs-lg); max-width: 46rem; }
+.zelle__steps li::marker { font-family: var(--serif); font-weight: 600; }
+.zelle__list { list-style: none; margin: var(--s5) 0 0; padding: 0; border-top: 1px solid var(--line); }
+.zelle__list li { display: grid; grid-template-columns: 1fr; gap: 0.2rem var(--s4); align-items: center; padding: var(--s3) 0; border-bottom: 1px solid var(--line); }
+@media (min-width: 48rem) { .zelle__list li { grid-template-columns: 14rem 1fr auto; } }
+.zelle__fund { font-weight: 600; font-size: var(--fs-lg); }
+.zelle__addr { font-family: var(--serif); font-size: clamp(1.35rem, 1.15rem + 0.8vw, 1.75rem); overflow-wrap: anywhere; user-select: all; }
+.zelle__copy { justify-self: start; min-width: 7rem; margin-top: var(--s1); }
+@media (min-width: 48rem) { .zelle__copy { justify-self: end; margin-top: 0; } }
+.zelle__note { margin-top: var(--s4); color: var(--ink-2); }
+.secure { justify-content: flex-start; text-align: left; }

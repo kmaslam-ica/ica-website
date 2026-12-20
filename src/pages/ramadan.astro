@@ -33,7 +33,7 @@ const items = [
       {items.map(([i, t, d, todo]) => (
         <section class="card service service--purple"><span class="service__icon"><Icon name={i} size={30} /></span><h2>{t}</h2>{d && <p>{d}</p>}<p class="note">{todo}</p></section>
       ))}
-      <section class="card service service--gold"><span class="service__icon"><Icon name="heart" size={30} /></span><h2>Give in Ramadan</h2><p>Pay Zakat, Zakat-ul-Fitr or Sadaqah online.</p><p class="actions"><a class="btn btn--primary" href={site.zeffy.sadaqa}>Give Sadaqah</a> <a class="btn btn--quiet" href="/donate/">All ways to give</a></p></section>
+      <section class="card service service--gold"><span class="service__icon"><Icon name="heart" size={30} /></span><h2>Give in Ramadan</h2><p>Pay Zakat or Sadaqah online, or by Zelle.</p><p class="actions"><a class="btn btn--primary" href={site.zeffy.zakat}>Give Zakat</a> <a class="btn btn--primary" href={site.zeffy.sadaqa}>Give Sadaqah</a> <a class="btn btn--quiet" href="/donate/#zelle">Pay by Zelle</a></p></section>
     </div>
     <section class="card card--soft"><h2><Icon name="file-text" /> Eid letter for work or school</h2><p><a href="/files/eid-work-excuse.pdf">Download the Eid excuse letter (PDF)</a></p></section>
   </div>

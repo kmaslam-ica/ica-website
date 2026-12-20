@@ -7,9 +7,13 @@ const pillar = 'https://tinyurl.com/Pillar-of-ICA';
 // Zeffy takes no platform fee, so 100% of each gift reaches ICA (donors may add an optional tip to Zeffy).
 const ways = [
   ['operations', 'Masjid operations', 'Keep the lights on: rent, utilities, cleaning, the Imam and daily programs. This is where help is needed most.', 'landmark', 'purple', 'Give to operations'],
+  ['zakat', 'Zakat', 'Your annual Zakat, given to eligible Muslims in need through the masjid.', 'hand-coins', 'blue', 'Give Zakat'],
   ['sadaqa', 'Sadaqah', 'General charity. Your Sadaqah supports the masjid and families in need in our community.', 'hand-coins', 'green', 'Give Sadaqah'],
   ['construction', 'Masjid construction', 'We meet in a rented space today. We own the land, and your gift helps build our own masjid on it.', 'school', 'gold', 'Give to construction'],
 ];
+// Zelle: same funds, each with its own address (site.json "zelle"). Zeffy stays first because it emails tax receipts.
+const zelle = [['Masjid operations', site.zelle.operations], ['Zakat', site.zelle.zakat], ['Sadaqah', site.zelle.sadaqa], ['Masjid construction', site.zelle.construction]];
+const tel = `tel:${site.phone.replace(/\D/g, '')}`;
 const levels = [
   ['Cornerstone', '$25', 'Keeps the masjid doors open every day.'],
   ['Foundation', '$50', 'Supports prayers, classes and programs.'],
@@ -17,20 +21,20 @@ const levels = [
   ['Legacy', '$250+', 'Builds the masjid for the next generation.'],
 ];
 ---
-<Base title="Donate" description="Give to masjid operations, Sadaqah or the construction of the Islamic Center of Aubrey. Secure giving through Zeffy.">
+<Base title="Donate" description="Give to masjid operations, Zakat, Sadaqah or the construction of the Islamic Center of Aubrey. Secure giving through Zeffy or Zelle.">
   <header class="page-head">
     <div class="container">
       <h1>Support your masjid</h1>
       <p class="lead">Every prayer, class and program at ICA is made possible by the generosity of our community. Your gift keeps the masjid open today and builds it for the generations to come. Donations are tax-deductible; ICA is a 501(c)(3) nonprofit.</p>
       <blockquote class="verse"><p>“Whoever builds a masjid for the sake of Allah, Allah will build for him a house in Paradise.”</p><cite>Sahih al-Bukhari 450, Sahih Muslim 533</cite></blockquote>
-      <nav class="chips" aria-label="On this page"><a href="#give">Give once</a><a href="#monthly">Give monthly</a><a href="#member">Membership</a><a href="#news">Newsletter</a></nav>
+      <nav class="chips" aria-label="On this page"><a href="#give">Give once</a><a href="#zelle">Zelle</a><a href="#monthly">Give monthly</a><a href="#member">Membership</a><a href="#news">Newsletter</a></nav>
     </div>
   </header>
 
   <div class="container stack">
     <section id="give" aria-labelledby="give-h">
       <h2 id="give-h" class="sr-only">Choose where to give</h2>
-      <div class="cards3">
+      <div class="give-grid">
         {ways.map(([k, t, d, i, c, cta]) => (
           <a class={`card service service--${c} give-card`} href={z[k]}>
             <span class="service__icon"><Icon name={i} size={32} /></span>
@@ -40,7 +44,27 @@ const levels = [
           </a>
         ))}
       </div>
-      <p class="secure"><Icon name="info" size={20} /> Payments are handled by Zeffy, a free platform for nonprofits. Zeffy may ask for an optional tip; you can set it to $0.</p>
+      <p class="secure"><Icon name="info" size={20} /> Payments are handled by Zeffy, a free platform for nonprofits. Zeffy may ask for an optional tip; you can set it to $0. Zeffy emails you a tax receipt.</p>
+    </section>
+
+    <section class="zelle" id="zelle" aria-labelledby="zelle-h">
+      <h2 id="zelle-h">Prefer Zelle?</h2>
+      <p class="zelle__intro">You can send from your own bank's app. Each fund has its own Zelle address.</p>
+      <ol class="zelle__steps">
+        <li>Open your bank's app and tap <strong>Zelle</strong>, then <strong>Send</strong>.</li>
+        <li>Type the address for the fund you want, from the list below. Tap <strong>Copy</strong> to copy it.</li>
+        <li>Before you press Send, check that the name shown is the <strong>Islamic Center of Aubrey</strong>.</li>
+      </ol>
+      <ul class="zelle__list">
+        {zelle.map(([fund, addr]) => (
+          <li>
+            <span class="zelle__fund">{fund}</span>
+            <span class="zelle__addr">{addr}</span>
+            <button class="btn btn--quiet zelle__copy" type="button" data-copy={addr} aria-label={`Copy the Zelle address for ${fund}`}>Copy</button>
+          </li>
+        ))}
+      </ul>
+      <p class="zelle__note">Zelle does not send a tax receipt. If you need one, use the Give buttons above. Need help? Call <a href={tel}>{site.phone}</a>.</p>
     </section>
 
     <section class="card pillar" id="monthly" aria-labelledby="pillar-h">
@@ -77,4 +101,12 @@ const levels = [
       <p class="small">You can also give with a card or bank account through <a href={site.donate}>Madina Apps</a>.</p>
     </section>
   </div>
+  <script is:inline>
+    document.querySelectorAll('.zelle__copy').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var done = function () { b.textContent = 'Copied'; setTimeout(function () { b.textContent = 'Copy'; }, 2500); };
+        if (navigator.clipboard) navigator.clipboard.writeText(b.dataset.copy).then(done, function () {});
+      });
+    });
+  </script>
 </Base>
