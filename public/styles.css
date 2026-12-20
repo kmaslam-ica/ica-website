@@ -419,3 +419,14 @@ main > .card { width: min(100% - 32px, 40rem); margin: var(--s7) auto; text-alig
 .about-masjid h2 { font-size: var(--fs-h2); }
 .about-masjid > .container > p { margin-top: var(--s3); font-size: var(--fs-lg); color: var(--ink-2); line-height: 1.6; }
 @media (max-width: 40rem) { .page-head .lead { font-size: var(--fs); } .verse { font-size: var(--fs); margin-top: var(--s3); } .page-head h1 { font-size: 2rem; } }
+
+/* Prayers page: line up the two top cards and give parking a calmer layout */
+.page-grid { align-items: stretch; }
+.page-grid > .card { display: flex; flex-direction: column; }
+.page-grid > .card .note { margin-top: auto; }
+.page-grid > .card .jumuah__slots--stack { margin-bottom: var(--s3); }
+@media (min-width: 60rem) { .parking { grid-template-columns: 1fr 1.15fr; align-items: center; } }
+.two-lists { grid-template-columns: 1fr !important; }
+.two-lists ul { grid-template-columns: 1fr; }
+@media (min-width: 40rem) { .two-lists ul { grid-template-columns: 1fr 1fr; column-gap: var(--s4); } }
+@media (min-width: 60rem) { .two-lists ul { grid-template-columns: 1fr; } }
