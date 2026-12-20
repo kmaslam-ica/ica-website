@@ -714,3 +714,6 @@ html[data-theme-pref="system"] .ti--system, html[data-theme-pref="light"] .ti--l
 .menu__theme { border-top: 1px solid var(--line); margin-top: var(--s1); padding-top: var(--s1); }
 .menu__theme label { font-size: var(--fs); }
 .menu__panel { max-height: calc(100vh - 90px); overflow-y: auto; }
+.aid { background: var(--tint); padding: var(--s5); border-left: 0; margin-top: var(--s2); }
+.aid h2 { font-size: clamp(1.6rem, 1.3rem + 1vw, 2.2rem); }
+.aid p { margin-top: var(--s2); font-size: var(--fs-lg); color: var(--ink-2); max-width: 46rem; }
