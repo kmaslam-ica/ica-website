@@ -1,15 +1,15 @@
-/* Design tokens. Apple-like restraint: white and light grey fields, near-black text,
-   the logo purple for links and buttons, gold kept for one or two accents. */
+/* Design tokens. Editorial: white paper, near-black ink, a serif for headlines and Inter
+   for reading. The logo purple is for links and buttons; gold is a rare accent. */
 :root {
   --bg: #ffffff;
-  --tint: #f5f5f7;          /* Apple light grey field */
+  --tint: #f4f3f1;          /* quiet stone grey field */
   --gold-soft: #fdf3dc;
-  --ink: #1d1d1f;
+  --ink: #16121b;
   --ink-2: #424245;
   --muted: #6e6e73;
   --line: #d2d2d7;
   --line-2: #c7c7cc;
-  --plum: #2a1246;          /* dark panel */
+  --plum: #23103a;          /* dark field */
   --plum-2: #1a0b2e;
   --purple: #5e2b97;        /* logo purple: links and buttons */
   --purple-2: #4a1f7a;
@@ -21,17 +21,18 @@
   --error: #b3261e;
 
   --font: "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+  --serif: "Newsreader", "Iowan Old Style", Georgia, "Times New Roman", serif;
   --fs-sm: 0.9375rem;
-  --fs: 1.0625rem;          /* 17px, like Apple body copy */
-  --fs-lg: 1.1875rem;
+  --fs: 1.125rem;           /* 18px body, easy for older eyes */
+  --fs-lg: 1.25rem;
   --fs-xl: 1.5rem;
   --fs-h3: 1.3125rem;
-  --fs-h2: clamp(2rem, 1.5rem + 2vw, 3rem);
-  --fs-h1: clamp(2.25rem, 1.6rem + 3vw, 3.75rem);
+  --fs-h2: clamp(2rem, 1.4rem + 2.2vw, 3.25rem);
+  --fs-h1: clamp(2.6rem, 1.6rem + 4vw, 5rem);
 
   --s1: 0.4rem; --s2: 0.6rem; --s3: 0.875rem; --s4: 1.25rem; --s5: 1.75rem; --s6: 2.25rem; --s7: 3rem;
   --band: clamp(2rem, 1.5rem + 2vw, 3.25rem);
-  --r: 18px;
+  --r: 4px;
   --tap: 48px;
   --max: 1100px;
 }

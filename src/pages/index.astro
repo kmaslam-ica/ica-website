@@ -7,79 +7,76 @@ const tel = `tel:${site.phone.replace(/\D/g, '')}`;
 <Base>
   <div id="live-banner" class="container" hidden></div>
 
-  <section class="intro">
-    <div class="container">
-      <h1>Islamic Center of Aubrey</h1>
-      <p class="intro__sub">Pray. Learn. Belong.</p>
-      <p class="more"><a href={site.maps}>Get directions</a><a href="/donate/">Donate</a></p>
+  <!-- Full-width photo with the name on the dark side; today's times sit beside it on wide screens, under it on phones. -->
+  <section class="hero">
+    <img class="hero__img" src="/images/hero-courtyard.jpg" alt="" width="1600" height="802" fetchpriority="high" />
+    <div class="container hero__grid">
+      <div class="hero__text">
+        <p class="hero__place">Aubrey, Texas</p>
+        <h1>Islamic Center of Aubrey</h1>
+        <p class="hero__sub">A house of Allah for the families of Aubrey and the towns around it.</p>
+        <p class="hero__links"><a href={site.maps}>Get directions</a><a href="/donate/">Donate</a></p>
+      </div>
+      <div class="hero__times"><PrayerTimes /></div>
     </div>
-    <div class="container intro__times"><PrayerTimes /></div>
   </section>
 
-  <section class="about-masjid">
-    <div class="container narrow">
-      <h2>A house of Allah in Aubrey</h2>
+  <section class="opening container">
+    <h2>A house of Allah in Aubrey</h2>
+    <div class="opening__body">
       <p>Since 2018 the Islamic Center of Aubrey has been where our community gathers to pray, learn the deen and care for one another. It is where children learn their first surah, where families meet after Jumuah, and where anyone in need can find help. Everyone is welcome.</p>
-      <blockquote class="verse"><p>“The most beloved places to Allah are the masjids.”</p><cite>Sahih Muslim 671</cite></blockquote>
+      <blockquote class="pull"><p>“The most beloved places to Allah are the masjids.”</p><cite>Sahih Muslim 671</cite></blockquote>
     </div>
   </section>
 
-  <div class="mosaic container">
-    <a class="panel panel--plum" href="/ramadan/">
-      <div class="panel__text">
-        <h2>Ramadan 1448</h2>
-        <p>Begins around February 8, in sha Allah.</p>
-        <p class="more"><span>Taraweeh, iftar and Eid</span></p>
-      </div>
-      <img src="/images/lanterns.jpg" alt="" width="666" height="1000" loading="lazy" />
-    </a>
+  <section class="feature">
+    <div class="feature__text">
+      <p class="feature__kicker">Ramadan 1448</p>
+      <h2>The month of the Quran begins around February 8.</h2>
+      <p>Taraweeh every night, iftar with the community, and Eid prayer together, in sha Allah.</p>
+      <p class="feature__links"><a href="/ramadan/">Ramadan at ICA</a><a href="/watch/">Watch Taraweeh live</a></p>
+    </div>
+    <img src="/images/iftar-table.jpg" alt="An iftar table with dates, samosas and rice" width="1000" height="750" loading="lazy" />
+  </section>
 
-    <a class="panel" href="/prayers/#jumuah">
-      <div class="panel__text">
-        <h2>Jumuah</h2>
-        <dl class="panel__times">
-          {site.jumuah.map((j) => <div><dt>{j.label}</dt><dd>{j.khutbah}</dd></div>)}
-        </dl>
-        <p class="more"><span>Times and parking</span></p>
-      </div>
-    </a>
+  <section class="columns container" aria-label="At the masjid">
+    <article class="column">
+      <a href="/prayers/#jumuah"><img src="/images/mihrab.jpg" alt="Worshippers praying in a masjid" width="642" height="1000" loading="lazy" /></a>
+      <h2><a href="/prayers/#jumuah">Jumuah</a></h2>
+      <dl class="column__times">
+        {site.jumuah.map((j) => <div><dt>{j.label}</dt><dd>{j.khutbah}</dd></div>)}
+      </dl>
+      <p class="column__more"><a href="/prayers/#jumuah">Times and parking</a></p>
+    </article>
+    <article class="column">
+      <a href="/education/"><img src="/images/quran-open.jpg" alt="Hands resting on an open Quran" width="934" height="1400" loading="lazy" /></a>
+      <h2><a href="/education/">Learn the Quran</a></h2>
+      <p>Maktab for children on weeknights, Sunday School, and Tajweed and Fiqh for adults.</p>
+      <p class="column__more"><a href="/education/">See classes</a></p>
+    </article>
+    <article class="column">
+      <a href="/services/"><img src="/images/quran-dates.jpg" alt="A Quran on a stand beside a bowl of dates" width="1400" height="934" loading="lazy" /></a>
+      <h2><a href="/services/">We are here for you</a></h2>
+      <p>Nikah, advice from Imam Nuhu Abdulai, and help for families going through a hard time.</p>
+      <p class="column__more"><a href="/services/">Services</a></p>
+    </article>
+  </section>
 
-    <a class="panel panel--photo" href="/education/">
-      <img src="/images/quran-open.jpg" alt="" width="934" height="1400" loading="lazy" />
-      <div class="panel__text">
-        <h2>Learn the Quran</h2>
-        <p>Maktab, Sunday School, Tajweed and Fiqh.</p>
-        <p class="more"><span>See classes</span></p>
+  <section class="pillar-band">
+    <div class="container pillar-band__grid">
+      <div>
+        <h2>Be a pillar of ICA.</h2>
+        <p>A small monthly gift keeps the lights on, the classes running and the doors open every day of the year.</p>
       </div>
-    </a>
-
-    <a class="panel" href="/donate/">
-      <div class="panel__text">
-        <h2>Be a pillar</h2>
-        <p>Keep the masjid open, from $25 a month.</p>
-        <p class="more"><span>Ways to give</span></p>
-      </div>
-      <img class="panel__art" src="/images/mosque-window.jpg" alt="" width="1400" height="933" loading="lazy" />
-    </a>
-
-    <a class="panel panel--dark" href="/watch/">
-      <div class="panel__text">
-        <h2>Watch live</h2>
-        <p>Taraweeh, khutbahs and talks on YouTube.</p>
-        <p class="more"><span>Watch now</span></p>
-      </div>
-      <img class="panel__art" src="/images/mihrab.jpg" alt="" width="642" height="1000" loading="lazy" />
-    </a>
-
-    <a class="panel" href="/services/">
-      <div class="panel__text">
-        <h2>We are here for you</h2>
-        <p>Nikah, advice from the Imam, and help for families.</p>
-        <p class="more"><span>Services</span></p>
-      </div>
-      <img class="panel__art" src="/images/quran-dates.jpg" alt="" width="1400" height="934" loading="lazy" />
-    </a>
-  </div>
+      <ul class="amounts">
+        <li><a href="https://tinyurl.com/Pillar-of-ICA"><b>$25</b><span>a month</span></a></li>
+        <li><a href="https://tinyurl.com/Pillar-of-ICA"><b>$50</b><span>a month</span></a></li>
+        <li><a href="https://tinyurl.com/Pillar-of-ICA"><b>$100</b><span>a month</span></a></li>
+        <li><a href="https://tinyurl.com/Pillar-of-ICA"><b>$250+</b><span>a month</span></a></li>
+      </ul>
+      <p class="pillar-band__more"><a href="/donate/">All the ways to give</a></p>
+    </div>
+  </section>
 
   <section class="strip">
     <div class="container strip__grid">
@@ -101,10 +98,9 @@ const tel = `tel:${site.phone.replace(/\D/g, '')}`;
         <p class="visit__addr">{site.address}</p>
         <p class="visit__lines"><a href={tel}>{site.phone}</a><a href={`mailto:${site.email}`}>{site.email}</a></p>
         <p class="actions"><a class="btn" href={site.maps}>Get directions</a> <a class="btn btn--quiet" href="/contact/">Contact us</a></p>
-        <p class="more visit__social">
-          <a href={site.social.WhatsApp}>WhatsApp</a><a href={site.social.YouTube}>YouTube</a><a href={site.social.Instagram}>Instagram</a><a href={site.social.Facebook}>Facebook</a>
+        <p class="visit__social">
+          <a href={site.social.WhatsApp}>WhatsApp</a><a href={site.social.YouTube}>YouTube</a><a href={site.social.Instagram}>Instagram</a><a href={site.social.Facebook}>Facebook</a><a href={site.zeffy.newsletter}>Newsletter</a>
         </p>
-        <p class="visit__news"><a href={site.zeffy.newsletter}>Sign up for the newsletter</a></p>
       </div>
     </div>
   </section>
