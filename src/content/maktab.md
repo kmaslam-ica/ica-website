@@ -74,7 +74,7 @@ We have two instructors for this class, supporting both boys and girl students. 
 1: Hafidh Saboor Irfan  
 2: Sister Nawall Irfan
 
-Maktab program is managed by our Imam Sajid Ali.
+Maktab program is managed by our Imam Nuhu Abdulai.
 
 What is the price to take this course?
 
