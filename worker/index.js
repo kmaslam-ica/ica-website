@@ -260,4 +260,11 @@ export default {
     }
     return rw.transform(new Response(res.body, res));
   },
+
+  // Privacy policy: form submissions are kept for 2 years, then deleted.
+  async scheduled(event, env, ctx) {
+    if (!env.DB) return;
+    const r = await env.DB.prepare("DELETE FROM submissions WHERE created_at < datetime('now', '-2 years')").run();
+    console.log('retention: deleted', r.meta?.changes ?? 0, 'old submissions');
+  },
 };
