@@ -8,6 +8,8 @@ import site from '../data/site.json';
   <header class="page-head">
     <div class="container">
       <h1>Prayer times</h1>
+      <p class="lead">Salah is our daily meeting with Allah and the first deed we will be asked about on the Day of Judgement. Praying on time, and in congregation whenever we can, brings barakah to the whole day.</p>
+      <blockquote class="verse"><p>“Indeed, prayer has been decreed upon the believers at specified times.”</p><cite>Quran 4:103</cite></blockquote>
     </div>
   </header>
 
@@ -15,6 +17,7 @@ import site from '../data/site.json';
     <PrayerTimes />
     <section class="card" id="jumuah" aria-labelledby="jumuah-head">
       <h2 id="jumuah-head"><Icon name="users" /> Jumuah on Fridays</h2>
+      <blockquote class="verse verse--small"><p>“O you who believe, when the call to prayer is made on Friday, hasten to the remembrance of Allah.”</p><cite>Quran 62:9</cite></blockquote>
       <ol class="jumuah__slots jumuah__slots--stack">
         {site.jumuah.map((j) => (
           <li class="slot">

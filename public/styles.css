@@ -407,3 +407,15 @@ main > .card { width: min(100% - 32px, 40rem); margin: var(--s7) auto; text-alig
 .panel:not(:has(img)) { justify-content: center; }
 .panel:not(:has(img)) .panel__text { padding-block: var(--s6); }
 .visit-band { background: #fff; }
+
+/* ---------- Verses and hadith: quiet, centred, gold hairline above ---------- */
+.verse { margin: var(--s4) auto 0; max-width: 36rem; padding-top: var(--s3); border-top: 1px solid var(--gold); text-align: center; font-size: var(--fs-lg); font-style: italic; color: var(--ink-2); line-height: 1.5; }
+.verse p { margin: 0; }
+.verse cite { display: block; margin-top: var(--s1); font-style: normal; font-size: var(--fs-sm); color: var(--muted); }
+.verse--small { margin: var(--s2) 0 var(--s3); max-width: none; text-align: left; font-size: var(--fs); border-top: 0; padding: 0 0 0 var(--s3); border-left: 2px solid var(--gold); }
+.page-head .lead { max-width: 44rem; }
+.narrow { max-width: 46rem; }
+.about-masjid { padding-block: var(--band) var(--s5); text-align: center; }
+.about-masjid h2 { font-size: var(--fs-h2); }
+.about-masjid > .container > p { margin-top: var(--s3); font-size: var(--fs-lg); color: var(--ink-2); line-height: 1.6; }
+@media (max-width: 40rem) { .page-head .lead { font-size: var(--fs); } .verse { font-size: var(--fs); margin-top: var(--s3); } .page-head h1 { font-size: 2rem; } }
