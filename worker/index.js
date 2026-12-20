@@ -80,8 +80,8 @@ function render(day, date) {
   const pretty = new Intl.DateTimeFormat('en-US', { timeZone: TZ, weekday: 'long', month: 'long', day: 'numeric' }).format(new Date(`${date}T12:00:00Z`));
   return `<div class="prayer-head"><div><h2>Prayer times</h2><p class="muted">${esc(pretty)}${hijri ? ' · ' + esc(hijri) : ''}</p></div><a class="btn ghost" href="/prayers/#month">Full month</a></div>
 <table><thead><tr><th scope="col">Prayer</th><th scope="col">Adhan</th><th scope="col">Iqamah</th></tr></thead><tbody>
-${rows.map((r) => `<tr><th scope="row">${r.name}</th><td>${esc(r.adhan)}</td><td><strong>${esc(r.iqamah || '')}</strong></td></tr>`).join('\n')}
-</tbody></table>${sunrise ? `<p class="muted small">Sunrise ${esc(sunrise)}</p>` : ''}`;
+${rows.map((r, i) => `<tr><th scope="row">${r.name}</th><td>${esc(r.adhan)}</td><td><strong>${esc(r.iqamah || '')}</strong></td></tr>${i === 0 && sunrise ? `\n<tr class="sunrise"><th scope="row">Sunrise</th><td></td><td>${esc(sunrise)}</td></tr>` : ''}`).join('\n')}
+</tbody></table>`;
 }
 
 

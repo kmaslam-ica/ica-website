@@ -19,6 +19,9 @@
   --note: #fff4d6;
   --note-ink: #5c4300;
   --error: #b3261e;
+  --hl: #f1ecf8;            /* today / focus highlight */
+  --foot: #16121b;
+  --btn: #5e2b97;
 
   --font: "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
   --serif: "Newsreader", "Iowan Old Style", Georgia, "Times New Roman", serif;
@@ -35,4 +38,28 @@
   --r: 4px;
   --tap: 48px;
   --max: 1100px;
+}
+
+/* Dark theme, chosen automatically from the system setting */
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --bg: #121015;
+    --tint: #1c1a20;
+    --ink: #f1eef4;
+    --ink-2: #d0cbd6;
+    --muted: #a19ba9;
+    --line: #34303a;
+    --line-2: #4a4551;
+    --purple: #c9a8f7;
+    --purple-2: #ddc6ff;
+    --btn: #6c35b0;
+    --plum: #1d1230;
+    --on-plum-2: #cfc3e3;
+    --note: #2e2614;
+    --note-ink: #f3d68f;
+    --hl: #2a2138;
+    --foot: #0b0a0d;
+    --error: #ff8a80;
+  }
 }
