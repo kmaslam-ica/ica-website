@@ -3,7 +3,6 @@ import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
 import site from '../data/site.json';
 // The Worker fills #live-stream (only while YouTube shows the channel live), #latest-videos and #insta-feed.
-const fb = `https://www.facebook.com/plugins/page.php?href=${encodeURIComponent(site.social.Facebook)}&tabs=timeline&width=500&height=640&small_header=true&adapt_container_width=true&hide_cover=false&show_facepile=false`;
 ---
 <Base title="Watch and follow" description="Live streams, khutbahs and videos from the Islamic Center of Aubrey, plus our Instagram and Facebook.">
   <header class="page-head">
@@ -36,7 +35,9 @@ const fb = `https://www.facebook.com/plugins/page.php?href=${encodeURIComponent(
       </section>
       <section class="card" id="facebook" aria-labelledby="fb-h">
         <div class="section__head"><h2 id="fb-h"><span class="brand-dot brand-dot--fb"></span> Facebook</h2><a class="link" href={site.social.Facebook}>Our page <Icon name="arrow-right" size={18} /></a></div>
-        <div class="fb-frame"><iframe src={fb} title="Islamic Center of Aubrey on Facebook" loading="lazy" allow="encrypted-media"></iframe></div>
+        <p>Event photos, announcements and community news.</p>
+        <p class="actions"><a class="btn btn--primary" href={site.social.Facebook}>Open our Facebook page</a></p>
+        <p class="small muted">We link to Facebook instead of embedding it, so Facebook cannot track you on our site.</p>
       </section>
     </div>
 

@@ -622,20 +622,42 @@ main > .card { border-top: 0; }
 .prayer tbody tr.sunrise td:nth-of-type(1)::before { content: ""; }
 
 /* ---------- Dark theme: follows the phone or computer setting ---------- */
-@media (prefers-color-scheme: dark) {
-  .btn, .btn--primary, .btn--gold { background: var(--btn); border-color: var(--btn); color: #fff; }
-  .btn:hover, .btn--gold:hover { background: #7d48c4; border-color: #7d48c4; color: #fff; }
-  .btn--quiet, .btn.ghost, .btn--light { background: transparent; color: var(--ink); border-color: var(--ink); }
-  .brand img { filter: brightness(0) invert(1); opacity: 0.92; }
-  .prayer { box-shadow: none; border: 1px solid var(--line); }
-  .page-grid .prayer, .hero .prayer { border: 0; }
-  .page-grid .prayer { border-top: 1px solid var(--ink); }
-  .feature { background: #1d1230; }
-  .foot { border-top: 1px solid var(--line); }
-  .menu__panel { box-shadow: 0 20px 50px rgba(0,0,0,0.6); border: 1px solid var(--line); }
-  .good h3 { color: #5fd39a; } .bad h3 { color: #f08aa4; }
-  .eyebrow { color: var(--gold); }
-  img:not(.hero__img):not(.brand img):not(.foot__logo) { filter: brightness(0.92); }
-  .parking__map img, .pillar__flyer img { filter: none; }
-}
-@media (prefers-color-scheme: dark) { .prayer-head .btn { color: var(--purple); border: 0; background: none; } }
+html.theme-dark .btn, html.theme-dark .btn--primary, html.theme-dark .btn--gold { background: var(--btn); border-color: var(--btn); color: #fff; }
+html.theme-dark .btn:hover, html.theme-dark .btn--gold:hover { background: #7d48c4; border-color: #7d48c4; color: #fff; }
+html.theme-dark .btn--quiet, html.theme-dark .btn.ghost, html.theme-dark .btn--light { background: transparent; color: var(--ink); border-color: var(--ink); }
+html.theme-dark .brand img { filter: brightness(0) invert(1); opacity: 0.92; }
+html.theme-dark .prayer { box-shadow: none; border: 1px solid var(--line); }
+html.theme-dark .page-grid .prayer, html.theme-dark .hero .prayer { border: 0; }
+html.theme-dark .page-grid .prayer { border-top: 1px solid var(--ink); }
+html.theme-dark .feature { background: #1d1230; }
+html.theme-dark .foot { border-top: 1px solid var(--line); }
+html.theme-dark .menu__panel { box-shadow: 0 20px 50px rgba(0,0,0,0.6); border: 1px solid var(--line); }
+html.theme-dark .good h3 { color: #5fd39a; }
+html.theme-dark .bad h3 { color: #f08aa4; }
+html.theme-dark .eyebrow { color: var(--gold); }
+html.theme-dark img:not(.hero__img):not(.foot__logo):not(.brand img) { filter: brightness(0.92); }
+html.theme-dark .parking__map img, html.theme-dark .pillar__flyer img { filter: none; }
+html.theme-dark .prayer-head .btn { color: var(--purple); border: 0; background: none; }
+
+/* Theme picker (menu and footer) */
+.theme-pick { border: 0; margin: var(--s3) 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--s1) var(--s3); align-items: center; }
+.theme-pick legend { float: left; margin-right: var(--s2); font-weight: 600; padding: 0; }
+.theme-pick label { display: inline-flex; align-items: center; gap: 0.35em; min-height: 40px; cursor: pointer; }
+.theme-pick input { width: 18px; height: 18px; accent-color: var(--purple); margin: 0; }
+.menu__panel .theme-pick { padding: var(--s2) 0.75em 0; border-top: 1px solid var(--line); margin-top: var(--s1); }
+.foot .theme-pick legend { color: #fff; }
+.foot .theme-pick input { accent-color: var(--gold); }
+.privacy { margin-top: 0; }
+.privacy h2 { font-family: var(--serif); font-weight: 500; font-size: clamp(1.5rem, 1.3rem + 0.6vw, 1.9rem); margin-top: var(--s6); }
+.privacy h3 { font-size: var(--fs-lg); margin-top: var(--s4); }
+.privacy p, .privacy li { color: var(--ink-2); }
+.privacy p { margin-top: var(--s2); }
+.privacy ul { margin-top: var(--s2); }
+.form__privacy { margin: 0; }
+.foot__bar { margin-top: var(--s5); padding-top: var(--s3); border-top: 1px solid rgba(255,255,255,0.14); }
+.foot .theme-pick { margin: 0; gap: var(--s1); }
+.foot .theme-pick label { padding: 0 0.9em; border: 1px solid rgba(255,255,255,0.25); border-radius: 3px; color: #fff; }
+.foot .theme-pick label:has(input:checked) { background: #fff; color: #16121b; border-color: #fff; }
+.foot .theme-pick input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.foot .theme-pick label:has(input:focus-visible) { outline: 2px solid var(--gold); outline-offset: 2px; }
+html.theme-dark .foot__news .btn { background: #fff; color: #16121b; border-color: #fff; }

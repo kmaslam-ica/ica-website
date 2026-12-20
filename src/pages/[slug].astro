@@ -5,7 +5,7 @@ import Base from '../layouts/Base.astro';
 export function getStaticPaths() {
   const MERGED = ['ramadan', 'prayers', 'contact', 'get-involved', 'fundraiser', 'events', 'education', 'maktab', 'sunday-school', 'tajweed', 'fiqh', 'hifz-hifdh',
     'prayer-services', 'nikah-services', 'counseling', 'social-services', 'professional-training', 'ask-imam', 'jumuah-prayers',
-    'about-us', 'membership', 'organizational-structure', 'bylaws', 'social-media'];
+    'about-us', 'membership', 'organizational-structure', 'bylaws', 'social-media', 'privacy'];
   const mods = import.meta.glob('../content/*.md', { eager: true });
   return Object.values(mods)
     .filter((m) => !MERGED.includes(m.frontmatter.slug))

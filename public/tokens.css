@@ -1,6 +1,7 @@
 /* Design tokens. Editorial: white paper, near-black ink, a serif for headlines and Inter
    for reading. The logo purple is for links and buttons; gold is a rare accent. */
 :root {
+  color-scheme: light;
   --bg: #ffffff;
   --tint: #f4f3f1;          /* quiet stone grey field */
   --gold-soft: #fdf3dc;
@@ -23,8 +24,8 @@
   --foot: #16121b;
   --btn: #5e2b97;
 
-  --font: "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
-  --serif: "Newsreader", "Iowan Old Style", Georgia, "Times New Roman", serif;
+  --font: "Inter Variable", "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+  --serif: "Newsreader Variable", "Newsreader", "Iowan Old Style", Georgia, "Times New Roman", serif;
   --fs-sm: 0.9375rem;
   --fs: 1.125rem;           /* 18px body, easy for older eyes */
   --fs-lg: 1.25rem;
@@ -40,9 +41,8 @@
   --max: 1100px;
 }
 
-/* Dark theme, chosen automatically from the system setting */
-@media (prefers-color-scheme: dark) {
-  :root {
+/* Dark theme: html.theme-dark is set by the script in Base.astro (device setting or the visitor's choice) */
+html.theme-dark {
     color-scheme: dark;
     --bg: #121015;
     --tint: #1c1a20;
@@ -62,4 +62,3 @@
     --foot: #0b0a0d;
     --error: #ff8a80;
   }
-}

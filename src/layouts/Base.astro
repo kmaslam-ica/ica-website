@@ -1,6 +1,10 @@
 ---
 import site from '../data/site.json';
 import Icon from '../components/Icon.astro';
+// Fonts are served from our own site, so no visitor data goes to Google Fonts.
+import '@fontsource-variable/inter';
+import '@fontsource-variable/newsreader/opsz.css';
+import '@fontsource-variable/newsreader/opsz-italic.css';
 const { title, description = 'Prayer times, Jumuah, classes, events and services at the Islamic Center of Aubrey, Texas.' } = Astro.props;
 // Six main pages show in the bar on wide screens. The phone menu lists everything.
 const nav = [
@@ -29,14 +33,25 @@ const tel = `tel:${site.phone.replace(/\D/g, '')}`;
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
   <meta name="theme-color" content="#121015" media="(prefers-color-scheme: dark)" />
-  <meta name="color-scheme" content="light dark" />
   <title>{title ? `${title} | ${site.name}` : site.name}</title>
   <meta name="description" content={description} />
   <link rel="icon" href="/images/logo-mark.png" type="image/png" />
   <link rel="apple-touch-icon" href="/images/logo-mark.png" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400..700;1,6..72,400..500&display=swap" />
+  <script is:inline>
+    // Theme: "light", "dark", or follow the device (no cookie). Runs before paint to avoid a flash.
+    (function () {
+      var m = document.cookie.match(/(?:^|; )theme=(light|dark)/), pref = m ? m[1] : 'system';
+      var mq = window.matchMedia('(prefers-color-scheme: dark)');
+      function apply() { var dark = pref === 'dark' || (pref === 'system' && mq.matches); document.documentElement.classList.toggle('theme-dark', dark); }
+      apply();
+      mq.addEventListener && mq.addEventListener('change', apply);
+      window.icaTheme = { get: function () { return pref; }, set: function (v) {
+        pref = v;
+        document.cookie = v === 'system' ? 'theme=; Path=/; Max-Age=0; SameSite=Lax' : 'theme=' + v + '; Path=/; Max-Age=31536000; SameSite=Lax; Secure';
+        apply();
+      } };
+    })();
+  </script>
   <link rel="stylesheet" href="/styles.css" />
 </head>
 <body>
@@ -53,6 +68,7 @@ const tel = `tel:${site.phone.replace(/\D/g, '')}`;
           <summary><Icon name="menu" size={26} /><span>Menu</span></summary>
           <nav class="menu__panel" aria-label="All pages">
             <ul>{[['Home', '/', 'sparkles'], ...nav, ...extra].map(([l, h, i]) => <li><a href={h} aria-current={path === h ? 'page' : undefined}><Icon name={i} size={22} />{l}</a></li>)}</ul>
+            <fieldset class="theme-pick"><legend>Theme</legend>{[['system','Automatic'],['light','Light'],['dark','Dark']].map(([v,l]) => <label><input type="radio" name="theme-menu" value={v} />{l}</label>)}</fieldset>
             <p class="menu__call"><a class="btn btn--primary" href={tel}><Icon name="phone" size={20} />Call {site.phone}</a></p>
           </nav>
         </details>
@@ -84,6 +100,9 @@ const tel = `tel:${site.phone.replace(/\D/g, '')}`;
         <ul class="foot__list foot__small"><li><a href="/privacy/">Privacy</a></li><li><a href="/terms/">Terms</a></li><li><a href="/files/ica-bylaws.pdf">Bylaws (PDF)</a></li></ul>
       </div>
     </div>
+    <div class="container foot__bar">
+      <fieldset class="theme-pick"><legend>Theme</legend>{[['system','Automatic'],['light','Light'],['dark','Dark']].map(([v,l]) => <label><input type="radio" name="theme-foot" value={v} />{l}</label>)}</fieldset>
+    </div>
   </footer>
   <nav class="tabbar" aria-label="Quick links">
     <a href="/prayers/" aria-current={here('/prayers/')}><Icon name="clock" />Prayer</a>
@@ -91,6 +110,15 @@ const tel = `tel:${site.phone.replace(/\D/g, '')}`;
     <a href="/education/" aria-current={here('/education/')}><Icon name="book-open" />Classes</a>
     <a class="give" href="/donate/" aria-current={here('/donate/')}><Icon name="heart" />Donate</a>
   </nav>
+  <script is:inline>
+    // Theme pickers in the menu and the footer
+    (function () {
+      var boxes = document.querySelectorAll('.theme-pick input');
+      function sync() { boxes.forEach(function (b) { b.checked = b.value === window.icaTheme.get(); }); }
+      boxes.forEach(function (b) { b.addEventListener('change', function () { window.icaTheme.set(b.value); sync(); }); });
+      sync();
+    })();
+  </script>
   <script is:inline>
     // Highlight the next iqamah and say how long until it. The table reads the same without this.
     (function () {

@@ -59,7 +59,7 @@ const day = (iso) => (iso ? new Intl.DateTimeFormat('en-US', { timeZone: 'Americ
 
 export function renderVideos(list, n = 6) {
   if (!list.length) return '';
-  return `<div class="videos">${list.slice(0, n).map((v) => `<a class="video" href="https://www.youtube.com/watch?v=${esc(v.id)}"><span class="video__thumb"><img src="https://i.ytimg.com/vi/${esc(v.id)}/hqdefault.jpg" alt="" width="480" height="360" loading="lazy"><span class="video__play" aria-hidden="true">▶</span></span><span class="video__title">${esc(v.title)}</span><span class="small muted">${esc(day(v.published))}</span></a>`).join('')}</div>`;
+  return `<div class="videos">${list.slice(0, n).map((v) => `<a class="video" href="https://www.youtube.com/watch?v=${esc(v.id)}"><span class="video__thumb"><img src="/api/yt/${esc(v.id)}.jpg" alt="" width="480" height="360" loading="lazy"><span class="video__play" aria-hidden="true">▶</span></span><span class="video__title">${esc(v.title)}</span><span class="small muted">${esc(day(v.published))}</span></a>`).join('')}</div>`;
 }
 
 export function renderLive(live) {

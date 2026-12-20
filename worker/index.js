@@ -207,6 +207,13 @@ export default {
 
     const m = url.pathname.match(/^\/api\/forms\/([a-z-]+)\/?$/);
     if (m) return handleForm(request, env, ctx, m[1]);
+    // Video thumbnails are fetched by us and cached, so visitors' browsers never contact YouTube's image servers.
+    const yt = url.pathname.match(/^\/api\/yt\/([A-Za-z0-9_-]{6,20})\.jpg$/);
+    if (yt) {
+      const r = await fetch(`https://i.ytimg.com/vi/${yt[1]}/hqdefault.jpg`, { cf: { cacheTtl: 86400, cacheEverything: true } });
+      if (!r.ok) return new Response('Not found', { status: 404 });
+      return new Response(r.body, { headers: { 'content-type': 'image/jpeg', 'cache-control': 'public, max-age=86400' } });
+    }
     if (url.pathname.startsWith('/api/')) return new Response('Not found', { status: 404 });
 
     const res = await env.ASSETS.fetch(request);
