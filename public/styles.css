@@ -686,3 +686,6 @@ html.theme-dark .foot__news .btn { background: #fff; color: #16121b; border-colo
 .plan__what { color: var(--muted); margin-top: 0.2rem; }
 .plan__price { margin-top: var(--s2); }
 .plan__price b { font-family: var(--serif); font-weight: 500; font-size: 1.75rem; margin-right: 0.15em; }
+.service .actions + .small { margin-top: var(--s2); }
+.service .actions .btn { min-width: 11rem; }
+.banner-photo { margin-top: var(--s4); }

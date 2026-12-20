@@ -2,15 +2,18 @@
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
 import site from '../data/site.json';
+const iftar = 'https://www.zeffy.com/en-US/ticketing/ramadan--2027-2';
+// [icon, title, text, link, link label, still to confirm]
 const items = [
-  ['clock', 'Daily schedule', '', 'To be confirmed: Isha and Taraweeh times.'],
-  ['moon', 'Taraweeh', '', "To be confirmed: start time, number of rak'ah and the night we complete the Quran."],
-  ['utensils', 'Community iftar', '', 'To be confirmed: dates and how to sponsor an iftar.'],
-  ['hand-coins', 'Zakat-ul-Fitr', '', 'To be confirmed: amount per person (last year $12) and the deadline.'],
-  ['star', 'Eid-ul-Fitr', '', 'To be confirmed: place, takbeer and prayer time.'],
+  ['moon', 'Taraweeh', "We pray 20 rak'ah every night, with a short khatirah (reminder) after the first 8. We complete the Quran on the 27th night.", '', '', 'Start time to be confirmed.'],
+  ['utensils', 'Community iftar', 'Every Saturday in Ramadan, we break our fast together at the masjid. Sponsor an iftar and share the reward of every fast it opens.', iftar, 'Sponsor an iftar', ''],
+  ['star', 'The 27th night', 'We complete the Quran in Taraweeh and hold our annual fundraiser, Building for Generations, the same night.', '/fundraiser/', 'About the fundraiser', ''],
+  ['hand-coins', 'Zakat-ul-Fitr', 'ICA is not collecting Zakat-ul-Fitr. We will list trusted organizations that can deliver it to the people who need it most.', '', '', 'Organizations to be listed before Ramadan.'],
+  ['clock', 'Daily schedule', '', '', '', 'To be confirmed: Isha and Taraweeh times.'],
+  ['star', 'Eid-ul-Fitr', '', '', '', 'To be confirmed: place, takbeer and prayer time.'],
 ];
 ---
-<Base title="Ramadan" description="Ramadan 1448 at the Islamic Center of Aubrey: Taraweeh, iftar, Zakat-ul-Fitr and Eid.">
+<Base title="Ramadan" description="Ramadan 1448 at the Islamic Center of Aubrey: Taraweeh, community iftar, the 27th night and Eid.">
   <header class="page-head">
     <div class="container">
       <p class="eyebrow">Ramadan 1448 · 2027</p>
@@ -28,12 +31,12 @@ const items = [
       <p>Every night of Ramadan. The stream plays here when we are live.</p>
       <p class="actions"><a class="btn btn--primary" href={`https://www.youtube.com/channel/${site.youtubeChannelId}?sub_confirmation=1`}><Icon name="bell" size={20} />Subscribe on YouTube for alerts</a></p>
     </section>
-    <figure class="banner-photo"><img src="/images/iftar-table.jpg" width="1000" height="750" alt="A table full of food shared at iftar" loading="lazy" /><figcaption>Iftar is better together. Join us, or sponsor a night for the community.</figcaption></figure>
+    <figure class="banner-photo"><img src="/images/iftar-table.jpg" width="1000" height="750" alt="A table full of food shared at iftar" loading="lazy" /><figcaption>Community iftar every Saturday in Ramadan. Join us, or sponsor a night.</figcaption></figure>
     <div class="cards2">
-      {items.map(([i, t, d, todo]) => (
-        <section class="card service service--purple"><span class="service__icon"><Icon name={i} size={30} /></span><h2>{t}</h2>{d && <p>{d}</p>}<p class="note">{todo}</p></section>
+      {items.map(([i, t, d, href, cta, todo]) => (
+        <section class="card service service--purple"><span class="service__icon"><Icon name={i} size={30} /></span><h2>{t}</h2>{d && <p>{d}</p>}{href && <p class="actions"><a class="btn btn--primary" href={href}>{cta}</a></p>}{todo && <p class="note">{todo}</p>}</section>
       ))}
-      <section class="card service service--gold"><span class="service__icon"><Icon name="heart" size={30} /></span><h2>Give in Ramadan</h2><p>Pay Zakat or Sadaqah online, or by Zelle.</p><p class="actions"><a class="btn btn--primary" href={site.zeffy.zakat}>Give Zakat</a> <a class="btn btn--primary" href={site.zeffy.sadaqa}>Give Sadaqah</a> <a class="btn btn--quiet" href="/donate/#zelle">Pay by Zelle</a></p></section>
+      <section class="card service service--gold"><span class="service__icon"><Icon name="heart" size={30} /></span><h2>Give in Ramadan</h2><p>Give your Zakat or Sadaqah online. Zeffy emails you a tax receipt.</p><p class="actions"><a class="btn btn--primary" href={site.zeffy.zakat}>Give Zakat</a> <a class="btn btn--primary" href={site.zeffy.sadaqa}>Give Sadaqah</a></p><p class="small">Prefer Zelle? <a href="/donate/#zelle">See the Zelle addresses</a>.</p></section>
     </div>
     <section class="card card--soft"><h2><Icon name="file-text" /> Eid letter for work or school</h2><p><a href="/files/eid-work-excuse.pdf">Download the Eid excuse letter (PDF)</a></p></section>
   </div>

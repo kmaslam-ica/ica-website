@@ -31,7 +31,6 @@ Tuesday, Wednesday, Thursday
 
 ### Class Tag
 
-Please sign up for ClassTag in order to receive all class-related information.
 
 ![](https://www.aubreymasjid.org/wp-content/uploads/2025/06/pexels-alena-darmel-8164574-scaled-1-683x1024.jpg)
 
