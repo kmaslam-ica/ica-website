@@ -4,14 +4,14 @@ import Icon from '../components/Icon.astro';
 import site from '../data/site.json';
 const tel = `tel:${site.phone.replace(/\D/g, '')}`;
 ---
-<Base title="Services" description="Nikah, meeting the Imam, counseling, help for families and skills training at the Islamic Center of Aubrey.">
+<Base title="Services" description="Nikah, meeting the Imam, counseling, help for families, skills training and advertising at the Islamic Center of Aubrey.">
   <header class="page-head">
     <div class="container">
       <h1>Services</h1>
       <p class="lead">Caring for one another is part of our faith. Whether you are getting married, looking for advice or going through a hard time, we are here to help, with care and in confidence.</p>
       <blockquote class="verse"><p>“Allah helps His servant as long as the servant helps his brother.”</p><cite>Sahih Muslim 2699</cite></blockquote>
       <nav class="chips" aria-label="On this page">
-        <a href="#imam">Talk to the Imam</a><a href="#nikah">Nikah</a><a href="#help">Help for families</a><a href="#training">Skills training</a>
+        <a href="#imam">Talk to the Imam</a><a href="#nikah">Nikah</a><a href="#help">Help for families</a><a href="#training">Skills training</a><a href="#advertise">Advertise with us</a>
       </nav>
     </div>
   </header>
@@ -46,5 +46,25 @@ const tel = `tel:${site.phone.replace(/\D/g, '')}`;
         <p class="actions"><a class="btn btn--primary" href="mailto:admin@aubreymasjid.org?subject=Skills%20training"><Icon name="mail" />Ask about training</a></p>
       </section>
     </div>
+
+    <section class="card advertise" id="advertise" aria-labelledby="ad-h">
+      <h2 id="ad-h">Advertise to the ICA community</h2>
+      <p>Reach the families who visit the masjid every day. Your flyer is shown on our two channels: the kiosk and payment terminals, and the TV screens (digital signage) inside the masjid.</p>
+      <div class="plans">
+        <div class="plan">
+          <h3>Standard plan</h3>
+          <p class="plan__what">1 flyer</p>
+          <p class="plan__price"><b>$50</b> a month, billed monthly</p>
+          <p class="plan__price"><b>$45</b> a month if you pay yearly: $540 in one payment (10% off)</p>
+        </div>
+        <div class="plan">
+          <h3>Upgraded plan</h3>
+          <p class="plan__what">2 flyers</p>
+          <p class="plan__price"><b>$80</b> a month, billed monthly</p>
+          <p class="plan__price"><b>$72</b> a month if you pay yearly: $864 in one payment (10% off)</p>
+        </div>
+      </div>
+      <p class="actions"><a class="btn btn--primary" href="mailto:admin@aubreymasjid.org?subject=Advertising%20with%20ICA">Ask about advertising</a></p>
+    </section>
   </div>
 </Base>

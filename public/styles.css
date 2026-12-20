@@ -680,3 +680,9 @@ html.theme-dark .foot__news .btn { background: #fff; color: #16121b; border-colo
 @media (min-width: 48rem) { .zelle__copy { justify-self: end; margin-top: 0; } }
 .zelle__note { margin-top: var(--s4); color: var(--ink-2); }
 .secure { justify-content: flex-start; text-align: left; }
+.plans { display: grid; gap: var(--s5); margin-top: var(--s4); border-top: 1px solid var(--line); padding-top: var(--s4); }
+@media (min-width: 48rem) { .plans { grid-template-columns: 1fr 1fr; } }
+.plan h3 { font-family: var(--serif); font-weight: 500; font-size: 1.6rem; }
+.plan__what { color: var(--muted); margin-top: 0.2rem; }
+.plan__price { margin-top: var(--s2); }
+.plan__price b { font-family: var(--serif); font-weight: 500; font-size: 1.75rem; margin-right: 0.15em; }

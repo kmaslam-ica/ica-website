@@ -1,17 +1,18 @@
 ---
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
-const madina = 'https://members.madinaapps.com/clients/aubreymasjid/login';
+import site from '../data/site.json';
+const z = site.zeffy;
 const zeffy = 'https://www.zeffy.com/en-US/ticketing/sunday-school-registration-2026--27';
 ---
-<Base title="Classes" description="Maktab Quran classes, Sunday School, Tajweed, Fiqh and Hifz at the Islamic Center of Aubrey.">
+<Base title="Classes" description="Maktab Quran classes, Sunday School, Hifdh, Tajweed and Fiqh at the Islamic Center of Aubrey.">
   <header class="page-head">
     <div class="container">
       <h1>Classes for every age</h1>
       <p class="lead">Seeking knowledge is an act of worship. From a child's first letters of the Quran to adults learning how to pray, fast and live by the Sunnah, our classes help every member of the family grow in faith.</p>
       <blockquote class="verse"><p>“The best of you are those who learn the Quran and teach it.”</p><cite>Sahih al-Bukhari 5027</cite></blockquote>
       <nav class="chips" aria-label="On this page">
-        <a href="#maktab">Maktab</a><a href="#sunday-school">Sunday School</a><a href="#adults">Tajweed and Fiqh</a><a href="#hifz">Hifz</a>
+        <a href="#maktab">Maktab</a><a href="#sunday-school">Sunday School</a><a href="#hifz">Hifdh</a><a href="#adults">Tajweed and Fiqh</a><a href="#sponsor">Sponsor a program</a>
       </nav>
     </div>
   </header>
@@ -29,9 +30,8 @@ const zeffy = 'https://www.zeffy.com/en-US/ticketing/sunday-school-registration-
           <li><Icon name="users" /><span>Taught by Hafidh Saboor Irfan and Sister Nawall Irfan, overseen by Imam Nuhu Abdulai</span></li>
           <li><Icon name="mail" /><span><a href="mailto:maktab@aubreymasjid.org">maktab@aubreymasjid.org</a></span></li>
         </ul>
-        <p class="note">Before you register, email <a href="mailto:admin@aubreymasjid.org">admin@aubreymasjid.org</a> for instructions. After you join, sign up for ClassTag to get class news.</p>
-        <p class="actions"><a class="btn btn--primary btn--big" href={madina}>Register for Maktab</a></p>
-        <details class="faq"><summary>Can I sponsor a student?</summary><p>Yes. You can sponsor a student and share in the reward for every letter they learn. Email maktab@aubreymasjid.org.</p></details>
+        <p class="actions"><a class="btn btn--primary btn--big" href={z.maktab}>Register for Maktab</a></p>
+        <p class="small muted">After you register, sign up for ClassTag to get class news.</p>
       </div>
     </section>
 
@@ -48,6 +48,17 @@ const zeffy = 'https://www.zeffy.com/en-US/ticketing/sunday-school-registration-
         </ul>
         <p class="actions"><a class="btn btn--primary btn--big" href={zeffy}>Register for Sunday School</a> <a class="btn btn--quiet btn--big" href="/files/student-handbook.pdf"><Icon name="file-text" />Parent handbook (PDF)</a></p>
       </div>
+    </section>
+
+    <section class="card" id="hifz" aria-labelledby="hifz-h">
+      <p class="eyebrow">For boys</p>
+      <h2 id="hifz-h">Hifdh: memorize the Quran</h2>
+      <p>A part-time weekday program for boys to memorize the Quran.</p>
+      <ul class="facts">
+        <li><span><strong>Monday, Tuesday and Wednesday</strong>, 8:30 AM to 12 PM</span></li>
+        <li><span>Questions: <a href="mailto:admin@aubreymasjid.org?subject=Hifdh%20program">admin@aubreymasjid.org</a></span></li>
+      </ul>
+      <p class="actions"><a class="btn btn--primary btn--big" href={z.hifdh}>Register for Hifdh</a> <a class="btn btn--quiet btn--big" href="/events/">See class days</a></p>
     </section>
 
     <section class="card" id="adults" aria-labelledby="adults-h">
@@ -69,9 +80,10 @@ const zeffy = 'https://www.zeffy.com/en-US/ticketing/sunday-school-registration-
       <p class="actions"><a class="btn btn--primary" href="/contact/">Tell me when it starts</a></p>
     </section>
 
-    <section class="card card--soft" id="hifz" aria-labelledby="hifz-h">
-      <h2 id="hifz-h"><Icon name="star" /> Hifz: memorize the Quran</h2>
-      <p>A Hifz program is coming soon, in sha Allah. <a href="/contact/">Contact us</a> if your child is interested and we will let you know.</p>
+    <section class="card" id="sponsor" aria-labelledby="sponsor-h">
+      <h2 id="sponsor-h">Sponsor an educational program</h2>
+      <p>Help a child learn the Quran, or support our classes as a whole, and share in the reward of every letter they learn.</p>
+      <p class="actions"><a class="btn btn--primary" href={z.sponsorEducation}>Sponsor a program</a></p>
     </section>
 
     <section class="card card--soft">
