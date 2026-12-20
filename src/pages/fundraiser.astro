@@ -1,20 +1,33 @@
 ---
 import Base from '../layouts/Base.astro';
 import Form from '../components/Form.astro';
-import Icon from '../components/Icon.astro';
 import site from '../data/site.json';
-const tickets = site.zeffy.fundraiser;
+const z = site.zeffy;
+// ICA holds two fundraisers a year: Ramadan (27th night) for operations, and fall for construction.
 ---
-<Base title="Fundraiser: Building for Generations" description="ICA's annual fundraiser to construct our masjid. Buy tickets or make a pledge.">
+<Base title="Fundraisers" description="ICA's two yearly fundraisers: the Ramadan fundraiser for masjid operations and the fall fundraiser, Building for Generations, to construct our masjid.">
   <header class="page-head">
     <div class="container">
-      <p class="eyebrow">Annual fundraiser</p>
-      <h1>Building for Generations</h1>
-      <p class="lead">We meet in a rented space today, and, alhamdulillah, we own the land. Help us construct our own masjid on it, with prayer space and classrooms where children learn the Quran, families connect and neighbors are welcome.</p>
-      <p class="actions"><a class="btn btn--gold btn--big" href={tickets}><Icon name="gift" />Get tickets</a> <a class="btn btn--light btn--big" href="#pledge">Make a pledge</a> <a class="btn btn--light btn--big" href={site.zeffy.construction}>Give to construction</a></p>
+      <h1>Our two fundraisers</h1>
+      <p class="lead">Each year the community comes together twice: in Ramadan to keep the masjid running, and in the fall to build our own masjid on the land we own.</p>
+      <nav class="chips" aria-label="On this page"><a href="#ramadan">Ramadan: operations</a><a href="#fall">Fall: construction</a></nav>
     </div>
   </header>
+
   <div class="container stack">
-    <div id="pledge"><Form id="pledge" /></div>
+    <section class="card fund" id="ramadan" aria-labelledby="ramadan-h">
+      <p class="eyebrow">27th night of Ramadan</p>
+      <h2 id="ramadan-h">Ramadan fundraiser for masjid operations</h2>
+      <p>On the night we complete the Quran in Taraweeh, we raise the funds that keep the masjid open all year: rent, utilities, the Imam, classes and daily programs.</p>
+      <p class="actions"><a class="btn btn--primary btn--big" href={z.operations}>Give to operations</a> <a class="btn btn--quiet btn--big" href="/ramadan/">Ramadan at ICA</a></p>
+    </section>
+
+    <section class="card fund" id="fall" aria-labelledby="fall-h">
+      <p class="eyebrow">Every fall</p>
+      <h2 id="fall-h">Building for Generations: masjid construction</h2>
+      <p>We meet in a rented space today and, alhamdulillah, we own the land. Our fall dinner raises funds to construct our own masjid on it, with prayer space and classrooms where children learn the Quran, families connect and neighbors are welcome.</p>
+      <p class="actions"><a class="btn btn--primary btn--big" href={z.fundraiser}>Get dinner tickets</a> <a class="btn btn--quiet btn--big" href="#pledge">Make a pledge</a> <a class="btn btn--quiet btn--big" href={z.construction}>Give to construction</a></p>
+      <div id="pledge" class="fund__pledge"><Form id="pledge" /></div>
+    </section>
   </div>
 </Base>

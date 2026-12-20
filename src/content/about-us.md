@@ -35,7 +35,7 @@ Prayers can be a way to connect with your faith
 
 ### Spiritual Guidance
 
-Deepen your understanding of Islam and strengthen your relationship with God
+Deepen your understanding of Islam and strengthen your relationship with Allah
 
 ### Community Support
 

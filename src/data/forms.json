@@ -40,9 +40,9 @@
     ]
   },
   "pledge": {
-    "title": "Pledge form",
+    "title": "Pledge toward construction",
     "notify": "contact@aubreymasjid.org",
-    "subject": "Fundraiser pledge",
+    "subject": "Construction fundraiser pledge",
     "submit": "Submit pledge",
     "fields": [
       { "name": "name", "label": "Full name", "type": "text", "required": true, "autocomplete": "name" },

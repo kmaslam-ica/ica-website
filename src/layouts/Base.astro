@@ -20,7 +20,7 @@ const extra = [
   ['Ramadan', '/ramadan/', 'moon'],
   ['Volunteer', '/get-involved/', 'hand-heart'],
   ['Donate', '/donate/', 'heart'],
-  ['Fundraiser', '/fundraiser/', 'landmark'],
+  ['Fundraisers', '/fundraiser/', 'landmark'],
 ];
 const path = Astro.url.pathname;
 const here = (h) => (path === h || (h !== '/' && path.startsWith(h)) ? 'page' : undefined);
@@ -42,7 +42,7 @@ const tel = `tel:${site.phone.replace(/\D/g, '')}`;
     (function () {
       var m = document.cookie.match(/(?:^|; )theme=(light|dark)/), pref = m ? m[1] : 'system';
       var mq = window.matchMedia('(prefers-color-scheme: dark)');
-      function apply() { var dark = pref === 'dark' || (pref === 'system' && mq.matches); document.documentElement.classList.toggle('theme-dark', dark); }
+      function apply() { var h = document.documentElement, dark = pref === 'dark' || (pref === 'system' && mq.matches); h.classList.toggle('theme-dark', dark); h.dataset.themePref = pref; }
       apply();
       mq.addEventListener && mq.addEventListener('change', apply);
       window.icaTheme = { get: function () { return pref; }, set: function (v) {
@@ -63,12 +63,31 @@ const tel = `tel:${site.phone.replace(/\D/g, '')}`;
         <ul>{nav.map(([l, h]) => <li><a href={h} aria-current={here(h)}>{l}</a></li>)}</ul>
       </nav>
       <div class="top__end">
+        <details class="theme-menu">
+          <summary title="Light or dark theme">
+            <span class="ti ti--system"><Icon name="sun-moon" size={22} /></span><span class="ti ti--light"><Icon name="sun" size={22} /></span><span class="ti ti--dark"><Icon name="moon" size={22} /></span>
+            <span class="theme-menu__label">Theme</span>
+          </summary>
+          <div class="theme-menu__panel">
+            <fieldset class="theme-pick theme-pick--list">
+              <legend>Screen colours</legend>
+              {[['system', 'Automatic', 'Match my phone or computer', 'sun-moon'], ['light', 'Light', 'Dark text on a light page', 'sun'], ['dark', 'Dark', 'Light text on a dark page', 'moon']].map(([v, l, d, i]) => (
+                <label><input type="radio" name="theme-top" value={v} /><Icon name={i} size={22} /><span><strong>{l}</strong><small>{d}</small></span></label>
+              ))}
+            </fieldset>
+          </div>
+        </details>
         <a class="btn btn--gold top__give" href="/donate/"><Icon name="heart" size={20} />Donate</a>
         <details class="menu">
           <summary><Icon name="menu" size={26} /><span>Menu</span></summary>
           <nav class="menu__panel" aria-label="All pages">
             <ul>{[['Home', '/', 'sparkles'], ...nav, ...extra].map(([l, h, i]) => <li><a href={h} aria-current={path === h ? 'page' : undefined}><Icon name={i} size={22} />{l}</a></li>)}</ul>
-            <fieldset class="theme-pick"><legend>Theme</legend>{[['system','Automatic'],['light','Light'],['dark','Dark']].map(([v,l]) => <label><input type="radio" name="theme-menu" value={v} />{l}</label>)}</fieldset>
+            <fieldset class="theme-pick theme-pick--list menu__theme">
+              <legend>Screen colours</legend>
+              {[['system', 'Automatic', 'Match my phone or computer', 'sun-moon'], ['light', 'Light', 'Dark text on a light page', 'sun'], ['dark', 'Dark', 'Light text on a dark page', 'moon']].map(([v, l, d, i]) => (
+                <label><input type="radio" name="theme-menu" value={v} /><Icon name={i} size={22} /><span><strong>{l}</strong><small>{d}</small></span></label>
+              ))}
+            </fieldset>
             <p class="menu__call"><a class="btn btn--primary" href={tel}><Icon name="phone" size={20} />Call {site.phone}</a></p>
           </nav>
         </details>
@@ -115,8 +134,14 @@ const tel = `tel:${site.phone.replace(/\D/g, '')}`;
     (function () {
       var boxes = document.querySelectorAll('.theme-pick input');
       function sync() { boxes.forEach(function (b) { b.checked = b.value === window.icaTheme.get(); }); }
-      boxes.forEach(function (b) { b.addEventListener('change', function () { window.icaTheme.set(b.value); sync(); }); });
+      boxes.forEach(function (b) { b.addEventListener('change', function () {
+        window.icaTheme.set(b.value); sync();
+        var d = b.closest('details'); if (d) setTimeout(function () { d.open = false; d.querySelector('summary').focus(); }, 250);
+      }); });
       sync();
+      // Close open pop-ups when tapping elsewhere or pressing Escape
+      document.addEventListener('click', function (e) { document.querySelectorAll('details.theme-menu[open], details.menu[open]').forEach(function (d) { if (!d.contains(e.target)) d.open = false; }); });
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape') document.querySelectorAll('details.theme-menu[open], details.menu[open]').forEach(function (d) { d.open = false; d.querySelector('summary').focus(); }); });
     })();
   </script>
   <script is:inline>
