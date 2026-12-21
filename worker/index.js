@@ -242,8 +242,8 @@ export default {
       if (hit) return hit;
       let r, type = '';
       const tried = [];
-      for (const src of [`https://lh3.googleusercontent.com/d/${ei[1]}=w1200`, `https://drive.google.com/thumbnail?id=${ei[1]}&sz=w1200`]) {
-        r = await fetch(src);
+      for (const src of [`https://drive.google.com/thumbnail?id=${ei[1]}&sz=w1200`, `https://lh3.googleusercontent.com/d/${ei[1]}=w1200`, `https://drive.usercontent.google.com/download?id=${ei[1]}&export=view`]) {
+        r = await fetch(src, { headers: { 'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36', Accept: 'image/avif,image/webp,image/png,image/jpeg,*/*' } });
         type = r.headers.get('content-type') || '';
         tried.push(`${r.status} ${type.split(';')[0]} ${new URL(r.url).host}`);
         if (r.ok && type.startsWith('image/')) break;
