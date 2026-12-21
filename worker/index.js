@@ -240,9 +240,15 @@ export default {
       const key = new Request(`https://cache.internal/evimg/${ei[1]}`);
       const hit = await caches.default.match(key);
       if (hit) return hit;
-      const r = await fetch(`https://drive.google.com/thumbnail?id=${ei[1]}&sz=w1200`);
-      const type = r.headers.get('content-type') || '';
-      if (!r.ok || !type.startsWith('image/')) return new Response('Flyer not shared publicly', { status: 404, headers: { 'cache-control': 'no-store' } });
+      let r, type = '';
+      const tried = [];
+      for (const src of [`https://lh3.googleusercontent.com/d/${ei[1]}=w1200`, `https://drive.google.com/thumbnail?id=${ei[1]}&sz=w1200`]) {
+        r = await fetch(src);
+        type = r.headers.get('content-type') || '';
+        tried.push(`${r.status} ${type.split(';')[0]} ${new URL(r.url).host}`);
+        if (r.ok && type.startsWith('image/')) break;
+      }
+      if (!r.ok || !type.startsWith('image/')) return new Response(`Flyer not shared publicly (${tried.join(', ')})`, { status: 404, headers: { 'cache-control': 'no-store' } });
       const out = new Response(r.body, { headers: { 'content-type': type, 'cache-control': 'public, max-age=86400' } });
       ctx.waitUntil(caches.default.put(key, out.clone()));
       return out;
