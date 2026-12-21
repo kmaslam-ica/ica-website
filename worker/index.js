@@ -238,7 +238,7 @@ export default {
       if (!list.some((e) => e.imageId === ei[1])) return new Response('Not found', { status: 404 });
       const r = await fetch(`https://drive.google.com/thumbnail?id=${ei[1]}&sz=w1200`, { cf: { cacheTtl: 86400, cacheEverything: true } });
       const type = r.headers.get('content-type') || '';
-      if (!r.ok || !type.startsWith('image/')) return new Response(`Not found (${r.status} ${type} ${r.url.slice(0, 60)})`, { status: 404 });
+      if (!r.ok || !type.startsWith('image/')) return new Response('Flyer not shared publicly', { status: 404 });
       return new Response(r.body, { headers: { 'content-type': type, 'cache-control': 'public, max-age=86400' } });
     }
     if (url.pathname === '/api/events.json') {

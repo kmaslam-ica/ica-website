@@ -16,6 +16,11 @@ import site from '../data/site.json';
   </div>
   <script is:inline>
     // Audience filter for the events the Worker puts in #events-list. "Youth" also shows the boys' and girls' events.
+    // A flyer that is not shared publicly in Google Drive cannot load: drop it quietly.
+    document.addEventListener('error', (ev) => {
+      const img = ev.target;
+      if (img.matches && img.matches('.ev__img img')) { img.closest('.ev').classList.remove('ev--img'); img.parentNode.remove(); }
+    }, true);
     document.addEventListener('click', (ev) => {
       const b = ev.target.closest('.ev-filter button');
       if (!b) return;
