@@ -169,7 +169,19 @@ async function getEvents(ctx) {
     text = await res.text();
     ctx.waitUntil(cache.put(key, new Response(text, { headers: { 'Cache-Control': 'max-age=3600' } })));
   }
-  return upcoming(text, 60);
+  return upcoming(text, 60).map(enrich);
+}
+
+// Audience tags typed into event descriptions as *App-XX* (also used by the ICA app for its filters).
+const TAGS = { G: 'General', M: 'Men', W: 'Women', Y: 'Youth', YB: 'Youth boys', YG: 'Youth girls', K: 'Kids (under 10)', R: 'Reverts', S: 'Seniors' };
+const TAG_ORDER = ['G', 'M', 'W', 'Y', 'YB', 'YG', 'K', 'R', 'S'];
+function enrich(e) {
+  const raw = (e.description || '').replace(/<br\s*\/?>|<\/p>/gi, '\n').replace(/<[^>]+>/g, ' ').replace(/&nbsp;|\u00a0/g, ' ').replace(/&amp;/g, '&');
+  const tags = [...new Set([...raw.matchAll(/\*?\bApp-([A-Z]{1,2})\b\*?/gi)].map((m) => m[1].toUpperCase()).filter((t) => TAGS[t]))];
+  const text = raw.replace(/\*?\bApp-[A-Z]{1,2}\b\*?/gi, '').replace(/[ \t]+/g, ' ').replace(/ *\n */g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+  const img = (e.attach || []).find((a) => /FMTTYPE=image\//i.test(a.params) || /\.(png|jpe?g|webp|gif)\b/i.test(a.params));
+  const id = img && (img.value.match(/[?&]id=([\w-]{10,80})/) || img.value.match(/\/d\/([\w-]{10,80})/) || [])[1];
+  return { ...e, tags: TAG_ORDER.filter((t) => tags.includes(t)), text, image: id ? `/api/evimg/${id}.jpg` : null, imageId: id || null };
 }
 
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -181,16 +193,21 @@ const linkify = (t) => esc(t).replace(/(https:\/\/[^\s<]+)/g, '<a href="$1">$1</
 
 function renderEvents(list) {
   if (!list.length) return '<p class="card">No events are scheduled in the next two months. Check back soon.</p>';
-  let html = '', last = '';
+  const used = TAG_ORDER.filter((t) => list.some((e) => e.tags.includes(t)));
+  let html = used.length ? `<div class="ev-filter" role="group" aria-label="Show events for"><button type="button" aria-pressed="true" data-tag="">All</button>${used.map((t) => `<button type="button" aria-pressed="false" data-tag="${t}">${esc(TAGS[t])}</button>`).join('')}</div><p class="ev-none muted" hidden>No events for this group in the next two months.</p>` : '';
+  let last = '';
   const seen = new Set();
-  for (const e of list.slice(0, 40)) {
+  for (const e of list.slice(0, 60)) {
     const d = e.start.slice(0, 10);
     if (d !== last) { html += `<h2 class="ev-day">${esc(dayLabel(d))}</h2>`; last = d; }
     const x = new Date(`${d}T12:00:00Z`);
     const key = e.uid || e.summary;
-    const desc = seen.has(key) ? '' : (e.description || '').replace(/<[^>]+>/g, ' ').replace(/\*App-[A-Za-z]+\*/g, '').trim();
+    const first = !seen.has(key);
     seen.add(key);
-    html += `<article class="card ev"><div class="date"><span>${MON[x.getUTCMonth()]}</span><b>${x.getUTCDate()}</b></div><div><h3>${esc(e.summary || 'Event')}</h3><p class="muted">${esc(when(e))}</p>${e.location ? `<p class="small"><a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(e.location)}">${esc(e.location)}</a></p>` : ''}${desc ? `<p class="small">${linkify(desc.slice(0, 400))}${desc.length > 400 ? '…' : ''}</p>` : ''}</div></article>`;
+    const desc = first ? e.text : '';
+    const img = first && e.image ? `<a class="ev__img" href="${e.image}"><img src="${e.image}" alt="Flyer for ${esc(e.summary || 'this event')}" loading="lazy" width="160" height="160"></a>` : '';
+    const tags = e.tags.length ? `<p class="ev__tags">${e.tags.map((t) => `<span>${esc(TAGS[t])}</span>`).join('')}</p>` : '';
+    html += `<article class="card ev${img ? ' ev--img' : ''}" data-tags="${e.tags.join(' ')}"><div class="date"><span>${MON[x.getUTCMonth()]}</span><b>${x.getUTCDate()}</b></div><div><h3>${esc(e.summary || 'Event')}</h3><p class="muted">${esc(when(e))}</p>${tags}${e.location ? `<p class="small"><a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(e.location)}">${esc(e.location)}</a></p>` : ''}${desc ? `<p class="small">${linkify(desc.slice(0, 400))}${desc.length > 400 ? '…' : ''}</p>` : ''}</div>${img}</article>`;
   }
   return html;
 }
@@ -214,9 +231,19 @@ export default {
       if (!r.ok) return new Response('Not found', { status: 404 });
       return new Response(r.body, { headers: { 'content-type': 'image/jpeg', 'cache-control': 'public, max-age=86400' } });
     }
+    // Event flyers come from Google Drive; we fetch and cache them so visitors never contact Google.
+    const ei = url.pathname.match(/^\/api\/evimg\/([\w-]{10,80})\.jpg$/);
+    if (ei) {
+      const list = await getEvents(ctx).catch(() => []);
+      if (!list.some((e) => e.imageId === ei[1])) return new Response('Not found', { status: 404 });
+      const r = await fetch(`https://drive.google.com/thumbnail?id=${ei[1]}&sz=w1200`, { cf: { cacheTtl: 86400, cacheEverything: true } });
+      const type = r.headers.get('content-type') || '';
+      if (!r.ok || !type.startsWith('image/')) return new Response('Not found', { status: 404 });
+      return new Response(r.body, { headers: { 'content-type': type, 'cache-control': 'public, max-age=86400' } });
+    }
     if (url.pathname === '/api/events.json') {
       const list = await getEvents(ctx);
-      return Response.json(list.map(({ exdates, ...e }) => e), { headers: { 'cache-control': 'public, max-age=600', 'access-control-allow-origin': '*' } });
+      return Response.json(list.map(({ exdates, attach, imageId, rrule, description, ...e }) => ({ ...e, image: e.image && new URL(e.image, url).href })), { headers: { 'cache-control': 'public, max-age=600', 'access-control-allow-origin': '*' } });
     }
     if (url.pathname.startsWith('/api/')) return new Response('Not found', { status: 404 });
 

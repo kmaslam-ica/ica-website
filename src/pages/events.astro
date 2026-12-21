@@ -14,4 +14,25 @@ import site from '../data/site.json';
   <div class="container events-page">
     <section id="events-list"><p class="card muted">Loading the calendar. If nothing appears, <a href={site.calendar.subscribe}>open the calendar in Google</a>.</p></section>
   </div>
+  <script is:inline>
+    // Audience filter for the events the Worker puts in #events-list. "Youth" also shows the boys' and girls' events.
+    document.addEventListener('click', (ev) => {
+      const b = ev.target.closest('.ev-filter button');
+      if (!b) return;
+      const tag = b.dataset.tag;
+      const want = tag === 'Y' ? ['Y', 'YB', 'YG'] : [tag];
+      document.querySelectorAll('.ev-filter button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      let any = false;
+      document.querySelectorAll('#events-list .ev').forEach((a) => {
+        const show = !tag || (a.dataset.tags || '').split(' ').some((t) => want.includes(t));
+        a.hidden = !show; any ||= show;
+      });
+      document.querySelectorAll('#events-list .ev-day').forEach((h) => {
+        let n = h.nextElementSibling, vis = false;
+        while (n && !n.classList.contains('ev-day')) { if (n.classList.contains('ev') && !n.hidden) vis = true; n = n.nextElementSibling; }
+        h.hidden = !vis;
+      });
+      const none = document.querySelector('.ev-none'); if (none) none.hidden = any;
+    });
+  </script>
 </Base>

@@ -117,6 +117,12 @@ export function upcoming(text, days = 60, now = new Date()) {
       case 'ATTACH': (cur.attach ||= []).push({ params, value }); break;
     }
   }
+  // An edited single instance may lose its attachment and description: fall back to the series' own.
+  const masters = new Map(events.filter((e) => !e.recurrenceId && e.uid).map((e) => [e.uid, e]));
+  for (const e of events) {
+    const m = e.recurrenceId && masters.get(e.uid);
+    if (m) { if (!e.attach) e.attach = m.attach; if (!e.description) e.description = m.description; }
+  }
   // Instances that were edited or cancelled on their own replace the series occurrence on that date.
   for (const e of events) if (e.recurrenceId && e.uid) overrides.set(`${e.uid}|${e.recurrenceId}`, true);
   const from = wall(now);

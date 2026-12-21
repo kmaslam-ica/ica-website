@@ -466,3 +466,18 @@ main > .card { width: min(100% - 32px, 40rem); margin: var(--s7) auto; text-alig
 html.theme-dark img:not(.hero__img):not(.foot__logo):not(.brand img):not(.parking__map img):not(.pillar__flyer img) { filter: brightness(0.92); }
 html.theme-dark .hero__text { background-blend-mode: normal; }
 @media (min-width: 64rem) { .cards2--3 { grid-template-columns: repeat(3, 1fr); } .cards2--3 > :last-child:nth-child(3n+1) { grid-column: 1 / -1; } }
+/* Event flyers, audience tags and filter */
+.ev-filter { display: flex; flex-wrap: wrap; gap: var(--s2); margin-bottom: var(--s2); }
+.ev-filter button { min-height: 38px; padding: 0.3em 0.95em; border-radius: 999px; border: 1px solid var(--line-2); background: var(--card); color: var(--ink-2); font: inherit; font-size: var(--fs-sm); font-weight: 500; cursor: pointer; }
+.ev-filter button:hover { border-color: var(--purple); color: var(--purple); }
+.ev-filter button[aria-pressed="true"] { background: var(--purple); border-color: var(--purple); color: #fff; }
+.card.ev--img { grid-template-columns: auto 1fr 8.5rem; }
+.ev__img { display: block; align-self: start; }
+.ev__img img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: var(--r-sm); border: 1px solid var(--line); }
+.ev__tags { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-top: 0.4em !important; }
+.ev__tags span { padding: 0.1em 0.6em; border-radius: 999px; background: var(--sand-soft); color: var(--sand-2); font-size: var(--fs-xs); font-weight: 500; }
+@media (max-width: 40rem) {
+  .card.ev--img { grid-template-columns: auto 1fr; }
+  .ev__img { grid-column: 1 / -1; }
+  .ev__img img { aspect-ratio: auto; max-height: 22rem; object-fit: contain; background: var(--tint); }
+}
