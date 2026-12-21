@@ -1,64 +1,75 @@
-/* Design tokens. Editorial: white paper, near-black ink, a serif for headlines and Inter
-   for reading. The logo purple is for links and buttons; gold is a rare accent. */
+/* Design tokens (Dec 2026, refined after admin feedback).
+   Brand from the ICA logo and the original site: purple #5e2b97, sand/gold #d0ba96,
+   Poppins type. Light and dark values; html.theme-dark is set by the script in Base.astro. */
 :root {
   color-scheme: light;
   --bg: #ffffff;
-  --tint: #f4f3f1;          /* quiet stone grey field */
-  --gold-soft: #fdf3dc;
-  --ink: #16121b;
-  --ink-2: #424245;
-  --muted: #6e6e73;
-  --line: #d2d2d7;
-  --line-2: #c7c7cc;
-  --plum: #23103a;          /* dark field */
-  --plum-2: #1a0b2e;
-  --purple: #5e2b97;        /* logo purple: links and buttons */
+  --tint: #f7f5f1;          /* soft sand-grey field */
+  --card: #ffffff;
+  --ink: #1f1a24;
+  --ink-2: #4a4452;
+  --muted: #6f6878;
+  --line: #e6e1da;
+  --line-2: #cfc8bf;
+  --purple: #5e2b97;        /* logo purple: links, primary buttons */
   --purple-2: #4a1f7a;
-  --gold: #f5b324;          /* logo gold */
-  --on-plum: #ffffff;
-  --on-plum-2: #c9bedb;
-  --note: #fff4d6;
+  --purple-soft: #f3eefa;
+  --sand: #d0ba96;          /* original site accent */
+  --sand-2: #8a6d3f;        /* sand text on light backgrounds */
+  --sand-soft: #f6efe3;
+  --gold: #f5b324;
+  --plum: #2a1246;
+  --on-plum-2: #d6cbe6;
+  --note: #fff6dc;
   --note-ink: #5c4300;
   --error: #b3261e;
-  --hl: #f1ecf8;            /* today / focus highlight */
-  --foot: #16121b;
+  --hl: #f1ecf8;
+  --foot: #1c1622;
   --btn: #5e2b97;
 
-  --font: "Inter Variable", "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
-  --serif: "Newsreader Variable", "Newsreader", "Iowan Old Style", Georgia, "Times New Roman", serif;
-  --fs-sm: 0.9375rem;
-  --fs: 1.125rem;           /* 18px body, easy for older eyes */
-  --fs-lg: 1.25rem;
-  --fs-xl: 1.5rem;
-  --fs-h3: 1.3125rem;
-  --fs-h2: clamp(2rem, 1.4rem + 2.2vw, 3.25rem);
-  --fs-h1: clamp(2.6rem, 1.6rem + 4vw, 5rem);
+  --font: "Poppins", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --serif: var(--font);
 
-  --s1: 0.4rem; --s2: 0.6rem; --s3: 0.875rem; --s4: 1.25rem; --s5: 1.75rem; --s6: 2.25rem; --s7: 3rem;
-  --band: clamp(2rem, 1.5rem + 2vw, 3.25rem);
-  --r: 4px;
-  --tap: 48px;
-  --max: 1100px;
+  --fs-xs: 0.8125rem;   /* 13px */
+  --fs-sm: 0.875rem;    /* 14px */
+  --fs: 1rem;           /* 16px body */
+  --fs-lg: 1.0625rem;   /* 17px lead */
+  --fs-h4: 1.0625rem;
+  --fs-h3: 1.1875rem;   /* 19px */
+  --fs-h2: clamp(1.375rem, 1.2rem + 0.7vw, 1.75rem);   /* 22–28px */
+  --fs-h1: clamp(1.75rem, 1.45rem + 1.3vw, 2.375rem);  /* 28–38px */
+
+  --s1: 0.375rem; --s2: 0.625rem; --s3: 0.875rem; --s4: 1.25rem; --s5: 1.75rem; --s6: 2.25rem; --s7: 3rem;
+  --band: clamp(1.75rem, 1.25rem + 2vw, 2.75rem);   /* vertical space between sections */
+  --r: 12px;
+  --r-sm: 8px;
+  --tap: 44px;
+  --max: 1140px;
+  --shadow: 0 1px 2px rgba(31,26,36,0.05), 0 4px 14px rgba(31,26,36,0.05);
 }
 
-/* Dark theme: html.theme-dark is set by the script in Base.astro (device setting or the visitor's choice) */
 html.theme-dark {
-    color-scheme: dark;
-    --bg: #121015;
-    --tint: #1c1a20;
-    --ink: #f1eef4;
-    --ink-2: #d0cbd6;
-    --muted: #a19ba9;
-    --line: #34303a;
-    --line-2: #4a4551;
-    --purple: #c9a8f7;
-    --purple-2: #ddc6ff;
-    --btn: #6c35b0;
-    --plum: #1d1230;
-    --on-plum-2: #cfc3e3;
-    --note: #2e2614;
-    --note-ink: #f3d68f;
-    --hl: #2a2138;
-    --foot: #0b0a0d;
-    --error: #ff8a80;
-  }
+  color-scheme: dark;
+  --bg: #131117;
+  --tint: #1b1820;
+  --card: #1d1a22;
+  --ink: #f1edf5;
+  --ink-2: #d3ccdb;
+  --muted: #a39cab;
+  --line: #312c38;
+  --line-2: #48414f;
+  --purple: #c7a6f5;
+  --purple-2: #dcc6ff;
+  --purple-soft: #261d33;
+  --sand: #c9b08a;
+  --sand-2: #d8c19b;
+  --sand-soft: #262017;
+  --plum: #1e1430;
+  --note: #2d2614;
+  --note-ink: #f2d68f;
+  --error: #ff8a80;
+  --hl: #2a2138;
+  --foot: #0c0b0e;
+  --btn: #6c35b0;
+  --shadow: none;
+}

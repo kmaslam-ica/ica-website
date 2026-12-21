@@ -1,84 +1,89 @@
 ---
 import Base from '../layouts/Base.astro';
 import PrayerTimes from '../components/PrayerTimes.astro';
+import Icon from '../components/Icon.astro';
 import site from '../data/site.json';
-const tel = `tel:${site.phone.replace(/\D/g, '')}`;
+// Home: compact, side by side on wide screens. Each fact appears once (address and
+// phone live in the footer; giving in the header and the pillar band).
+const offer = [
+  ['book-open', 'Classes', 'Maktab, Sunday School, Hifdh, and Tajweed and Fiqh for adults.', '/education/', 'See classes'],
+  ['heart-handshake', 'Services', 'Nikah, time with the Imam, and help for families in need.', '/services/', 'Our services'],
+  ['calendar-days', 'Events', 'Community gatherings, programs and holidays, kept up to date.', '/events/', 'See events'],
+  ['sparkles', 'Watch', 'Khutbahs and talks, and Taraweeh live in Ramadan.', '/watch/', 'Watch now'],
+];
 ---
 <Base>
   <div id="live-banner" class="container" hidden></div>
 
-  <!-- Full-width photo with the name on the dark side; today's times sit beside it on wide screens, under it on phones. -->
   <section class="hero">
     <img class="hero__img" src="/images/hero-courtyard.jpg" alt="" width="1600" height="802" fetchpriority="high" />
     <div class="container hero__grid">
       <div class="hero__text">
-        <p class="hero__place">Aubrey, Texas</p>
+        <p class="hero__place">Welcome to the</p>
         <h1>Islamic Center of Aubrey</h1>
-        <p class="hero__sub">A house of Allah for the families of Aubrey and the towns around it.</p>
-        <p class="hero__links"><a href={site.maps}>Get directions</a><a href="/donate/">Donate</a></p>
+        <p class="hero__sub">A place to pray, learn and belong, for families in Aubrey and the towns around it.</p>
+        <p class="hero__actions"><a class="btn btn--sand" href={site.maps}>Get directions</a> <a class="btn btn--glass" href={site.social.WhatsApp}>Join our WhatsApp</a></p>
       </div>
       <div class="hero__times"><PrayerTimes /></div>
     </div>
   </section>
 
-  <section class="opening container">
-    <h2>A house of Allah in Aubrey</h2>
-    <div class="opening__body">
-      <p>Since 2018 the Islamic Center of Aubrey has been where our community gathers to pray, learn the deen and care for one another. It is where children learn their first surah, where families meet after Jumuah, and where anyone in need can find help. Everyone is welcome.</p>
-      <blockquote class="pull"><p>“The most beloved places to Allah are the masjids.”</p><cite>Sahih Muslim 671</cite></blockquote>
-    </div>
-  </section>
-
-  <section class="feature">
-    <div class="feature__text">
-      <p class="feature__kicker">Ramadan 1448</p>
-      <h2>The month of the Quran begins around February 8.</h2>
-      <p>Taraweeh every night, community iftar every Saturday, and the completion of the Quran on the 27th night, in sha Allah.</p>
-      <p class="feature__links"><a href="/ramadan/">Ramadan at ICA</a><a href="/watch/">Watch Taraweeh live</a></p>
-    </div>
-    <img src="/images/iftar-table.jpg" alt="An iftar table with dates, samosas and rice" width="1000" height="750" loading="lazy" />
-  </section>
-
-  <section class="columns container" aria-label="At the masjid">
-    <article class="column">
-      <a href="/prayers/#jumuah"><img src="/images/mihrab.jpg" alt="Worshippers praying in a masjid" width="642" height="1000" loading="lazy" /></a>
-      <h2><a href="/prayers/#jumuah">Jumuah</a></h2>
-      <dl class="column__times">
-        {site.jumuah.map((j) => <div><dt>{j.label}</dt><dd>{j.khutbah}</dd></div>)}
-      </dl>
-      <p class="column__more"><a href="/prayers/#jumuah">Times and parking</a></p>
-    </article>
-    <article class="column">
-      <a href="/education/"><img src="/images/quran-open.jpg" alt="Hands resting on an open Quran" width="934" height="1400" loading="lazy" /></a>
-      <h2><a href="/education/">Learn the Quran</a></h2>
-      <p>Maktab for children on weeknights, Sunday School, and Tajweed and Fiqh for adults.</p>
-      <p class="column__more"><a href="/education/">See classes</a></p>
-    </article>
-    <article class="column">
-      <a href="/services/"><img src="/images/quran-dates.jpg" alt="A Quran on a stand beside a bowl of dates" width="1400" height="934" loading="lazy" /></a>
-      <h2><a href="/services/">We are here for you</a></h2>
-      <p>Nikah, advice from Imam Nuhu Abdulai, and help for families going through a hard time.</p>
-      <p class="column__more"><a href="/services/">Services</a></p>
-    </article>
-  </section>
-
-  <section class="pillar-band">
-    <div class="container pillar-band__grid">
-      <div>
-        <h2>Be a pillar of ICA.</h2>
-        <p>A small monthly gift keeps the lights on, the classes running and the doors open every day of the year.</p>
+  <section class="section">
+    <div class="container split">
+      <div class="split__text">
+        <p class="eyebrow">About ICA</p>
+        <h2>A house of Allah in Aubrey</h2>
+        <p>Since 2018 the Islamic Center of Aubrey has been where our community gathers to pray, learn the deen and care for one another. Children learn their first surah here, families meet after Jumuah, and anyone in need can find help. Everyone is welcome.</p>
+        <blockquote class="pull"><p>“The most beloved places to Allah are the masjids.”</p><cite>Sahih Muslim 671</cite></blockquote>
+        <p class="more-link"><a href="/about/">Our story and leadership</a></p>
       </div>
-      <ul class="amounts">
-        <li><a href="https://tinyurl.com/Pillar-of-ICA"><b>$25</b><span>a month</span></a></li>
-        <li><a href="https://tinyurl.com/Pillar-of-ICA"><b>$50</b><span>a month</span></a></li>
-        <li><a href="https://tinyurl.com/Pillar-of-ICA"><b>$100</b><span>a month</span></a></li>
-        <li><a href="https://tinyurl.com/Pillar-of-ICA"><b>$250+</b><span>a month</span></a></li>
-      </ul>
-      <p class="pillar-band__more"><a href="/donate/">All the ways to give</a></p>
+      <figure class="split__photo">
+        <img src="/images/front-door.jpg" width="346" height="510" alt="The front entrance of the Islamic Center of Aubrey, Suite 100" loading="lazy" />
+      </figure>
     </div>
   </section>
 
-  <section class="strip">
+  <section class="section section--tint" aria-labelledby="offer-h">
+    <div class="container">
+      <div class="section__intro">
+        <h2 id="offer-h">What we offer</h2>
+      </div>
+      <div class="offer">
+        {offer.map(([i, t, d, h, cta]) => (
+          <a class="offer__card" href={h}>
+            <span class="offer__icon"><Icon name={i} size={22} /></span>
+            <h3>{t}</h3>
+            <p>{d}</p>
+            <span class="more-link">{cta}</span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container duo">
+      <article class="panel">
+        <p class="eyebrow">Every Friday</p>
+        <h2>Jumuah</h2>
+        <dl class="times">
+          {site.jumuah.map((j) => <div><dt>{j.label}</dt><dd>{j.khutbah}</dd><dd class="times__sub">Prayer {j.salah}</dd></div>)}
+        </dl>
+        <p class="more-link"><a href="/prayers/#jumuah">Parking and details</a></p>
+      </article>
+      <article class="panel panel--ramadan">
+        <img class="panel__art" src="/images/lanterns.jpg" alt="" width="666" height="1000" loading="lazy" />
+        <div>
+          <p class="eyebrow">Ramadan 1448</p>
+          <h2>Ramadan is coming</h2>
+          <p>Expected to begin around February 8, in sha Allah. Join us for Taraweeh every night and for community iftar every Saturday. We would love to break our fast with you.</p>
+          <p class="more-link"><a href="/ramadan/">Ramadan at ICA</a></p>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="section section--tint">
     <div class="container strip__grid">
       <section id="upcoming-events" class="events-mini"><h2>Upcoming events</h2><p><a href="/events/">See the events calendar</a></p></section>
       <div class="strip__side">
@@ -88,19 +93,18 @@ const tel = `tel:${site.phone.replace(/\D/g, '')}`;
     </div>
   </section>
 
-  <section class="visit-band">
-    <div class="container visit">
-      <figure class="visit__photo">
-        <img src="/images/front-door.jpg" width="346" height="510" alt="The front entrance of the Islamic Center of Aubrey, Suite 100" loading="lazy" />
-      </figure>
-      <div class="visit__text">
-        <h2>Visit us</h2>
-        <p class="visit__addr">{site.address}</p>
-        <p class="visit__lines"><a href={tel}>{site.phone}</a><a href={`mailto:${site.email}`}>{site.email}</a></p>
-        <p class="actions"><a class="btn" href={site.maps}>Get directions</a> <a class="btn btn--quiet" href="/contact/">Contact us</a></p>
-        <p class="visit__social">
-          <a href={site.social.WhatsApp}>WhatsApp</a><a href={site.social.YouTube}>YouTube</a><a href={site.social.Instagram}>Instagram</a><a href={site.social.Facebook}>Facebook</a><a href={site.zeffy.newsletter}>Newsletter</a>
-        </p>
+  <section class="section">
+    <div class="container pillar-band">
+      <div class="pillar-band__text">
+        <p class="eyebrow">Monthly giving</p>
+        <h2>Be a pillar of ICA</h2>
+        <p>A small gift every month keeps the lights on, the classes running and the doors open every day of the year.</p>
+      </div>
+      <div class="pillar-band__give">
+        <ul class="amounts">
+          {['$25', '$50', '$100', '$250+'].map((a) => <li><a href="https://tinyurl.com/Pillar-of-ICA"><b>{a}</b><span>a month</span></a></li>)}
+        </ul>
+        <p class="actions"><a class="btn btn--primary" href="https://tinyurl.com/Pillar-of-ICA">Become a pillar</a> <a class="btn btn--quiet" href="/donate/">Other ways to give</a></p>
       </div>
     </div>
   </section>

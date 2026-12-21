@@ -32,7 +32,7 @@ const items = [
       <p class="actions"><a class="btn btn--primary" href={`https://www.youtube.com/channel/${site.youtubeChannelId}?sub_confirmation=1`}><Icon name="bell" size={20} />Subscribe on YouTube for alerts</a></p>
     </section>
     <figure class="banner-photo"><img src="/images/iftar-table.jpg" width="1000" height="750" alt="A table full of food shared at iftar" loading="lazy" /><figcaption>Community iftar every Saturday in Ramadan. Join us, or sponsor a night.</figcaption></figure>
-    <div class="cards2">
+    <div class="cards2 cards2--3">
       {items.map(([i, t, d, href, cta, todo]) => (
         <section class="card service service--purple"><span class="service__icon"><Icon name={i} size={30} /></span><h2>{t}</h2>{d && <p>{d}</p>}{href && <p class="actions"><a class="btn btn--primary" href={href}>{cta}</a></p>}{todo && <p class="note">{todo}</p>}</section>
       ))}
