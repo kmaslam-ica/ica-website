@@ -159,7 +159,7 @@ async function handleForm(request, env, ctx, id) {
 // ---------- Events (Google Calendar) ----------
 async function getEvents(ctx) {
   const cache = caches.default;
-  const key = new Request('https://cache.internal/calendar/v1');
+  const key = new Request('https://cache.internal/calendar/v2');
   let text;
   const hit = await cache.match(key);
   if (hit) text = await hit.text();
