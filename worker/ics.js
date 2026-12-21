@@ -114,6 +114,7 @@ export function upcoming(text, days = 60, now = new Date()) {
       case 'LOCATION': cur.location = unescape(value); break;
       case 'DESCRIPTION': cur.description = unescape(value); break;
       case 'URL': cur.url = value; break;
+      case 'ATTACH': (cur.attach ||= []).push({ params, value }); break;
     }
   }
   // Instances that were edited or cancelled on their own replace the series occurrence on that date.

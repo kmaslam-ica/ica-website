@@ -214,6 +214,10 @@ export default {
       if (!r.ok) return new Response('Not found', { status: 404 });
       return new Response(r.body, { headers: { 'content-type': 'image/jpeg', 'cache-control': 'public, max-age=86400' } });
     }
+    if (url.pathname === '/api/events.json') {
+      const list = await getEvents(ctx);
+      return Response.json(list.map(({ exdates, ...e }) => e), { headers: { 'cache-control': 'public, max-age=600', 'access-control-allow-origin': '*' } });
+    }
     if (url.pathname.startsWith('/api/')) return new Response('Not found', { status: 404 });
 
     const res = await env.ASSETS.fetch(request);
