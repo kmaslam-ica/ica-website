@@ -112,6 +112,9 @@ const SECTIONS = [
     ['zelle.operations', 'Masjid operations', '', 'email'], ['zelle.zakat', 'Zakat', '', 'email'], ['zelle.sadaqa', 'Sadaqah', '', 'email'], ['zelle.construction', 'Construction', '', 'email'],
   ]],
 ];
+// One page per group: /admin/settings/?group=jumuah
+const slug = (t) => t.toLowerCase().replace(/[^a-z]+/g, '-');
+const sectionFor = (url) => SECTIONS.find(([t]) => slug(t) === url.searchParams.get('group')) || SECTIONS[0];
 const get = (o, path) => path.split('.').reduce((x, k) => (x == null ? x : x[k]), o);
 function set(o, path, v) { const ks = path.split('.'); let x = o; for (const k of ks.slice(0, -1)) { if (x[k] == null) x[k] = {}; x = x[k]; } x[ks.at(-1)] = v; }
 
@@ -128,40 +131,49 @@ async function readSite(env) {
   return { sha: f.sha, data: JSON.parse(fromB64(f.content)) };
 }
 
-async function settings(env, email, flash, typed) {
+async function settings(env, email, url, { flash, typed, saved } = {}) {
+  const current = sectionFor(url);
   if (!env.GITHUB_TOKEN) return page('Site settings', '<p class="card">Saving settings is not switched on yet: the site needs a GitHub access key (GITHUB_TOKEN). Ask the IT team.</p>', email);
-  const { data } = await readSite(env);
-  if (typed) for (const [, , fields] of SECTIONS) for (const [k] of fields) if (typed.has(k)) set(data, k, String(typed.get(k)));
-  const html = SECTIONS.map(([title, help, fields]) => `<fieldset class="card adm__set"><legend>${esc(title)}</legend>${help ? `<p class="muted small">${esc(help)}</p>` : ''}${fields.map(([path, label, hint, kind]) => {
+  // After a save, show what was saved: GitHub can briefly return the previous version.
+  const data = saved || (await readSite(env)).data;
+  if (typed) for (const [k] of current[2]) if (typed.has(k)) set(data, k, String(typed.get(k)));
+  const tabs = `<nav class="adm__tabs" aria-label="Settings groups">${SECTIONS.map(([t]) => `<a href="/admin/settings/?group=${slug(t)}"${t === current[0] ? ' aria-current="page"' : ''}>${esc(t)}</a>`).join('')}</nav>`;
+  const html = [current].map(([title, help, fields]) => `<fieldset class="card adm__set"><legend>${esc(title)}</legend>${help ? `<p class="muted small">${esc(help)}</p>` : ''}${fields.map(([path, label, hint, kind]) => {
     const v = get(data, path) ?? '';
     const id = 'f-' + path.replace(/\./g, '-');
     const input = kind === 'textarea' ? `<textarea id="${id}" name="${path}" rows="2">${esc(v)}</textarea>` : `<input id="${id}" name="${path}" type="${kind === 'url' ? 'text' : kind}" value="${esc(v)}"${kind === 'url' ? ' inputmode="url"' : ''}>`;
     return `<p class="adm__field"><label for="${id}">${esc(label)}</label>${input}${hint ? `<span class="small muted">${esc(hint)}</span>` : ''}</p>`;
   }).join('')}</fieldset>`).join('');
-  const body = `<p class="lead">Change the details below and press Save. The website updates itself about 2 minutes later.</p><form method="post" class="adm__settings">${html}<p class="adm__save"><button class="btn btn--primary" type="submit">Save and publish</button></p></form>`;
+  const body = `<p class="lead">Change the details below and press Save. Each group is saved on its own, and the website updates itself about 2 minutes later.</p>${tabs}<form method="post" action="/admin/settings/?group=${slug(current[0])}" class="adm__settings">${html}<p class="adm__save"><button class="btn btn--primary" type="submit">Save and publish</button></p></form>
+<script>
+// Ask before leaving a group with unsaved changes.
+(() => { const f = document.querySelector('.adm__settings'); let dirty = ${typed ? 'true' : 'false'};
+f.addEventListener('input', () => { dirty = true; }); f.addEventListener('submit', () => { dirty = false; });
+addEventListener('beforeunload', (e) => { if (dirty) e.preventDefault(); }); })();
+</script>`;
   return page('Site settings', body, email, flash);
 }
 
-async function saveSettings(request, env, email) {
+async function saveSettings(request, env, email, url) {
   if (!env.GITHUB_TOKEN) return new Response('Not configured', { status: 503 });
   const form = await request.formData();
   const { sha, data } = await readSite(env);
   const changed = [];
   const errors = [];
-  for (const [, , fields] of SECTIONS) for (const [path, label, , kind] of fields) {
+  for (const [path, label, , kind] of sectionFor(url)[2]) {
     if (!form.has(path)) continue;
     const v = String(form.get(path)).trim().slice(0, 1000);
     if (v && kind === 'url' && !/^(https:\/\/|\/(?!\/))/.test(v)) { errors.push(`${label}: links must start with https:// or /`); continue; }
     if (v && kind === 'date' && !/^\d{4}-\d{2}-\d{2}$/.test(v)) { errors.push(`${label}: not a date`); continue; }
     if ((get(data, path) ?? '') !== v) { set(data, path, v); changed.push(label); }
   }
-  if (errors.length) return settings(env, email, `Not saved. ${errors.map(esc).join(' · ')}`, form);
-  if (!changed.length) return settings(env, email, 'Nothing changed.');
+  if (errors.length) return settings(env, email, url, { flash: `Not saved. ${errors.map(esc).join(' · ')}`, typed: form });
+  if (!changed.length) return settings(env, email, url, { flash: 'Nothing changed.' });
   await github(env, 'PUT', `contents/${FILE}`, {
     message: `Admin: ${changed.join(', ')}\n\nChanged in /admin/ by ${email}`,
     content: toB64(JSON.stringify(data, null, 2) + '\n'), sha, branch: 'main',
   });
-  return settings(env, email, `Saved: ${changed.map(esc).join(', ')}. The website will show it in about 2 minutes.`);
+  return settings(env, email, url, { flash: `Saved: ${changed.map(esc).join(', ')}. The website will show it in about 2 minutes.`, saved: data });
 }
 
 // ---------- Router ----------
@@ -177,9 +189,9 @@ export async function handleAdmin(request, env, url) {
       if (request.method === 'POST') {
         // Only accept saves sent from our own admin page.
         if (request.headers.get('Origin') !== url.origin) return new Response('Bad origin', { status: 403 });
-        return await saveSettings(request, env, email);
+        return await saveSettings(request, env, email, url);
       }
-      return await settings(env, email);
+      return await settings(env, email, url);
     }
   } catch (e) {
     console.error('admin', e);
