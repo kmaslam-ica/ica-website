@@ -5,9 +5,7 @@
 /maktab/ /education/#maktab 301
 /education/sunday-school/ /education/#sunday-school 301
 /sunday-school/ /education/#sunday-school 301
-/education/tajweed/ /education/#adults 301
-/tajweed/ /education/#adults 301
-/education/fiqh/ /education/#adults 301
+/education/education/fiqh/ /education/#adults 301
 /fiqh/ /education/#adults 301
 /education/hifz-hifdh/ /education/#hifz 301
 /hifz-hifdh/ /education/#hifz 301
@@ -25,7 +23,21 @@
 /organizational-structure/ /about/#leaders 301
 /membership/ /about/#membership 301
 /bylaws/ /files/ica-bylaws.pdf 302
-/pledge/ /fundraiser/#pledge 301
-/expansion/ /fundraiser/ 302
 /construction/ /fundraiser/ 302
 /social-media/ /contact/ 301
+
+# Short links carried over from the WordPress Redirection plugin (printed on flyers and QR codes).
+# 302 so the target can be changed later without browsers remembering the old one.
+/calendar.ics https://calendar.google.com/calendar/ical/c_d882c9569455596c1c88307fc1470d690b03df08ba6ff2442fe387cda9c4c79a%40group.calendar.google.com/public/basic.ics 302
+/fitness https://www.lafitness.com/?company=aubreymasjidvouchers 302
+/fitness/ https://www.lafitness.com/?company=aubreymasjidvouchers 302
+/social-whatsapp https://chat.whatsapp.com/G6KC7u4qz9cJ22BaWKSKJU 302
+/social-whatsapp/ https://chat.whatsapp.com/G6KC7u4qz9cJ22BaWKSKJU 302
+/social-youtube https://www.youtube.com/channel/UCGAPGRySCEb891dttJAEskg 302
+/social-youtube/ https://www.youtube.com/channel/UCGAPGRySCEb891dttJAEskg 302
+/tajweed https://www.zeffy.com/en-US/ticketing/girls-tajweed-and-quran-recitation-class 302
+/tajweed/ https://www.zeffy.com/en-US/ticketing/girls-tajweed-and-quran-recitation-class 302
+/expansion https://www.zeffy.com/en-US/donation-form/icas-expansion-project 302
+/expansion/ https://www.zeffy.com/en-US/donation-form/icas-expansion-project 302
+/pledge https://www.zeffy.com/en-US/peer-to-peer/ica-annual-fundraiser?donate=true 302
+/pledge/ https://www.zeffy.com/en-US/peer-to-peer/ica-annual-fundraiser?donate=true 302
