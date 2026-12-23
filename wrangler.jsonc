@@ -10,6 +10,8 @@
   },
   "d1_databases": [{ "binding": "DB", "database_name": "ica-forms", "database_id": "f919a27f-2271-4b26-b5e9-b6442d33a197" }],
   "send_email": [{ "name": "EMAIL" }],
+  // Audience tag of the Cloudflare Access app "ICA Website Admin" (an identifier, not a secret)
+  "vars": { "ACCESS_AUD": "8b2b33f723aa18d20fc43051a707e672d83d7af50f5573e43134f177237f5c03" },
   "observability": { "enabled": true },
   // Daily at 09:00 UTC: delete form submissions older than 2 years (privacy policy, section 6)
   "triggers": { "crons": ["0 9 * * *"] }

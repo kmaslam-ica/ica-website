@@ -21,7 +21,7 @@ async function verifyAccess(request, env) {
   const header = JSON.parse(new TextDecoder().decode(b64url(h)));
   const payload = JSON.parse(new TextDecoder().decode(b64url(p)));
   const auds = Array.isArray(payload.aud) ? payload.aud : [payload.aud];
-  if (!auds.includes(env.ACCESS_AUD) || payload.exp * 1000 < Date.now() || payload.iss !== TEAM) return null;
+  if (!auds.includes(env.ACCESS_AUD) || !(payload.exp * 1000 > Date.now()) || payload.iss !== TEAM) return null;
   if (!certs || Date.now() - certsAt > 3600e3) { certs = (await (await fetch(`${TEAM}/cdn-cgi/access/certs`)).json()).keys; certsAt = Date.now(); }
   const jwk = certs.find((k) => k.kid === header.kid);
   if (!jwk) return null;
@@ -131,7 +131,7 @@ async function readSite(env) {
 async function settings(env, email, flash, typed) {
   if (!env.GITHUB_TOKEN) return page('Site settings', '<p class="card">Saving settings is not switched on yet: the site needs a GitHub access key (GITHUB_TOKEN). Ask the IT team.</p>', email);
   const { data } = await readSite(env);
-  if (typed) for (const [k, v] of typed) set(data, k, String(v));
+  if (typed) for (const [, , fields] of SECTIONS) for (const [k] of fields) if (typed.has(k)) set(data, k, String(typed.get(k)));
   const html = SECTIONS.map(([title, help, fields]) => `<fieldset class="card adm__set"><legend>${esc(title)}</legend>${help ? `<p class="muted small">${esc(help)}</p>` : ''}${fields.map(([path, label, hint, kind]) => {
     const v = get(data, path) ?? '';
     const id = 'f-' + path.replace(/\./g, '-');
@@ -166,7 +166,8 @@ async function saveSettings(request, env, email) {
 
 // ---------- Router ----------
 export async function handleAdmin(request, env, url) {
-  const email = await verifyAccess(request, env);
+  // A malformed token counts as not signed in.
+  const email = await verifyAccess(request, env).catch((e) => { console.error('access', e); return null; });
   if (!email) return new Response('This page is only for ICA administrators. Please open it through test.aubreymasjid.org/admin/ or www.aubreymasjid.org/admin/ and sign in with your masjid Google account.', { status: 403, headers: { 'content-type': 'text/plain; charset=utf-8', 'x-robots-tag': 'noindex' } });
   const path = url.pathname;
   try {
