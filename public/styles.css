@@ -481,3 +481,8 @@ html.theme-dark .hero__text { background-blend-mode: normal; }
   .ev__img { grid-column: 1 / -1; }
   .ev__img img { aspect-ratio: auto; max-height: 22rem; object-fit: contain; background: var(--tint); }
 }
+/* Announcement banner, set by admins in /admin/ */
+.notice { background: var(--sand-soft); border-bottom: 1px solid var(--line); color: var(--ink); }
+.notice__in { display: flex; gap: var(--s2); align-items: center; padding-block: 0.6rem; font-size: var(--fs-sm); font-weight: 500; }
+.notice__in svg { flex: none; color: var(--sand-2); }
+.notice a { font-weight: 600; }

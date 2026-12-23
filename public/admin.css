@@ -1,0 +1,33 @@
+/* Admin area (/admin/), served by the Worker */
+.adm__bar { background: var(--foot); color: #fff; }
+.adm__in { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s4); align-items: center; padding-block: 0.75rem; }
+.adm__brand { color: #fff; font-weight: 600; text-decoration: none; }
+.adm__bar nav { display: flex; gap: var(--s3); flex-wrap: wrap; }
+.adm__bar nav a { color: #e9e3dc; text-decoration: none; font-size: var(--fs-sm); }
+.adm__bar nav a:hover { color: #fff; text-decoration: underline; }
+.adm__who { margin-left: auto; font-size: var(--fs-xs); color: #bdb5c4; }
+.adm__main { padding-block: var(--s5) var(--band); max-width: 56rem; }
+.adm__main h1 { margin-bottom: var(--s2); }
+.adm__main .lead { margin-bottom: var(--s4); color: var(--ink-2); }
+.adm__flash { padding: var(--s3) var(--s4); border-radius: var(--r-sm); background: var(--purple-soft); color: var(--ink); margin-bottom: var(--s4); font-weight: 500; }
+.adm__tabs { display: flex; flex-wrap: wrap; gap: var(--s2); margin-bottom: var(--s3); }
+.adm__tabs a { padding: 0.35em 0.9em; border-radius: 999px; border: 1px solid var(--line-2); text-decoration: none; color: var(--ink-2); font-size: var(--fs-sm); font-weight: 500; }
+.adm__tabs a[aria-current] { background: var(--purple); border-color: var(--purple); color: #fff; }
+.adm__tabs span { opacity: 0.7; margin-left: 0.2em; }
+.adm__msg { background: var(--card); border: 1px solid var(--line); border-radius: var(--r-sm); margin-top: var(--s2); }
+.adm__msg summary { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s3); align-items: baseline; padding: var(--s3) var(--s4); cursor: pointer; }
+.adm__msg[open] summary { border-bottom: 1px solid var(--line); }
+.adm__msg dl { display: grid; grid-template-columns: minmax(7rem, max-content) 1fr; gap: 0.4rem var(--s3); padding: var(--s3) var(--s4); margin: 0; font-size: var(--fs-sm); }
+.adm__msg dt { color: var(--muted); text-transform: capitalize; }
+.adm__msg dd { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.adm__tag { font-size: var(--fs-xs); font-weight: 600; color: var(--sand-2); background: var(--sand-soft); padding: 0.1em 0.6em; border-radius: 999px; }
+.adm__warn { font-size: var(--fs-xs); color: #b3261e; }
+.adm__set { margin-top: var(--s4); border: 1px solid var(--line); }
+.adm__set { display: block; padding: var(--s4); }
+.adm__set legend { float: left; width: 100%; font-weight: 600; font-size: var(--fs-h3); color: var(--ink); padding: 0; margin-bottom: var(--s1); }
+.adm__set legend + * { clear: both; }
+.adm__field { display: grid; gap: 0.25rem; margin-top: var(--s3); }
+.adm__field label { font-weight: 500; }
+.adm__field input, .adm__field textarea { width: 100%; font: inherit; padding: 0.55em 0.7em; border: 1px solid var(--line-2); border-radius: var(--r-sm); background: var(--bg); color: var(--ink); }
+.adm__save { position: sticky; bottom: 0; padding-block: var(--s3); background: var(--bg); border-top: 1px solid var(--line); margin-top: var(--s4); }
+.adm, .adm input, .adm textarea, .adm button { font-family: var(--font); }

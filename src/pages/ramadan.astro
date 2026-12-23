@@ -2,23 +2,24 @@
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
 import site from '../data/site.json';
-const iftar = 'https://www.zeffy.com/en-US/ticketing/ramadan--2027-2';
-// [icon, title, text, link, link label, still to confirm]
+const r = site.ramadan;
+const iftar = r.iftarSponsor;
+// [icon, title, text, link, link label, still to confirm]. Admins fill the blanks in /admin/ (site.json "ramadan").
 const items = [
-  ['moon', 'Taraweeh', "We pray 20 rak'ah every night, with a short khatirah (reminder) after the first 8. We complete the Quran on the 27th night.", '', '', 'Start time to be confirmed.'],
+  ['moon', 'Taraweeh', "We pray 20 rak'ah every night, with a short khatirah (reminder) after the first 8. We complete the Quran on the 27th night." + (r.taraweeh ? ' ' + r.taraweeh : ''), '', '', r.taraweeh ? '' : 'Start time to be confirmed.'],
   ['utensils', 'Community iftar', 'Every Saturday in Ramadan, we break our fast together at the masjid. Sponsor an iftar and share the reward of every fast it opens.', iftar, 'Sponsor an iftar', ''],
   ['star', 'The 27th night', 'We complete the Quran in Taraweeh and hold our Ramadan fundraiser for masjid operations the same night.', '/fundraiser/#ramadan', 'About the Ramadan fundraiser', ''],
-  ['hand-coins', 'Zakat-ul-Fitr', 'ICA is not collecting Zakat-ul-Fitr. We will list trusted organizations that can deliver it to the people who need it most.', '', '', 'Organizations to be listed before Ramadan.'],
-  ['clock', 'Daily schedule', '', '', '', 'To be confirmed: Isha and Taraweeh times.'],
-  ['star', 'Eid-ul-Fitr', '', '', '', 'To be confirmed: place, takbeer and prayer time.'],
+  ['hand-coins', 'Zakat-ul-Fitr', 'ICA is not collecting Zakat-ul-Fitr. ' + (r.zakatFitrOrgs ? 'You can give it through these trusted organizations: ' + r.zakatFitrOrgs : 'We will list trusted organizations that can deliver it to the people who need it most.'), '', '', r.zakatFitrOrgs ? '' : 'Organizations to be listed before Ramadan.'],
+  ['clock', 'Daily schedule', r.schedule, '', '', r.schedule ? '' : 'To be confirmed: Isha and Taraweeh times.'],
+  ['star', 'Eid-ul-Fitr', r.eid, '', '', r.eid ? '' : 'To be confirmed: place, takbeer and prayer time.'],
 ];
----
+------
 <Base title="Ramadan" description="Ramadan 1448 at the Islamic Center of Aubrey: Taraweeh, community iftar, the 27th night and Eid.">
   <header class="page-head">
     <div class="container">
       <p class="eyebrow">Ramadan 1448 · 2027</p>
       <h1>Ramadan at ICA</h1>
-      <p class="lead">The month of the Quran: fasting by day, standing in prayer by night, and giving generously. Ramadan 1448 is expected to begin <strong>Monday, February 8, 2027</strong>, depending on the moon sighting.</p>
+      <p class="lead">The month of the Quran: fasting by day, standing in prayer by night, and giving generously. Ramadan 1448 is expected to begin <strong>{r.start}</strong>, depending on the moon sighting.</p>
       <blockquote class="verse">“O you who believe, fasting is prescribed for you as it was for those before you, so that you may become mindful of Allah.” <cite>Quran 2:183</cite></blockquote>
       <p class="actions"><a class="btn btn--gold btn--big" href={site.social.WhatsApp}><Icon name="bell" />Get updates on WhatsApp</a></p>
     </div>

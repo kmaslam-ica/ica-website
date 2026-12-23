@@ -7,6 +7,11 @@
   "maps": "https://www.google.com/maps/search/?api=1&query=26875+US+Highway+380+Suite+100+Aubrey+TX+76227",
   "donate": "https://payments.madinaapps.com/aubreymasjid/all",
   "imamBooking": "https://calendar.app.google/6sA5A2dCRGHgq84M6",
+  "notice": {
+    "text": "",
+    "link": "",
+    "until": ""
+  },
   "social": {
     "WhatsApp": "https://chat.whatsapp.com/HEF8OsVXUEU65dD7Cazsa9",
     "YouTube": "https://www.youtube.com/channel/UCGAPGRySCEb891dttJAEskg",
@@ -49,5 +54,13 @@
     "zakat": "zakat@aubreymasjid.org",
     "sadaqa": "sadaqa@aubreymasjid.org",
     "construction": "expansion@aubreymasjid.org"
+  },
+  "ramadan": {
+    "start": "Monday, February 8, 2027",
+    "taraweeh": "",
+    "schedule": "",
+    "eid": "",
+    "zakatFitrOrgs": "",
+    "iftarSponsor": "https://www.zeffy.com/en-US/ticketing/ramadan--2027-2"
   }
 }

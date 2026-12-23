@@ -1,6 +1,7 @@
 import FORMS from '../src/data/forms.json';
 import SITE from '../src/data/site.json';
 import { upcoming } from './ics.js';
+import { handleAdmin } from './admin.js';
 import { videos, liveNow, instagram, renderVideos, renderLive, renderLiveBanner, renderInstagram } from './media.js';
 // Cloudflare Worker: serves the static Astro build and fills in live prayer times.
 const TZ = 'America/Chicago';
@@ -222,6 +223,7 @@ export default {
     const url = new URL(request.url);
     const date = todayISO();
 
+    if (url.pathname === '/admin' || url.pathname.startsWith('/admin/')) return handleAdmin(request, env, url);
     const m = url.pathname.match(/^\/api\/forms\/([a-z-]+)\/?$/);
     if (m) return handleForm(request, env, ctx, m[1]);
     // Video thumbnails are fetched by us and cached, so visitors' browsers never contact YouTube's image servers.

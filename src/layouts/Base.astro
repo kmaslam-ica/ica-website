@@ -94,6 +94,18 @@ const tel = `tel:${site.phone.replace(/\D/g, '')}`;
       </div>
     </div>
   </header>
+  {site.notice?.text && (
+    <div class="notice" data-until={site.notice.until || ''}>
+      <div class="container notice__in">
+        <Icon name="bell" size={18} />
+        <p>{site.notice.text}{site.notice.link && <> <a href={site.notice.link}>Details</a></>}</p>
+      </div>
+    </div>
+  )}
+  <script is:inline>
+    // An announcement with an end date hides itself after that day.
+    document.querySelectorAll('.notice[data-until]').forEach((n) => { const u = n.dataset.until; if (u && new Date().toISOString().slice(0, 10) > u) n.remove(); });
+  </script>
   <main id="main"><slot /></main>
   <footer class="foot">
     <div class="container foot__grid">
