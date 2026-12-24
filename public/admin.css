@@ -41,7 +41,7 @@
 .adm__help { margin: 0; padding: 0.5em 0.75em; border-left: 3px solid var(--sand); background: var(--sand-soft); color: var(--ink-2); font-size: var(--fs-sm); }
 .adm__helpall { margin-top: var(--s2); }
 .adm__helpall .btn { min-height: 36px; padding: 0.3em 0.9em; font-size: var(--fs-sm); }
-.adm__field input, .adm__field textarea { width: 100%; font: inherit; padding: 0.55em 0.7em; border: 1px solid var(--line-2); border-radius: var(--r-sm); background: var(--bg); color: var(--ink); }
+.adm__field input, .adm__field textarea, .adm__field select { width: 100%; font: inherit; padding: 0.55em 0.7em; border: 1px solid var(--line-2); border-radius: var(--r-sm); background: var(--bg); color: var(--ink); }
 .adm__save { position: sticky; bottom: 0; padding-block: var(--s3); background: var(--bg); border-top: 1px solid var(--line); margin-top: var(--s4); }
 .adm, .adm input, .adm textarea, .adm button { font-family: var(--font); }
 .adm__main .adm__add { display: grid; gap: var(--s2); max-width: none; margin: 0; padding: var(--s4); text-align: left; justify-items: stretch; }

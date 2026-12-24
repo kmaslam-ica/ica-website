@@ -1,0 +1,58 @@
+---
+// Home page highlight, set by admins in /admin/ (site.json "highlight"): a call-to-action section, a pop-up, or both.
+import Icon from './Icon.astro';
+import site from '../data/site.json';
+const h = site.highlight;
+const on = h?.title && h.show !== 'off';
+const section = on && ['section', 'both'].includes(h.show);
+const popup = on && ['popup', 'both'].includes(h.show);
+// Identifies this message, so a visitor who closed it sees the next one but not this one again.
+const key = [h?.title, h?.text, h?.link].join('|');
+---
+{section && (
+  <section class="section highlight" data-dated data-from={h.from} data-until={h.until} aria-labelledby="highlight-title">
+    <div class="container highlight__in">
+      <div>
+        <h2 id="highlight-title">{h.title}</h2>
+        {h.text && <p>{h.text}</p>}
+      </div>
+      {h.button && h.link && <a class="btn btn--sand btn--big" href={h.link}>{h.button}</a>}
+    </div>
+  </section>
+)}
+{popup && (
+  <dialog class="popup" id="popup" data-dated data-from={h.from} data-until={h.until} data-key={key} aria-labelledby="popup-title">
+    <form method="dialog"><button class="popup__x" aria-label="Close"><Icon name="x" size={22} /></button></form>
+    <h2 id="popup-title" tabindex="-1" autofocus>{h.title}</h2>
+    {h.text && <p>{h.text}</p>}
+    <div class="popup__actions">
+      {h.button && h.link && <a class="btn btn--primary btn--big" href={h.link}>{h.button}</a>}
+      <form method="dialog"><button class="btn btn--quiet btn--big">{h.button && h.link ? 'Not now' : 'Close'}</button></form>
+    </div>
+  </dialog>
+)}
+{on && (
+  <script is:inline>
+    (() => {
+      // Dates are Texas dates, and both the first and the last day count.
+      const today = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Chicago' });
+      document.querySelectorAll('[data-dated]').forEach((el) => {
+        if ((el.dataset.from && today < el.dataset.from) || (el.dataset.until && today > el.dataset.until)) el.remove();
+      });
+      const popup = document.getElementById('popup');
+      if (!popup) return;
+      // Browsers can block storage. Then the pop-up simply shows on each visit.
+      const store = (fn) => { try { return fn(); } catch { return null; } };
+      if (store(() => localStorage.getItem('popup-seen')) === popup.dataset.key) return;
+      const seen = () => store(() => localStorage.setItem('popup-seen', popup.dataset.key));
+      popup.addEventListener('close', seen);
+      popup.addEventListener('click', (e) => {
+        if (e.target.closest('a')) seen();
+        const box = popup.getBoundingClientRect();
+        // A click on the dark area around the box closes it.
+        if (e.target === popup && (e.clientX < box.left || e.clientX > box.right || e.clientY < box.top || e.clientY > box.bottom)) popup.close();
+      });
+      popup.showModal();
+    })();
+  </script>
+)}

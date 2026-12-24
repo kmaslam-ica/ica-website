@@ -102,9 +102,19 @@ async function exportCsv(env, url) {
 // Each field: [path in site.json, label, help, kind]
 const SECTIONS = [
   ['Announcement banner', 'A strip at the top of every page, for news that cannot wait.', [
-    ['notice.text', 'Announcement', 'One or two short sentences, for example "Eid prayer is at 8 AM in the masjid parking lot." To take the banner down, empty this box and save.', 'textarea'],
+    ['notice.type', 'Type', 'Sets the look of the banner. General: a soft sand strip. Urgent alert: red, and starts with "Urgent:". Use it only for safety or a sudden closure. Schedule change: yellow, for moved or cancelled prayers and classes. Janazah: a quiet dark strip that starts with "Inna lillahi wa inna ilayhi raji\'un." Celebration: purple, for Eid and good news.', 'select', { general: 'General announcement', urgent: 'Urgent alert', schedule: 'Schedule change', janazah: 'Janazah (someone has passed away)', celebration: 'Celebration (Eid, good news)' }],
+    ['notice.text', 'Announcement', 'One or two short sentences, for example "Eid prayer is at 8 AM in the masjid parking lot." For a janazah, give the name (with the family\'s permission), then the time and place of the prayer. To take the banner down, empty this box and save.', 'textarea'],
     ['notice.link', 'Link (optional)', 'Adds a "Details" link after the announcement. Paste a full address starting with https://, or a page of this site such as /ramadan/. Leave it empty if there is nothing more to read.', 'url'],
     ['notice.until', 'Hide after (optional)', 'The last day the banner should show. It disappears by itself the next day. If you leave this empty, the banner stays until you remove the text.', 'date'],
+  ]],
+  ['Home page highlight', 'One big message on the home page, for a campaign or a special event. It can be a section on the page, a pop-up, or both.', [
+    ['highlight.show', 'Show as', 'Section: a purple band under the prayer times, with a button. Pop-up: a box that opens over the home page. Each visitor sees it once, until you change the message. Use pop-ups rarely, because most people come to check prayer times. Off: nothing shows, and your text is kept for later.', 'select', { off: 'Off', section: 'Section on the page', popup: 'Pop-up', both: 'Section and pop-up' }],
+    ['highlight.title', 'Title', 'A few words that say what this is about, for example "Building for Generations dinner".', 'text'],
+    ['highlight.text', 'Message', 'One or two sentences: what it is, when it is, and why it matters.', 'textarea'],
+    ['highlight.button', 'Button text (optional)', 'What the button says, for example "Get tickets" or "Donate now". Fill in the button link too, or leave both empty.', 'text'],
+    ['highlight.link', 'Button link (optional)', 'The page the button opens. Paste a full address starting with https://, or a page of this site such as /ramadan/.', 'url'],
+    ['highlight.from', 'Start showing (optional)', 'The first day it shows. Leave it empty to start right away.', 'date'],
+    ['highlight.until', 'Hide after (optional)', 'The last day it shows. If you leave it empty, it stays until you switch it off.', 'date'],
   ]],
   ['Jumuah', 'Times shown on the home page and the Prayer times page.', [
     ['jumuah.0.khutbah', '1st Jumuah: khutbah', 'When the first khutbah starts. Write it the way visitors should read it, for example 1:35 PM.', 'text'],
@@ -174,10 +184,11 @@ async function settings(env, email, url, { flash, typed, saved } = {}) {
   const data = saved || (await readSite(env)).data;
   if (typed) for (const [k] of current[2]) if (typed.has(k)) set(data, k, String(typed.get(k)));
   const tabs = `<nav class="adm__tabs adm__tabs--panel" aria-label="Settings groups">${SECTIONS.map(([t]) => `<a href="/admin/settings/?group=${slug(t)}"${t === current[0] ? ' aria-current="page"' : ''}>${esc(t)}</a>`).join('')}</nav>`;
-  const html = [current].map(([title, help, fields]) => `<fieldset class="card adm__set"><legend>${esc(title)}</legend><p class="muted small">${esc(help)}</p>${HELP_ALL}${fields.map(([path, label, hint, kind]) => {
+  const html = [current].map(([title, help, fields]) => `<fieldset class="card adm__set"><legend>${esc(title)}</legend><p class="muted small">${esc(help)}</p>${HELP_ALL}${fields.map(([path, label, hint, kind, options]) => {
     const v = get(data, path) ?? '';
     const id = 'f-' + path.replace(/\./g, '-');
-    const input = kind === 'textarea' ? `<textarea id="${id}" name="${path}" rows="2">${esc(v)}</textarea>` : `<input id="${id}" name="${path}" type="${kind === 'url' ? 'text' : kind}" value="${esc(v)}"${kind === 'url' ? ' inputmode="url"' : ''}>`;
+    const input = kind === 'select' ? `<select id="${id}" name="${path}">${Object.entries(options).map(([k, t]) => `<option value="${k}"${k === v ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select>`
+      : kind === 'textarea' ? `<textarea id="${id}" name="${path}" rows="2">${esc(v)}</textarea>` : `<input id="${id}" name="${path}" type="${kind === 'url' ? 'text' : kind}" value="${esc(v)}"${kind === 'url' ? ' inputmode="url"' : ''}>`;
     return field(id, label, input, hint);
   }).join('')}</fieldset>`).join('');
   const body = `<p class="lead">Change the details below and press Save. Each group is saved on its own, and the website updates itself about 2 minutes later.</p>${tabs}<form method="post" action="/admin/settings/?group=${slug(current[0])}" class="adm__settings">${html}<p class="adm__save"><button class="btn btn--primary" type="submit">Save and publish</button></p></form>
@@ -196,12 +207,19 @@ async function saveSettings(request, env, email, url) {
   const { sha, data } = await readSite(env);
   const changed = [];
   const errors = [];
-  for (const [path, label, , kind] of sectionFor(url)[2]) {
+  for (const [path, label, , kind, options] of sectionFor(url)[2]) {
     if (!form.has(path)) continue;
-    const v = String(form.get(path)).trim().slice(0, 1000);
+    const v = String(form.get(path)).replace(/\r\n/g, '\n').trim().slice(0, 1000);
+    if (kind === 'select' && !Object.hasOwn(options, v)) { errors.push(`${label}: pick one from the list`); continue; }
     if (v && kind === 'url' && !/^(https:\/\/|\/(?!\/))/.test(v)) { errors.push(`${label}: links must start with https:// or /`); continue; }
     if (v && kind === 'date' && !/^\d{4}-\d{2}-\d{2}$/.test(v)) { errors.push(`${label}: not a date`); continue; }
     if ((get(data, path) ?? '') !== v) { set(data, path, v); changed.push(label); }
+  }
+  const h = data.highlight;
+  if (sectionFor(url)[2].some(([path]) => path === 'highlight.show')) {
+    if (h.show !== 'off' && !h.title) errors.push('Add a title, or set "Show as" to Off');
+    if (!h.button !== !h.link) errors.push('Fill in both the button text and the button link, or leave both empty');
+    if (h.from && h.until && h.from > h.until) errors.push('"Start showing" is later than "Hide after"');
   }
   if (errors.length) return settings(env, email, url, { flash: `Not saved. ${errors.map(esc).join(' · ')}`, typed: form });
   if (!changed.length) return settings(env, email, url, { flash: 'Nothing changed.' });

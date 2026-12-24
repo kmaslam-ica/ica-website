@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import PrayerTimes from '../components/PrayerTimes.astro';
 import Icon from '../components/Icon.astro';
+import Highlight from '../components/Highlight.astro';
 import site from '../data/site.json';
 // Home: compact, side by side on wide screens. Each fact appears once (address and
 // phone live in the footer; giving in the header and the pillar band).
@@ -27,6 +28,8 @@ const offer = [
       <div class="hero__times"><PrayerTimes /></div>
     </div>
   </section>
+
+  <Highlight />
 
   <section class="section">
     <div class="container split">

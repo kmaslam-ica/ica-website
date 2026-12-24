@@ -486,3 +486,25 @@ html.theme-dark .hero__text { background-blend-mode: normal; }
 .notice__in { display: flex; gap: var(--s2); align-items: center; justify-content: center; text-align: center; padding-block: 0.6rem; font-size: var(--fs-sm); font-weight: 500; }
 .notice__in svg { flex: none; color: var(--sand-2); }
 .notice a { font-weight: 600; }
+.notice p { white-space: pre-line; }
+.notice--urgent { background: #b3261e; border-color: #b3261e; color: #fff; font-size: 1rem; }
+.notice--schedule { background: var(--note); color: var(--note-ink); }
+.notice--janazah { background: #2b2631; border-color: #48414f; color: #fff; }
+.notice--janazah .notice__lead { display: block; font-weight: 500; color: #e6d6ba; }
+.notice--celebration { background: #5e2b97; border-color: #5e2b97; color: #fff; }
+.notice:is(.notice--urgent, .notice--janazah, .notice--celebration) :is(a, svg) { color: inherit; }
+.notice--schedule :is(a, svg) { color: inherit; }
+/* Home page highlight and pop-up, set by admins in /admin/ */
+.highlight { background: #5e2b97; color: #fff; }
+.highlight__in { display: flex; flex-wrap: wrap; gap: var(--s4) var(--s6); align-items: center; justify-content: space-between; }
+.highlight__in > div { flex: 1 1 20rem; max-width: 46rem; }
+.highlight h2 { color: #fff; }
+.highlight p { margin-top: var(--s1); color: #e9dff6; white-space: pre-line; }
+.popup { width: min(30rem, calc(100vw - 2rem)); max-height: calc(100dvh - 2rem); overflow: auto; margin: auto; padding: var(--s6) var(--s5) var(--s5); border: 0; border-top: 5px solid var(--sand); border-radius: var(--r); background: var(--card); color: var(--ink); box-shadow: 0 20px 60px rgba(0,0,0,0.35); }
+.popup::backdrop { background: rgba(23,17,15,0.6); }
+.popup h2 { padding-right: 2rem; }
+.popup p { margin-top: var(--s2); color: var(--ink-2); white-space: pre-line; }
+.popup__x { position: absolute; top: 0.6rem; right: 0.6rem; display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: transparent; color: var(--ink-2); cursor: pointer; }
+.popup__x:hover { background: var(--tint); color: var(--ink); }
+.popup__actions { display: flex; flex-wrap: wrap; gap: var(--s2); margin-top: var(--s4); }
+.popup h2:focus { outline: none; }

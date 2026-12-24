@@ -8,8 +8,18 @@
   "donate": "https://payments.madinaapps.com/aubreymasjid/all",
   "imamBooking": "https://calendar.app.google/6sA5A2dCRGHgq84M6",
   "notice": {
+    "type": "general",
     "text": "This is a test announcement",
     "link": "",
+    "until": ""
+  },
+  "highlight": {
+    "show": "off",
+    "title": "",
+    "text": "",
+    "button": "",
+    "link": "",
+    "from": "",
     "until": ""
   },
   "social": {

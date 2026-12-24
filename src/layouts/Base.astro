@@ -7,6 +7,16 @@ import '@fontsource/poppins/500.css';
 import '@fontsource/poppins/600.css';
 const { title, description = 'Prayer times, Jumuah, classes, events and services at the Islamic Center of Aubrey, Texas.' } = Astro.props;
 // Six main pages show in the bar on wide screens. The phone menu lists everything.
+// Announcement types an admin can pick in /admin/ (site.json "notice.type"). Each says what it is in words, not only by colour.
+const NOTICES = {
+  general: { name: 'Announcement', icon: 'bell' },
+  urgent: { name: 'Urgent alert', icon: 'triangle-alert', lead: 'Urgent:' },
+  schedule: { name: 'Schedule change', icon: 'calendar-clock', lead: 'Schedule change:' },
+  janazah: { name: 'Janazah announcement', lead: "Inna lillahi wa inna ilayhi raji'un." },
+  celebration: { name: 'Celebration', icon: 'sparkles' },
+};
+const noticeType = NOTICES[site.notice?.type] ? site.notice.type : 'general';
+const notice = { type: noticeType, ...NOTICES[noticeType] };
 const nav = [
   ['Prayer times', '/prayers/', 'clock'],
   ['Events', '/events/', 'calendar-days'],
@@ -95,10 +105,10 @@ const tel = `tel:${site.phone.replace(/\D/g, '')}`;
     </div>
   </header>
   {site.notice?.text && (
-    <div class="notice" data-until={site.notice.until || ''}>
+    <div class={`notice notice--${notice.type}`} role="region" aria-label={notice.name} data-until={site.notice.until || ''}>
       <div class="container notice__in">
-        <Icon name="bell" size={18} />
-        <p>{site.notice.text}{site.notice.link && <> <a href={site.notice.link}>Details</a></>}</p>
+        {notice.icon && <Icon name={notice.icon} size={18} />}
+        <p>{notice.lead && <strong class="notice__lead">{notice.lead}</strong>} {site.notice.text}{site.notice.link && <> <a href={site.notice.link}>Details</a></>}</p>
       </div>
     </div>
   )}
