@@ -8,8 +8,8 @@
   "donate": "https://payments.madinaapps.com/aubreymasjid/all",
   "imamBooking": "https://calendar.app.google/6sA5A2dCRGHgq84M6",
   "notice": {
-    "text": "Test Message from IT",
-    "link": "",
+    "text": "Important Announcement Test: Test Message goes here.",
+    "link": "https://google.com",
     "until": ""
   },
   "social": {
