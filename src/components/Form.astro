@@ -7,13 +7,13 @@ const f = forms[id];
   <h2>{f.title}</h2>
   {f.fields.map((x) => (
     x.type === 'textarea' ? (
-      <label>{x.label}{x.required && <span class="req"> *</span>}<textarea name={x.name} rows="5" required={x.required} maxlength="5000"></textarea></label>
+      <label><span>{x.label}{x.required && <span class="req"> *</span>}</span><textarea name={x.name} rows="5" required={x.required} maxlength="5000"></textarea></label>
     ) : x.type === 'checkboxes' || x.type === 'radio' ? (
       <fieldset><legend>{x.label}{x.required && <span class="req"> *</span>}</legend>
         {x.options.map((o) => <label class="choice"><input type={x.type === 'radio' ? 'radio' : 'checkbox'} name={x.name} value={o} required={x.type === 'radio' && x.required} /> {o}</label>)}
       </fieldset>
     ) : (
-      <label>{x.label}{x.required && <span class="req"> *</span>}<input type={x.type} name={x.name} required={x.required} autocomplete={x.autocomplete} inputmode={x.inputmode} min={x.min} value={x.default} maxlength="300" /></label>
+      <label><span>{x.label}{x.required && <span class="req"> *</span>}</span><input type={x.type} name={x.name} required={x.required} autocomplete={x.autocomplete} inputmode={x.inputmode} min={x.min} value={x.default} maxlength="300" /></label>
     )
   ))}
   <div class="hp" aria-hidden="true"><label>Leave this empty<input type="text" name="website" tabindex="-1" autocomplete="off" /></label></div>

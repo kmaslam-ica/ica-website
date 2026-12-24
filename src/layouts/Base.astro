@@ -1,6 +1,7 @@
 ---
 import site from '../data/site.json';
 import Icon from '../components/Icon.astro';
+import SocialLinks from '../components/SocialLinks.astro';
 import Announcements from '../components/Announcements.astro';
 // Fonts are served from our own site, so no visitor data goes to Google Fonts.
 import '@fontsource/poppins/400.css';
@@ -116,7 +117,7 @@ const tel = `tel:${site.phone.replace(/\D/g, '')}`;
       </div>
       <div>
         <h2 class="foot__head">Stay in touch</h2>
-        <ul class="foot__list">{Object.entries(site.social).map(([k, v]) => <li><a href={v}>{k}</a></li>)}</ul>
+        <SocialLinks />
         <p class="foot__news"><a class="btn btn--gold btn--small" href={site.zeffy.newsletter}>Get the newsletter</a></p>
         <ul class="foot__list foot__small"><li><a href="/privacy/">Privacy</a></li><li><a href="/terms/">Terms</a></li><li><a href="/files/ica-bylaws.pdf">Bylaws (PDF)</a></li></ul>
       </div>

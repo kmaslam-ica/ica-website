@@ -441,6 +441,14 @@ main > .card { width: min(100% - 32px, 40rem); margin: var(--s7) auto; text-alig
 .foot__logo { height: 42px; width: auto; margin-bottom: var(--s3); filter: brightness(0) invert(1); opacity: 0.92; }
 .foot__head { font-size: 0.9375rem; font-weight: 600; color: var(--sand); margin-bottom: var(--s2); }
 .foot__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.4em; }
+/* Social media links: footer and Contact page */
+.socials { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr)); gap: 0.15rem var(--s3); }
+.socials a { display: inline-flex; align-items: center; gap: 0.6em; min-height: 34px; }
+.contact-social { padding: var(--s3) var(--s4) var(--s4); }
+.contact-social h2 { font-size: 1rem; margin-bottom: var(--s1); }
+.contact-social a { color: var(--ink-2); text-decoration: none; min-height: 40px; }
+.contact-social a:hover { color: var(--purple); }
+.contact-social svg { color: var(--sand-2); }
 .foot__small { margin-top: var(--s3); }
 .foot__legal { margin-top: var(--s2); }
 .foot__news { margin-top: var(--s3); }

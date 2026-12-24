@@ -1,13 +1,390 @@
 # Islamic Center of Aubrey website
 
-Mobile-first site for aubreymasjid.org, built with Astro and served by a Cloudflare Worker.
+This is the handbook for the ICA website: how to change things on it, and how it is kept running.
+The first half is for anyone who updates the website. The second half is for the IT team.
 
-- `src/content/` page content exported from the old WordPress site (edit these Markdown files)
-- `src/data/site.json` contact details, Jumuah times, social links
-- `src/data/prayer-times.sample.json` sample prayer times until the Masjidal feed is connected
+**For admins**
+- [Signing in](#signing-in)
+- [How the admin area works](#how-the-admin-area-works)
+- [Inbox](#inbox)
+- [Announcements](#announcements)
+- [Home page highlight](#home-page-highlight)
+- [Jumuah](#jumuah)
+- [Ramadan](#ramadan)
+- [Zeffy links](#zeffy-links)
+- [Zelle addresses](#zelle-addresses)
+- [Contact](#contact)
+- [Social media](#social-media)
+- [Short links](#short-links)
+- [Change history](#change-history)
+- [Things changed outside the admin area](#things-changed-outside-the-admin-area) (events, prayer times, Imam booking)
+- [If something goes wrong](#if-something-goes-wrong)
+
+**For the IT team**
+- [How the website is built](#how-the-website-is-built)
+- [GitHub key (GITHUB_TOKEN)](#github-key-github_token)
+- [Other keys and settings](#other-keys-and-settings)
+- [Who can sign in](#who-can-sign-in)
+- [Working on the code](#working-on-the-code)
+- [Undoing a change](#undoing-a-change)
+- [Keeping this document up to date](#keeping-this-document-up-to-date)
+
+---
+
+# For admins
+
+## Signing in
+
+1. Open **https://test.aubreymasjid.org/admin/** (after the website moves, also **https://www.aubreymasjid.org/admin/**).
+2. Sign in with your masjid Google account.
+
+Only members of the Google groups **admin@** and **it@** can get in. There is no separate password. To give someone access, add them to one of those groups. To remove access, take them out.
+
+## How the admin area works
+
+![The admin area with unsaved changes in two groups](docs/images/admin-save.png)
+
+- **Side menu:** every group of settings is on the left. On a phone, tap the bar under the logo to open it.
+- **Show help:** the switch at the top right shows an explanation under every option. Your browser remembers your choice.
+- **Edited:** groups with unsaved changes are marked in the menu.
+- **Save and publish:** you can change things in several groups and save once. The bar at the bottom lists the groups you changed. The website updates about 2 minutes after you save.
+- **Discard:** puts everything back to how it was last saved.
+- **Not saved:** if something is wrong, a red box says what to fix and nothing is published. Your text stays on the page.
+- **Two people at once:** if another admin changed the same option after you opened the page, your save is refused, so their work is not overwritten. Reload the page and try again.
+
+Please save everything in one go instead of after every small edit. Each save rebuilds the website.
+
+## Inbox
+
+![The inbox](docs/images/admin-inbox.png)
+
+Messages sent through the website's forms: Contact, Volunteers, Specializations and Construction pledges. Press a message to open it.
+
+- The newest 200 messages are shown. Use the buttons at the top to see one form only.
+- **Download as spreadsheet (CSV)** saves all messages of the chosen form, for Excel or Google Sheets.
+- Each message is also emailed to contact@aubreymasjid.org. If that failed, it is marked **email not sent**, so please reply from here.
+- Messages are deleted automatically after 2 years, as the privacy policy promises. Treat downloaded files with the same care.
+
+## Announcements
+
+![Announcements settings](docs/images/admin-announcements.png)
+
+A strip at the top of every page, for news that cannot wait. You can have up to 6. Each one shows a live preview and says whether it is **Showing**, **Scheduled**, **Ended** or **Empty**.
+
+<!-- options:announcements -->
+| Option | What it does and what to enter |
+|---|---|
+| **Type** | Sets the look. Urgent alert is red, always comes first and never rotates away: use it only for safety or a sudden closure. Janazah is a quiet dark strip. |
+| **Message** | One or two short sentences, for example "Eid prayer is at 8 AM in the masjid parking lot." For a janazah, give the name (with the family's permission), then the time and place of the prayer. |
+| **Link (optional)** | Adds a "Details" link after the message. Paste a full address starting with https://, or a page of this site such as /ramadan/. |
+| **Start showing (optional)** | The first day it shows. Leave it empty to start right away. |
+| **Hide after (optional)** | The last day it shows. If you leave it empty, it stays until you remove it. |
+<!-- /options -->
+
+**The five types**
+
+| Type | Look | Use it for |
+|---|---|---|
+| General | Soft sand color | Everyday news |
+| Urgent alert | Red, starts with "Urgent:" | Safety or a sudden closure only |
+| Schedule change | Yellow, starts with "Schedule change:" | Moved or cancelled prayers and classes |
+| Janazah | Quiet dark strip, starts with "Inna lillahi wa inna ilayhi raji'un." | When someone has passed away |
+| Celebration | Purple | Eid and good news |
+
+**When there is more than one**
+
+- **Show all at once:** stacked, one under the other, in the order of the list. Use **Move up** and **Move down** to change the order.
+- **Rotate:** one at a time, changing every 7 seconds. Visitors can pause or step through them. Rotation starts paused for people whose device is set to reduce motion.
+- Urgent alerts always come first and never rotate away.
+
+![On a phone: rotating, a highlight with a picture, and stacked](docs/images/site-announcements.png)
+
+## Home page highlight
+
+![Highlight settings](docs/images/admin-highlight.png)
+
+One big message on the home page, for a campaign or a special event.
+
+<!-- options:highlight -->
+| Option | What it does and what to enter |
+|---|---|
+| **Show as** | Section: a purple band under the prayer times, with a button. Pop-up: a box that opens over the home page. Each visitor sees it once, until you change the message. Use pop-ups rarely, because most people come to check prayer times. Off: nothing shows, and your text is kept for later. |
+| **Title** | A few words that say what this is about, for example "Building for Generations dinner". |
+| **Message** | One or two sentences: what it is, when it is, and why it matters. |
+| **Picture (optional)** | A flyer or photo from your computer or phone. In the section it sits beside the text, and in the pop-up it sits under the title. The whole picture is shown, so tall flyers work too. JPG or PNG. |
+| **Picture description** | One sentence that says what the picture shows, including any date or time written on it. It is read aloud to people who cannot see the picture. Needed when there is a picture. |
+| **Button text (optional)** | What the button says, for example "Get tickets" or "Donate now". Fill in the button link too, or leave both empty. |
+| **Button link (optional)** | The page the button opens. Paste a full address starting with https://, or a page of this site such as /ramadan/. |
+| **Start showing (optional)** | The first day it shows. Leave it empty to start right away. |
+| **Hide after (optional)** | The last day it shows. If you leave it empty, it stays until you switch it off. |
+<!-- /options -->
+
+- A **pop-up** is shown to each visitor until they close it, and not again until you change its title, message, link or picture.
+- **Pictures** are made smaller for you, and hidden details such as the photo's location are removed. If an iPhone photo does not open, save it as JPG first.
+
+![The highlight as a section on the home page](docs/images/site-highlight.png)
+
+## Jumuah
+
+![Jumuah settings](docs/images/admin-jumuah.png)
+
+These times are typed by hand. The five daily prayer times come from Masjidal: see [Things changed outside the admin area](#things-changed-outside-the-admin-area).
+
+<!-- options:jumuah -->
+| Option | What it does and what to enter |
+|---|---|
+| **1st Jumuah: khutbah** | When the first khutbah starts. Write it the way visitors should read it, for example 1:35 PM. |
+| **1st Jumuah: prayer** | When the first Jumuah prayer starts, after the khutbah. For example 1:50 PM. |
+| **2nd Jumuah: khutbah** | When the second khutbah starts, for example 2:30 PM. |
+| **2nd Jumuah: prayer** | When the second Jumuah prayer starts, for example 2:45 PM. |
+<!-- /options -->
+
+## Ramadan
+
+![Ramadan settings](docs/images/admin-ramadan.png)
+
+<!-- options:ramadan -->
+| Option | What it does and what to enter |
+|---|---|
+| **Expected first day** | Shown on the Ramadan page and the home page. Include the day and year, for example Monday, February 8, 2027. |
+| **Taraweeh time** | A full sentence, for example "Taraweeh starts right after Isha, at about 8:15 PM." While this is empty, the page says the start time is to be confirmed. |
+| **Daily schedule** | Isha and Taraweeh times, or anything else people should know about the nights. While this is empty, the page says it is to be confirmed. |
+| **Eid-ul-Fitr** | Where Eid prayer is, when takbeer starts and when the prayer starts. While this is empty, the page says it is to be confirmed. |
+| **Zakat-ul-Fitr organizations** | Names of the organizations people can give Zakat-ul-Fitr through, separated by commas. ICA does not collect it. While this is empty, the page says the list is coming. |
+| **Iftar sponsorship link** | The page that opens when someone presses "Sponsor an iftar". Copy the address from Zeffy. |
+<!-- /options -->
+
+## Zeffy links
+
+![Zeffy links](docs/images/admin-zeffy.png)
+
+Where the "Give", "Register" and "Sign up" buttons go. After changing one, open the website and press the button to check it.
+
+<!-- options:zeffy -->
+| Option | What it does and what to enter |
+|---|---|
+| **Masjid operations** | For everyday costs such as rent and utilities. Used on the Donate and Fundraisers pages. |
+| **Zakat** | For annual Zakat. Used on the Donate and Ramadan pages. |
+| **Sadaqah** | For general charity. Used on the Donate and Ramadan pages. |
+| **Construction** | For building our own masjid. Used on the Donate and Fundraisers pages. |
+| **Fall fundraiser tickets** | Dinner tickets for the fall fundraiser, Building for Generations. Update it each year on the Zeffy event you create. |
+| **Fall fundraiser online giving** | Opens from "Give online now" in the fall fundraiser section. The short link /pledge is separate: change it under Short links. |
+| **Membership** | The yearly membership sign-up. Used on the About and Donate pages. |
+| **Newsletter** | The email newsletter sign-up. Used at the bottom of every page and on the Donate and Watch pages. |
+| **Maktab registration** | Opens from "Register for Maktab" on the Classes page. |
+| **Hifdh registration** | Opens from "Register for Hifdh" on the Classes page. |
+| **Sponsor educational programs** | Pays for classes and financial assistance. Used on the Classes and Donate pages. |
+<!-- /options -->
+
+## Zelle addresses
+
+![Zelle addresses](docs/images/admin-zelle.png)
+
+Shown on the Donate page with Copy buttons. **Check each address twice.** Money sent to a wrong address is hard to get back.
+
+<!-- options:zelle -->
+| Option | What it does and what to enter |
+|---|---|
+| **Masjid operations** | The email enrolled in Zelle for everyday masjid costs. |
+| **Zakat** | The email enrolled in Zelle for Zakat. |
+| **Sadaqah** | The email enrolled in Zelle for general charity. |
+| **Construction** | The email enrolled in Zelle for building our masjid. |
+<!-- /options -->
+
+## Contact
+
+![Contact settings](docs/images/admin-contact.png)
+
+<!-- options:contact -->
+| Option | What it does and what to enter |
+|---|---|
+| **Phone** | Shown at the bottom of every page and on the Contact, Donate and Services pages. On a phone, tapping it starts a call. |
+| **Main email** | The address visitors see at the bottom of every page and on the Contact page. Messages from the website forms still go to contact@aubreymasjid.org, even if you change this. |
+| **Imam booking page** | Opens when someone presses "Book a time with the Imam". Copy the booking page link from the appointments@ Google Calendar. |
+<!-- /options -->
+
+## Social media
+
+![Social media settings](docs/images/admin-social.png)
+
+One place for every social media address. Each one is used everywhere on the website: the bottom of every page, the Contact page, the Watch page, and the buttons that mention that network. **Leave a box empty to hide that network everywhere.**
+
+<!-- options:social -->
+| Option | What it does and what to enter |
+|---|---|
+| **WhatsApp group** | Used by every WhatsApp button and by the short link /social-whatsapp. To get it, open the group in WhatsApp, tap its name, then "Invite via link". |
+| **YouTube channel** | Also decides which channel the live stream and latest videos come from, and where /social-youtube goes. It must contain the channel code, like https://www.youtube.com/channel/UC... To find the code, sign in to YouTube and open youtube.com/account_advanced. |
+| **Instagram** | The address of your profile, for example https://www.instagram.com/islamiccenterofaubrey/. |
+| **Facebook** | The address of your page, for example https://www.facebook.com/islamiccenterofaubrey/. |
+| **X (Twitter)** | The address of your profile, for example https://x.com/yourname. |
+| **TikTok** | The address of your profile, for example https://www.tiktok.com/@yourname. |
+| **Telegram** | The address of your channel or group, for example https://t.me/yourname. |
+| **LinkedIn** | The address of your page, for example https://www.linkedin.com/company/yourname/. |
+<!-- /options -->
+
+- The short links **/social-whatsapp** and **/social-youtube** follow these addresses, so printed QR codes keep working when the address changes.
+- Each address must belong to its own network. For example, a Facebook address is not accepted in the Instagram box.
+
+![Social media links on the Contact page and at the bottom of every page](docs/images/site-social.png)
+
+## Short links
+
+![Short links](docs/images/admin-links.png)
+
+Easy addresses for flyers and QR codes. For example, `aubreymasjid.org/pledge` opens the pledge page.
+
+- **Short name:** the part after the slash. Letters, numbers and dashes only.
+- **Opens:** a full address starting with `https://`, or a page of this website such as `/ramadan/`.
+- **Add a short link** is at the bottom of the list. **Remove** takes one away. Before removing one, check that it is not printed on a flyer.
+- Names of real pages, such as `/donate`, cannot be used.
+
+## Change history
+
+![Change history](docs/images/admin-history.png)
+
+Who changed what in the settings and short links, and when, with the old value crossed out and the new one under it. Times are Texas time. Press **Older changes** at the bottom to go further back.
+
+- It covers every save made in the admin area, and changes to the settings made by the website developer.
+- Saves made before December 24, 2026 show who and which option, but not the values.
+- Nobody can edit it from the admin area. It is kept in GitHub together with the website.
+- It does not record who read or downloaded messages in the inbox.
+
+## Things changed outside the admin area
+
+| What | Where to change it | Shows on the website |
+|---|---|---|
+| Daily prayer times | Masjidal | Within 6 hours |
+| Events | The public Google Calendar | Within 1 hour |
+| Event flyers | Attach the picture to the calendar event, from the **Flyers** folder in the **Admin** shared drive. That folder is open to anyone with the link. Pictures from other folders do not show. | Within 1 hour |
+| Who an event is for | Write a tag in the event description, for example `*App-W*` | Within 1 hour |
+| Imam's appointment times | The appointments@ Google Calendar | Right away, on the booking page |
+| Videos and live stream | YouTube | Videos within 30 minutes, live within 2 minutes |
+
+Event tags: `G` General, `M` Men, `W` Women, `Y` Youth, `YB` Youth boys, `YG` Youth girls, `K` Kids under 10, `R` Reverts only, `S` Seniors.
+
+Page texts, photos, the board list and the forms are part of the website's code. Ask the website developer to change those.
+
+## If something goes wrong
+
+| What you see | What to do |
+|---|---|
+| The website still shows the old text | Wait 2 to 3 minutes and reload. If it is still old after 10 minutes, tell the IT team. |
+| "Someone else saved a change at the same moment" | Press **Save and publish** again. |
+| "... was changed by someone else while this page was open" | Copy your text, reload the page and make the change again. |
+| "The website's GitHub key no longer works" or "expires on ..." | Tell the IT team. They need the section [GitHub key](#github-key-github_token). The website itself keeps working. |
+| "The website could not be reached, or your sign-in has ended" | Open the admin area in a new tab to sign in, then press Save in the first tab. |
+| "This page is only for ICA administrators" | Use the test.aubreymasjid.org or www.aubreymasjid.org address. If it still appears, ask to be added to the admin@ group. |
+
+---
+
+# For the IT team
+
+## How the website is built
+
+| Part | What it does |
+|---|---|
+| **GitHub**, `kmaslam-ica/ica-website` (private) | Holds the code, the settings and their history |
+| **Cloudflare Workers Builds** | Rebuilds and publishes the website after every change to the `main` branch, in 1 to 2 minutes |
+| **Cloudflare Worker** `ica-website` | Serves the website, adds prayer times, events and videos, receives forms, and runs the admin area |
+| **Cloudflare D1** `ica-forms` | Stores form messages. A daily job deletes those older than 2 years |
+| **Cloudflare Access** | Asks for the Google sign-in before `/admin/` |
+| **Cloudflare Email Sending** | Sends form messages to contact@, from website@aubreymasjid.org |
+
+What happens on **Save and publish**: the Worker checks the values, writes them to `src/data/site.json` and `src/data/links.json` as one commit to `main`, and that commit starts one build.
+
+## GitHub key (GITHUB_TOKEN)
+
+The admin area needs a key to save settings into GitHub and to show the change history. It is a **fine-grained personal access token**, stored in Cloudflare as a secret named `GITHUB_TOKEN`.
+
+**What it is allowed to do:** read and write the contents of this one repository, and nothing else.
+
+**What happens without it:** the public website keeps working. Only Site settings, Short links and Change history stop, and the inbox still works.
+
+**When it expires:** if the key has an end date, the settings page shows a yellow notice during the last 30 days. Put a reminder in the calendar as well.
+
+### Make a new key
+
+1. Sign in to GitHub with the account that owns the repository (`kmaslam-ica`). The key works only as long as that account has access.
+2. Press your profile picture, then **Settings**, **Developer settings**, **Personal access tokens**, **Fine-grained tokens**.
+3. Press **Generate new token**.
+4. **Token name:** for example `ICA website admin`.
+5. **Expiration:** pick a date you will remember, such as one year from now.
+6. **Resource owner:** `kmaslam-ica`.
+7. **Repository access:** choose **Only select repositories**, then `ica-website`.
+8. **Permissions:** under the repository permissions, set **Contents** to **Read and write**. GitHub adds **Metadata: Read-only** itself. Leave the rest alone.
+9. Press **Generate token** and copy it. GitHub shows it only once.
+
+### Put the key in Cloudflare
+
+1. In the Cloudflare dashboard, open **Workers & Pages**, then **ica-website**, then **Settings**.
+2. Under **Variables and Secrets**, press **Add**. If `GITHUB_TOKEN` is already there, edit it instead.
+3. Type: **Secret**. Variable name: `GITHUB_TOKEN`. Value: the key.
+4. Press **Deploy**.
+5. Open the admin area, change something small and save it, to check that it works.
+6. Delete the old key on GitHub, on the same **Fine-grained tokens** page.
+
+### Keep it safe
+
+- Never put the key in this repository, an email, a chat or a screenshot. It belongs only in Cloudflare.
+- If it may have leaked, delete it on GitHub right away, then make a new one.
+- Commits made by the admin area appear under the name of the key's owner. The person who really made the change is in the commit message and in Change history.
+
+## Other keys and settings
+
+| Name | Where | What it is |
+|---|---|---|
+| `MASJIDAL_SERVER_KEY` | Cloudflare secret | Masjidal **server** key, starts with `msj_sk_`. Without it the site shows sample prayer times with a notice. The widget key (`msj_pk_`) does not work here. |
+| `ACCESS_AUD` | `wrangler.jsonc` | Identifies the Cloudflare Access app "ICA Website Admin". Not a secret. |
+| `DB` | `wrangler.jsonc` | The D1 database `ica-forms` |
+| `EMAIL` | `wrangler.jsonc` | Cloudflare Email Sending |
+
+Form recipients are in `src/data/forms.json`. New recipient addresses must first be verified in Cloudflare.
+
+## Who can sign in
+
+Cloudflare Access protects `/admin/` on test.aubreymasjid.org and www.aubreymasjid.org, with the policy **Allow Workspace Group Admins** (Google groups admin@ and it@). The Worker checks the sign-in again on every request, so `/admin/` on the workers.dev address is always refused.
+
+## Working on the code
 
 ```
 npm install
+npm run dev        # work on the pages, at http://localhost:4321
 npm run build      # outputs dist/
-npx wrangler deploy
 ```
+
+Pushing to `main` publishes. Admins also save to `main`, so run `git pull --rebase` before pushing.
+
+| Path | What is in it |
+|---|---|
+| `src/pages/` | The pages |
+| `src/components/` | Reused parts, such as `Announcements`, `Highlight` and `SocialLinks` |
+| `src/layouts/Base.astro` | Header, footer and menus |
+| `src/data/site.json` | Everything set in the admin area. Better changed there |
+| `src/data/links.json` | Short links |
+| `src/data/forms.json` | Form fields and recipients |
+| `src/lib/` | Rules shared by the website and the admin area: announcement types, social networks, short links |
+| `public/` | Styles, pictures, PDF files, and `_redirects` for old WordPress addresses |
+| `worker/index.js` | Prayer times, events, videos and forms |
+| `worker/admin.js` | Admin sign-in check, page frame and inbox |
+| `worker/admin-settings.js` | Settings page, saving and change history |
+| `docs/` | Pictures for this document and the script that refreshes them |
+
+**To add a setting:** add a line with a label and help text to `SECTIONS` in `worker/admin-settings.js`, add its value to `site.json`, and use it on the page.
+**To add a social network:** add it to `NETWORKS` in `src/lib/social.js`, to `site.json` under `social`, and to the Social media group in `SECTIONS`.
+**To add a page:** add its name to `RESERVED` in `src/lib/links.js`, so a short link cannot hide it.
+
+## Undoing a change
+
+- **One setting:** look up the old value in [Change history](#change-history), type it back and save.
+- **A whole save:** on GitHub, open the commit and use `git revert`, then push to `main`.
+- **The website is broken:** in the Cloudflare dashboard, open the Worker's **Deployments** and roll back to an earlier version. Then fix `main`, because the next save publishes from there.
+
+## Keeping this document up to date
+
+Update this file in the same change as the feature it describes. After changing the admin area, run:
+
+```
+npm run build && node docs/update.mjs
+```
+
+It rewrites the option tables from the help texts and retakes the `admin-` screenshots, with sample data. The `site-` pictures and the rest of the text are updated by hand.

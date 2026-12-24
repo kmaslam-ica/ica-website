@@ -2,6 +2,7 @@
 // A save is one commit to GitHub (site.json, links.json and any new picture), so the site is built once.
 // The page itself is drawn here; public/admin.js fills in the values, tracks changes and sends them.
 import { cleanName, nameError, targetError, targetOf } from '../src/lib/links.js';
+import { socialError } from '../src/lib/social.js';
 import { NOTICES } from '../src/lib/notices.js';
 
 const REPO = 'kmaslam-ica/ica-website';
@@ -42,8 +43,17 @@ const SECTIONS = [
   ['contact', 'Contact', 'How people reach the masjid.', [
     ['phone', 'Phone', 'Shown at the bottom of every page and on the Contact, Donate and Services pages. On a phone, tapping it starts a call.', 'text'],
     ['email', 'Main email', 'The address visitors see at the bottom of every page and on the Contact page. Messages from the website forms still go to contact@aubreymasjid.org, even if you change this.', 'email'],
-    ['social.WhatsApp', 'WhatsApp group link', 'Used by every WhatsApp button and by the short link /social-whatsapp. To get it, open the group in WhatsApp, tap its name, then "Invite via link".', 'url'],
     ['imamBooking', 'Imam booking page', 'Opens when someone presses "Book a time with the Imam". Copy the booking page link from the appointments@ Google Calendar.', 'url'],
+  ]],
+  ['social', 'Social media', 'Paste an address to show that network at the bottom of every page and on the Contact and Watch pages. Empty ones stay hidden everywhere.', [
+    ['social.WhatsApp', 'WhatsApp group', 'Used by every WhatsApp button and by the short link /social-whatsapp. To get it, open the group in WhatsApp, tap its name, then "Invite via link".', 'url'],
+    ['social.YouTube', 'YouTube channel', 'Also decides which channel the live stream and latest videos come from, and where /social-youtube goes. It must contain the channel code, like https://www.youtube.com/channel/UC... To find the code, sign in to YouTube and open youtube.com/account_advanced.', 'url'],
+    ['social.Instagram', 'Instagram', 'The address of your profile, for example https://www.instagram.com/islamiccenterofaubrey/.', 'url'],
+    ['social.Facebook', 'Facebook', 'The address of your page, for example https://www.facebook.com/islamiccenterofaubrey/.', 'url'],
+    ['social.X', 'X (Twitter)', 'The address of your profile, for example https://x.com/yourname.', 'url'],
+    ['social.TikTok', 'TikTok', 'The address of your profile, for example https://www.tiktok.com/@yourname.', 'url'],
+    ['social.Telegram', 'Telegram', 'The address of your channel or group, for example https://t.me/yourname.', 'url'],
+    ['social.LinkedIn', 'LinkedIn', 'The address of your page, for example https://www.linkedin.com/company/yourname/.', 'url'],
   ]],
   ['zeffy', 'Zeffy links', 'Where the "Give", "Register" and "Sign up" buttons go. Copy each address from Zeffy.', [
     ['zeffy.operations', 'Masjid operations', 'For everyday costs such as rent and utilities. Used on the Donate and Fundraisers pages.', 'url'],
@@ -66,15 +76,21 @@ const SECTIONS = [
   ]],
 ];
 const FIELDS = new Map(SECTIONS.flatMap(([group, , , fields]) => fields.map(([path, label, , kind, options]) => [path, { group, label, kind, options }])));
-FIELDS.set('noticeMode', { group: 'announcements', label: 'Announcement display', kind: 'select', options: { stack: 'All at once', rotate: 'One at a time' } });
+const groupName = (id) => SECTIONS.find(([g]) => g === id)?.[1] || 'Announcements';
+FIELDS.set('noticeMode', { group: 'announcements', label: 'When there is more than one', kind: 'select', options: { stack: 'All at once', rotate: 'One at a time' } });
 
 const get = (o, path) => path.split('.').reduce((x, k) => (x == null ? x : x[k]), o);
 function set(o, path, v) { const ks = path.split('.'); let x = o; for (const k of ks.slice(0, -1)) { if (x[k] == null) x[k] = {}; x = x[k]; } x[ks.at(-1)] = v; }
 
 // ---------- GitHub ----------
 const BUSY = 'Someone else saved a change at the same moment, so yours was not saved. Press Save again.';
+// Fine-grained keys expire. GitHub says when in every answer, so the settings page can warn in time.
+let keyExpires = null;
 async function github(env, method, path, body) {
   const r = await fetch(`https://api.github.com/repos/${REPO}/${path}`, { method, headers: { Authorization: `Bearer ${env.GITHUB_TOKEN}`, Accept: 'application/vnd.github+json', 'User-Agent': 'ICA-Website-Admin', 'X-GitHub-Api-Version': '2022-11-28' }, body: body && JSON.stringify(body) });
+  const exp = r.headers.get('github-authentication-token-expiration');
+  if (exp) keyExpires = Date.parse(exp.replace(' UTC', 'Z').replace(' ', 'T').replace(/ ([+-]\d{4})$/, '$1')) || null;
+  if (r.status === 401) throw new Error("The website's GitHub key no longer works. It has probably expired. Nothing was saved. The IT team can replace it: see \"GitHub key\" in the README.");
   if (r.status === 409 || (method === 'PATCH' && r.status === 422)) throw new Error(BUSY);
   if (!r.ok) throw new Error(`GitHub ${r.status}: ${(await r.text()).slice(0, 200)}`);
   return r.json();
@@ -141,24 +157,69 @@ const linksPanel = () => panel('links', 'Short links', 'Easy addresses for flyer
 <div class="adm__linkhead" aria-hidden="true"><span>Short name</span><span>Opens</span></div>
 <div id="link-list"></div><p><button type="button" class="btn btn--quiet" id="link-add">Add a short link</button></p>
 <p class="adm__help">The short name is the part after the slash, with letters, numbers and dashes only: iftar makes aubreymasjid.org/iftar. It opens a full address starting with https://, or a page of this site such as /ramadan/.</p>
-<template id="link-tpl"><div class="adm__link"><span class="adm__slash"><span aria-hidden="true">/</span><input type="text" name="l.from" aria-label="Short name" autocapitalize="none" autocomplete="off" spellcheck="false"></span><input type="text" name="l.to" aria-label="Opens" inputmode="url"><span class="adm__follow small muted" hidden>Follows the WhatsApp group link under <a href="#contact">Contact</a></span><span class="adm__acts"><button type="button" data-do="remove">Remove</button></span></div></template>`);
+<template id="link-tpl"><div class="adm__link"><span class="adm__slash"><span aria-hidden="true">/</span><input type="text" name="l.from" aria-label="Short name" autocapitalize="none" autocomplete="off" spellcheck="false"></span><input type="text" name="l.to" aria-label="Opens" inputmode="url"><span class="adm__follow small muted" hidden>Follows the <span></span> link under <a href="#social">Social media</a></span><span class="adm__acts"><button type="button" data-do="remove">Remove</button></span></div></template>`);
 
 const json = (v) => JSON.stringify(v).replace(/</g, '\\u003c');
 
 export async function settingsBody(env) {
   if (!env.GITHUB_TOKEN) return '<p class="card">Saving settings is not switched on yet: the site needs a GitHub access key (GITHUB_TOKEN). Ask the IT team.</p>';
   const panels = SECTIONS.map(([id, title, intro, fields]) => panel(id, title, intro, `<div class="adm__rows">${fields.map(([path, label, help, kind, options]) => { const f = 'f-' + path.replace(/\./g, '-'); return row(f, label, input(f, path, kind, options), help); }).join('')}</div>`));
-  return `<div class="adm__switchrow"><button type="button" class="adm__switch" role="switch" aria-checked="false" id="help-switch"><span class="adm__track"></span>Show help</button></div>
+  const data = await readAll(env);
+  const days = keyExpires ? Math.floor((keyExpires - Date.now()) / 864e5) : 999;
+  const warn = days <= 30 ? `<p class="adm__flash adm__keywarn">The website's GitHub key expires on ${new Date(keyExpires).toLocaleDateString('en-US', { timeZone: 'America/Chicago', month: 'long', day: 'numeric' })}. After that, saving here stops working. The IT team can replace it: see "GitHub key" in the README.</p>` : '';
+  return `${warn}<div class="adm__switchrow"><button type="button" class="adm__switch" role="switch" aria-checked="false" id="help-switch"><span class="adm__track"></span>Show help</button></div>
 <div class="adm__flash adm__flash--bad" role="alert" id="errors" hidden></div>
 <form id="settings" novalidate autocomplete="off">${noticesPanel()}${panels.join('')}${linksPanel()}</form>
 <div class="adm__savebar" id="savebar" hidden><p role="status"><strong id="save-count"></strong><span id="save-where"></span></p><button type="button" class="btn btn--quiet" id="discard">Discard</button><button type="submit" form="settings" class="btn btn--primary" id="save">Save and publish</button></div>
-<script type="application/json" id="state">${json({ ...state(await readAll(env)), leads: Object.fromEntries(Object.entries(NOTICES).map(([k, n]) => [k, n.lead])), maxNotices: MAX_NOTICES })}</script>`;
+<script type="application/json" id="state">${json({ ...state(data), leads: Object.fromEntries(Object.entries(NOTICES).map(([k, n]) => [k, n.lead])), maxNotices: MAX_NOTICES })}</script>`;
+}
+
+// ---------- Change history ----------
+// Every save is a commit whose message says who made it and holds the old and new values, so the
+// history is kept by GitHub and cannot be edited from the admin area.
+const MARK = 'Details: ';
+const sayNotice = (n) => `${NOTICES[n.type]?.name || n.type}: ${n.text}${n.link ? ` (link: ${n.link})` : ''}${n.from ? ` (from ${n.from})` : ''}${n.until ? ` (until ${n.until})` : ''}`;
+function noticeChanges(was, now) {
+  const a = was.map(sayNotice), b = now.map(sayNotice);
+  if (a.length === b.length) {
+    if (same([...a].sort(), [...b].sort())) return [['Announcement order', a.join('\n'), b.join('\n')]];
+    return a.flatMap((x, i) => (x === b[i] ? [] : [[`Announcement ${i + 1}`, x, b[i]]]));
+  }
+  return [...a.filter((x) => !b.includes(x)).map((x) => ['Announcement removed', x, '']), ...b.filter((x) => !a.includes(x)).map((x) => ['Announcement added', '', x])];
+}
+function linkChanges(was, now, site) {
+  const to = (l) => (l ? targetOf(l, site) : '');
+  const names = [...new Set([...was, ...now].map((l) => l.from))];
+  return names.map((n) => [`Short link ${n}`, to(was.find((l) => l.from === n)), to(now.find((l) => l.from === n))]).filter(([, a, b]) => a !== b);
+}
+
+const PAGE = 40;
+export async function historyBody(env, url) {
+  if (!env.GITHUB_TOKEN) return '<p class="card">History is not available yet: the site needs a GitHub access key (GITHUB_TOKEN). Ask the IT team.</p>';
+  const until = url.searchParams.get('until') || '';
+  const q = `sha=main&per_page=${PAGE + 1}${/^[\dTZ:.-]+$/.test(until) ? `&until=${until}` : ''}`;
+  const found = (await Promise.all([SITE, LINKS].map((f) => github(env, 'GET', `commits?${q}&path=${f}`)))).flat();
+  const all = [...new Map(found.map((c) => [c.sha, c])).values()].sort((a, b) => b.commit.committer.date.localeCompare(a.commit.committer.date));
+  const show = (v) => (v ? esc(v) : '<em>empty</em>');
+  const items = all.slice(0, PAGE).map(({ commit: { message, committer } }) => {
+    const [title] = message.split('\n');
+    const by = title.startsWith('Admin: ') && message.match(/^Changed in \/admin\/ by (\S+)$/m)?.[1];
+    let details = [];
+    try { details = JSON.parse(message.split('\n').find((l) => l.startsWith(MARK)).slice(MARK.length)); } catch { /* saved before values were recorded */ }
+    const rows = by ? details.map(([label, was, now]) => `<div class="adm__change"><dt>${esc(label)}</dt><dd><del>${show(was)}</del><span class="adm__sr"> changed to </span><ins>${show(now)}</ins></dd></div>`).join('') : '';
+    const when = new Date(committer.date).toLocaleString('en-US', { timeZone: 'America/Chicago', weekday: 'short', month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' });
+    return `<li class="adm__entry"><header><strong>${by ? esc(by) : 'Website developer'}</strong><time datetime="${esc(committer.date)}">${esc(when)}</time></header>${rows ? `<dl>${rows}</dl>` : `<p>${esc(by ? title.slice(7) : title)}</p>`}</li>`;
+  }).join('');
+  const next = all.length > PAGE ? new Date(Date.parse(all[PAGE].commit.committer.date)).toISOString().slice(0, 19) + 'Z' : '';
+  return `<p class="lead">Who changed what in Site settings and Short links, newest first. Times are Texas time. Old values are crossed out.</p>
+<ol class="adm__history">${items || '<li class="adm__empty">No changes yet.</li>'}</ol>${next ? `<p><a class="btn btn--quiet" href="/admin/history/?until=${next}">Older changes</a></p>` : ''}`;
 }
 
 // ---------- Save ----------
 const clean = (v) => String(v ?? '').replace(/\r\n/g, '\n').trim().slice(0, 1000);
 const badUrl = (v) => v && !/^(https:\/\/|\/(?!\/))/.test(v);
 const badDate = (v) => v && !/^\d{4}-\d{2}-\d{2}$/.test(v);
+const sayValue = (f, v) => (f.kind === 'select' ? f.options[v] || v : v);
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
 // Pictures are shrunk to JPEG in the browser before they are sent. Anything else is refused.
@@ -176,7 +237,7 @@ export async function saveSettings(env, email, body) {
   if (!env.GITHUB_TOKEN) return { ok: false, errors: [{ message: 'Saving is not switched on yet.' }] };
   const { head, site, links } = await readAll(env);
   const before = state({ site, links });
-  const errors = [], changed = [], files = [];
+  const errors = [], changed = [], files = [], details = [];
   const note = (label) => changed.push(label.replace(' (optional)', ''));
   const bad = (group, message) => errors.push({ group, message });
   const moved = (group, label) => bad(group, `${label} was changed by someone else while this page was open. Copy your text, reload the page and try again.`);
@@ -194,8 +255,9 @@ export async function saveSettings(env, email, body) {
     }
     if (f.kind === 'select' && !Object.hasOwn(f.options, v)) { bad(f.group, `${f.label}: pick one from the list`); continue; }
     if (f.kind === 'url' && badUrl(v)) { bad(f.group, `${f.label}: links must start with https:// or /`); continue; }
+    if (v && path.startsWith('social.') && socialError(path.slice(7), v)) { bad(f.group, `${f.label}: ${socialError(path.slice(7), v)}`); continue; }
     if (f.kind === 'date' && badDate(v)) { bad(f.group, `${f.label}: not a date`); continue; }
-    if (v !== before.values[path]) { set(site, path, v); note(f.label); }
+    if (v !== before.values[path]) { set(site, path, v); note(f.label); details.push([`${groupName(f.group)}: ${f.label.replace(' (optional)', '')}`, sayValue(f, before.values[path]), sayValue(f, v)]); }
   }
 
   if (body.notices) {
@@ -211,7 +273,7 @@ export async function saveSettings(env, email, body) {
         if (badDate(n.from) || badDate(n.until)) bad('announcements', `${at}: not a date`);
         else if (n.from && n.until && n.from > n.until) bad('announcements', `${at}: "Start showing" is later than "Hide after"`);
       });
-      if (!same(list, before.notices)) { site.notices = list; changed.push('Announcements'); }
+      if (!same(list, before.notices)) { details.push(...noticeChanges(before.notices, list)); site.notices = list; changed.push('Announcements'); }
     }
   }
 
@@ -246,9 +308,10 @@ export async function saveSettings(env, email, body) {
   if (errors.length) return { ok: false, errors };
   if (!changed.length) return { ok: true, message: 'Nothing changed.', state: before };
 
+  if (newLinks) details.push(...linkChanges(links, newLinks, site));
   const text = (v) => JSON.stringify(v, null, 2) + '\n';
   if (changed.some((c) => c !== 'Short links')) files.push({ path: SITE, text: text(site) });
   if (newLinks) files.push({ path: LINKS, text: text(newLinks) });
-  await commit(env, head, files, `Admin: ${changed.join(', ')}\n\nChanged in /admin/ by ${email}`);
+  await commit(env, head, files, `Admin: ${changed.join(', ')}\n\nChanged in /admin/ by ${email}\n\n${MARK}${JSON.stringify(details)}`);
   return { ok: true, message: `Saved: ${changed.join(', ')}. The website will show it in about 2 minutes.`, state: state({ site, links: newLinks || links }) };
 }

@@ -13,7 +13,7 @@
   },
   {
     "from": "/social-youtube",
-    "to": "https://www.youtube.com/channel/UCGAPGRySCEb891dttJAEskg"
+    "setting": "social.YouTube"
   },
   {
     "from": "/tajweed",

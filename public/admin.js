@@ -54,7 +54,7 @@
     const el = $('#link-tpl').content.firstElementChild.cloneNode(true);
     $('[name="l.from"]', el).value = l.from.replace(/^\//, '');
     $('[name="l.to"]', el).value = l.to;
-    if (l.setting) { el.dataset.setting = l.setting; $('[name="l.to"]', el).hidden = true; $('[name="l.from"]', el).readOnly = true; $('.adm__follow', el).hidden = false; }
+    if (l.setting) { el.dataset.setting = l.setting; $('[name="l.to"]', el).hidden = true; $('[name="l.from"]', el).readOnly = true; $('.adm__follow', el).hidden = false; $('.adm__follow span', el).textContent = l.setting.split('.').pop(); }
     $('[data-do="remove"]', el).setAttribute('aria-label', `Remove /${l.from.replace(/^\//, '') || 'new short link'}`);
     lList.append(el);
     return el;

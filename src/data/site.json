@@ -32,7 +32,11 @@
     "WhatsApp": "https://chat.whatsapp.com/G6KC7u4qz9cJ22BaWKSKJU",
     "YouTube": "https://www.youtube.com/channel/UCGAPGRySCEb891dttJAEskg",
     "Instagram": "https://www.instagram.com/islamiccenterofaubrey/",
-    "Facebook": "https://www.facebook.com/islamiccenterofaubrey/"
+    "Facebook": "https://www.facebook.com/islamiccenterofaubrey/",
+    "X": "",
+    "TikTok": "",
+    "Telegram": "",
+    "LinkedIn": ""
   },
   "jumuah": [
     {
@@ -63,7 +67,6 @@
     "sponsorEducation": "https://www.zeffy.com/en-US/ticketing/sponsor-educational-programs",
     "maktab": "https://www.zeffy.com/en-US/ticketing/maktab-nazirah"
   },
-  "youtubeChannelId": "UCGAPGRySCEb891dttJAEskg",
   "instagramFeed": "",
   "zelle": {
     "operations": "donate@aubreymasjid.org",

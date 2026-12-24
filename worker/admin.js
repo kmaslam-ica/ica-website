@@ -3,7 +3,7 @@
 // again here: the Access token must be valid and issued for this app, or nothing is shown.
 // Settings are in admin-settings.js.
 import FORMS from '../src/data/forms.json';
-import { esc, saveSettings, settingsBody } from './admin-settings.js';
+import { esc, historyBody, saveSettings, settingsBody } from './admin-settings.js';
 
 const TEAM = 'https://ica-it.cloudflareaccess.com';
 
@@ -29,16 +29,20 @@ async function verifyAccess(request, env) {
 }
 
 // ---------- Page shell ----------
-// Groups in the side menu: [heading, [[id, name], ...]]. "inbox" is its own page, the rest are parts of Site settings.
+// Groups in the side menu: [heading, [[id, name], ...]]. "inbox" and "history" are their own pages, the rest are parts of Site settings.
 const MENU = [
   ['Messages', [['inbox', 'Inbox']]],
   ['News', [['announcements', 'Announcements'], ['highlight', 'Highlight']]],
   ['Prayer', [['jumuah', 'Jumuah'], ['ramadan', 'Ramadan']]],
   ['Giving', [['zeffy', 'Zeffy links'], ['zelle', 'Zelle addresses']]],
-  ['General', [['contact', 'Contact'], ['links', 'Short links']]],
+  ['General', [['contact', 'Contact'], ['social', 'Social media'], ['links', 'Short links']]],
+  ['Records', [['history', 'Change history']]],
 ];
+const PAGES = { inbox: '/admin/', history: '/admin/history/' };
 // Lucide icons (ISC licence)
 const ICONS = {
+  social: '<circle cx="18" cy="5" r="3" /> <circle cx="6" cy="12" r="3" /> <circle cx="18" cy="19" r="3" /> <line x1="8.59" x2="15.42" y1="13.51" y2="17.49" /> <line x1="15.41" x2="8.59" y1="6.51" y2="10.49" />',
+  history: '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /> <path d="M3 3v5h5" /> <path d="M12 7v5l4 2" />',
   inbox: '<polyline points="22 12 16 12 14 15 10 15 8 12 2 12" /> <path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11" />',
   announcements: '<path d="M11 6a13 13 0 0 0 8.4-2.8A1 1 0 0 1 21 4v12a1 1 0 0 1-1.6.8A13 13 0 0 0 11 14H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z" /> <path d="M6 14a12 12 0 0 0 2.4 7.2 2 2 0 0 0 3.2-2.4A8 8 0 0 1 10 14" /> <path d="M8 6v8" />',
   highlight: '<path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.12 2.12 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.12 2.12 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.12 2.12 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.12 2.12 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.12 2.12 0 0 0 1.597-1.16z" />',
@@ -52,7 +56,7 @@ const ICONS = {
 const THEME = "(()=>{const m=document.cookie.match(/(?:^|; )theme=(light|dark)/);const d=m?m[1]==='dark':matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.classList.toggle('theme-dark',d)})()";
 
 function page(title, body, email, here) {
-  const menu = MENU.map(([head, items]) => `<p>${head}</p><ul>${items.map(([id, name]) => `<li><a href="${id === 'inbox' ? '/admin/' : `/admin/settings/#${id}`}" data-nav="${id}"${id === here ? ' aria-current="page"' : ''}><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[id]}</svg><span>${name}</span></a></li>`).join('')}</ul>`).join('');
+  const menu = MENU.map(([head, items]) => `<p>${head}</p><ul>${items.map(([id, name]) => `<li><a href="${PAGES[id] || `/admin/settings/#${id}`}" data-nav="${id}"${id === here ? ' aria-current="page"' : ''}><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[id]}</svg><span>${name}</span></a></li>`).join('')}</ul>`).join('');
   return new Response(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${esc(title)} · ICA admin</title><link rel="icon" href="/images/logo-mark.png"><script>${THEME}</script><link rel="stylesheet" href="/styles.css"><link rel="stylesheet" href="/admin.css"></head><body class="adm">
 <header class="top"><div class="top__bar adm__top"><a class="brand" href="/admin/" aria-label="ICA admin, inbox"><img src="/images/logo-wide.png" alt="Islamic Center of Aubrey" width="166" height="64"></a><span class="adm__badge">Admin</span><span class="adm__who">${esc(email)}</span><a class="btn btn--quiet btn--small" href="/" target="_blank" rel="noopener">View site</a></div></header>
 <div class="adm__shell"><nav class="adm__side" aria-label="Admin"><button type="button" class="adm__menu" aria-expanded="false" aria-controls="adm-menu"><span>${esc(title)}</span></button><div id="adm-menu">${menu}</div></nav>
@@ -106,6 +110,7 @@ export async function handleAdmin(request, env, url) {
     if (path === '/admin' || path === '/admin/') return inbox(env, url, email);
     if (path === '/admin/export.csv') return exportCsv(env, url);
     if (path === '/admin/links/' || path === '/admin/links') return Response.redirect(`${url.origin}/admin/settings/#links`, 302);
+    if (path === '/admin/history/' || path === '/admin/history') return page('Change history', await historyBody(env, url), email, 'history');
     if (path === '/admin/settings/' || path === '/admin/settings') {
       if (request.method !== 'POST') return page('Site settings', await settingsBody(env), email);
       // Only accept saves sent from our own admin page.

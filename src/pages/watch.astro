@@ -2,14 +2,18 @@
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
 import site from '../data/site.json';
+import { handle, socials, subscribeUrl } from '../lib/social.js';
+const s = site.social;
+const subscribe = subscribeUrl(site);
+const more = socials(site).filter((n) => !['WhatsApp', 'YouTube', 'Instagram', 'Facebook'].includes(n.key));
 // The Worker fills #live-stream (only while YouTube shows the channel live), #latest-videos and #insta-feed.
 ---
-<Base title="Watch and follow" description="Live streams, khutbahs and videos from the Islamic Center of Aubrey, plus our Instagram and Facebook.">
+<Base title="Watch and follow" description="Live streams, khutbahs and videos from the Islamic Center of Aubrey, and our social media.">
   <header class="page-head">
     <div class="container">
       <h1>Watch live and stay connected</h1>
       <p class="lead">Can't make it to the masjid? Join Taraweeh live during Ramadan, listen again to khutbahs and talks, and stay close to the community wherever you are.</p>
-      <nav class="chips" aria-label="On this page"><a href="#videos">YouTube</a><a href="#instagram">Instagram</a><a href="#facebook">Facebook</a><a href={site.social.WhatsApp}>WhatsApp</a></nav>
+      <nav class="chips" aria-label="On this page">{s.YouTube && <a href="#videos">YouTube</a>}{s.Instagram && <a href="#instagram">Instagram</a>}{s.Facebook && <a href="#facebook">Facebook</a>}{s.WhatsApp && <a href={s.WhatsApp}>WhatsApp</a>}{more.map((n) => <a href={n.url}>{n.key}</a>)}</nav>
     </div>
   </header>
 
@@ -18,34 +22,34 @@ import site from '../data/site.json';
     <section class="card card--soft live-off">
       <h2><Icon name="bell" /> Taraweeh live every night in Ramadan</h2>
       <p>The stream plays here when we are live.</p>
-      <p class="actions"><a class="btn btn--primary" href={`https://www.youtube.com/channel/${site.youtubeChannelId}?sub_confirmation=1`}><Icon name="bell" size={20} />Subscribe on YouTube</a></p>
+      {subscribe && <p class="actions"><a class="btn btn--primary" href={subscribe}><Icon name="bell" size={20} />Subscribe on YouTube</a></p>}
     </section>
 
-    <section class="card" id="videos" aria-labelledby="videos-h">
+    {s.YouTube && <section class="card" id="videos" aria-labelledby="videos-h">
       <div class="section__head"><h2 id="videos-h"><span class="brand-dot brand-dot--yt"></span> Latest videos</h2><a class="link" href={site.social.YouTube}>All videos on YouTube <Icon name="arrow-right" size={18} /></a></div>
       <div id="latest-videos"><p>See our talks and khutbahs on <a href={site.social.YouTube}>YouTube</a>.</p></div>
-    </section>
+    </section>}
 
     <div class="cards2 social-cols">
-      <section class="card" id="instagram" aria-labelledby="ig-h">
-        <div class="section__head"><h2 id="ig-h"><span class="brand-dot brand-dot--ig"></span> Instagram</h2><a class="link" href={site.social.Instagram}>@islamiccenterofaubrey <Icon name="arrow-right" size={18} /></a></div>
+      {s.Instagram && <section class="card" id="instagram" aria-labelledby="ig-h">
+        <div class="section__head"><h2 id="ig-h"><span class="brand-dot brand-dot--ig"></span> Instagram</h2><a class="link" href={site.social.Instagram}>{handle(s.Instagram)} <Icon name="arrow-right" size={18} /></a></div>
         <div id="insta-feed">
           <p class="actions"><a class="btn btn--primary" href={site.social.Instagram}>Follow on Instagram</a></p>
         </div>
-      </section>
-      <section class="card" id="facebook" aria-labelledby="fb-h">
+      </section>}
+      {s.Facebook && <section class="card" id="facebook" aria-labelledby="fb-h">
         <div class="section__head"><h2 id="fb-h"><span class="brand-dot brand-dot--fb"></span> Facebook</h2><a class="link" href={site.social.Facebook}>Our page <Icon name="arrow-right" size={18} /></a></div>
         <p>Event photos, announcements and community news.</p>
         <p class="actions"><a class="btn btn--primary" href={site.social.Facebook}>Open our Facebook page</a></p>
         <p class="small muted">We link to Facebook instead of embedding it, so Facebook cannot track you on our site.</p>
-      </section>
+      </section>}
     </div>
 
     <section class="card service service--green">
       <span class="service__icon"><Icon name="message-circle" size={32} /></span>
-      <h2>WhatsApp community</h2>
+      <h2>{s.WhatsApp ? 'WhatsApp community' : 'Get our news'}</h2>
       <p>Eid, moon sighting, janazah and last-minute changes.</p>
-      <p class="actions"><a class="btn btn--primary" href={site.social.WhatsApp}>Join on WhatsApp</a> <a class="btn btn--quiet" href={site.zeffy.newsletter}><Icon name="mail" size={20} />Email newsletter</a></p>
+      <p class="actions">{s.WhatsApp && <a class="btn btn--primary" href={s.WhatsApp}>Join on WhatsApp</a>} <a class="btn btn--quiet" href={site.zeffy.newsletter}><Icon name="mail" size={20} />Email newsletter</a></p>
     </section>
   </div>
 </Base>

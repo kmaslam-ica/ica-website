@@ -1,5 +1,6 @@
 import FORMS from '../src/data/forms.json';
 import SITE from '../src/data/site.json';
+import { youtubeId } from '../src/lib/social.js';
 import { upcoming } from './ics.js';
 import { handleAdmin } from './admin.js';
 import { videos, liveNow, instagram, renderVideos, renderLive, renderLiveBanner, renderInstagram } from './media.js';
@@ -290,7 +291,7 @@ export default {
         else rw.on('section#events-list', { element(el) { el.setInnerContent(renderEvents(list), { html: true }); } });
       } catch (e) { console.error('events', e); }
     }
-    const ch = SITE.youtubeChannelId;
+    const ch = youtubeId(SITE);
     if (ch && ['/', '/watch/', '/ramadan/'].includes(path)) {
       const [live, vids, ig] = await Promise.all([
         liveNow(ctx, ch),

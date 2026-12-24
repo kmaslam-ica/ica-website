@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import Form from '../components/Form.astro';
 import Icon from '../components/Icon.astro';
+import SocialLinks from '../components/SocialLinks.astro';
 import site from '../data/site.json';
 const tel = `tel:${site.phone.replace(/\D/g, '')}`;
 ---
@@ -17,9 +18,10 @@ const tel = `tel:${site.phone.replace(/\D/g, '')}`;
       <a class="card contact-row" href={tel}><span class="service__icon"><Icon name="phone" size={28} /></span><span><strong>Call</strong>{site.phone}</span></a>
       <a class="card contact-row" href={`mailto:${site.email}`}><span class="service__icon"><Icon name="mail" size={28} /></span><span><strong>Email</strong>{site.email}</span></a>
       <a class="card contact-row" href={site.maps}><span class="service__icon"><Icon name="map-pin" size={28} /></span><span><strong>Visit</strong>{site.address}</span></a>
-      <a class="card contact-row" href={site.social.WhatsApp}><span class="service__icon"><Icon name="message-circle" size={28} /></span><span><strong>WhatsApp</strong>Join the community group for news</span></a>
+      {site.social.WhatsApp && <a class="card contact-row" href={site.social.WhatsApp}><span class="service__icon"><Icon name="message-circle" size={28} /></span><span><strong>WhatsApp</strong>Join the community group for news</span></a>}
       <a class="card contact-row" href={site.imamBooking}><span class="service__icon"><Icon name="calendar-days" size={28} /></span><span><strong>Meet the Imam</strong>Book a private time online</span></a>
       <a class="card contact-row" href="mailto:imam@aubreymasjid.org"><span class="service__icon"><Icon name="book-open" size={28} /></span><span><strong>Ask the Imam</strong>imam@aubreymasjid.org</span></a>
+      <section class="card contact-social"><h2>Follow us</h2><SocialLinks /></section>
     </div>
     <Form id="contact" />
   </div>
