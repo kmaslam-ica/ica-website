@@ -6,17 +6,20 @@ const h = site.highlight;
 const on = h?.title && h.show !== 'off';
 const section = on && ['section', 'both'].includes(h.show);
 const popup = on && ['popup', 'both'].includes(h.show);
+const linked = h?.button && h.link;
 // Identifies this message, so a visitor who closed it sees the next one but not this one again.
-const key = [h?.title, h?.text, h?.link].join('|');
+const key = [h?.title, h?.text, h?.link, h?.image].join('|');
 ---
 {section && (
   <section class="section highlight" data-dated data-from={h.from} data-until={h.until} aria-labelledby="highlight-title">
-    <div class="container highlight__in">
-      <div>
+    <div class={`container highlight__in${h.image ? ' highlight__in--img' : ''}`}>
+      {h.image && <img class="highlight__img" src={h.image} alt={h.imageAlt} loading="lazy" />}
+      <div class="highlight__body">
         <h2 id="highlight-title">{h.title}</h2>
         {h.text && <p>{h.text}</p>}
+        {h.image && linked && <a class="btn btn--sand btn--big" href={h.link}>{h.button}</a>}
       </div>
-      {h.button && h.link && <a class="btn btn--sand btn--big" href={h.link}>{h.button}</a>}
+      {!h.image && linked && <a class="btn btn--sand btn--big" href={h.link}>{h.button}</a>}
     </div>
   </section>
 )}
@@ -24,10 +27,11 @@ const key = [h?.title, h?.text, h?.link].join('|');
   <dialog class="popup" id="popup" data-dated data-from={h.from} data-until={h.until} data-key={key} aria-labelledby="popup-title">
     <form method="dialog"><button class="popup__x" aria-label="Close"><Icon name="x" size={22} /></button></form>
     <h2 id="popup-title" tabindex="-1" autofocus>{h.title}</h2>
+    {h.image && <img class="popup__img" src={h.image} alt={h.imageAlt} />}
     {h.text && <p>{h.text}</p>}
     <div class="popup__actions">
-      {h.button && h.link && <a class="btn btn--primary btn--big" href={h.link}>{h.button}</a>}
-      <form method="dialog"><button class="btn btn--quiet btn--big">{h.button && h.link ? 'Not now' : 'Close'}</button></form>
+      {linked && <a class="btn btn--primary btn--big" href={h.link}>{h.button}</a>}
+      <form method="dialog"><button class="btn btn--quiet btn--big">{linked ? 'Not now' : 'Close'}</button></form>
     </div>
   </dialog>
 )}

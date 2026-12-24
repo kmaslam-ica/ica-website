@@ -7,16 +7,22 @@
   "maps": "https://www.google.com/maps/search/?api=1&query=26875+US+Highway+380+Suite+100+Aubrey+TX+76227",
   "donate": "https://payments.madinaapps.com/aubreymasjid/all",
   "imamBooking": "https://calendar.app.google/6sA5A2dCRGHgq84M6",
-  "notice": {
-    "type": "schedule",
-    "text": "This is a test announcement",
-    "link": "",
-    "until": ""
-  },
+  "noticeMode": "stack",
+  "notices": [
+    {
+      "type": "schedule",
+      "text": "This is a test announcement",
+      "link": "",
+      "from": "",
+      "until": ""
+    }
+  ],
   "highlight": {
     "show": "section",
     "title": "Test Title",
     "text": "Test Message on CTA",
+    "image": "",
+    "imageAlt": "",
     "button": "Test Button",
     "link": "/test",
     "from": "",

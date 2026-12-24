@@ -2,7 +2,7 @@
 // Shared by the build (writes them into _redirects) and the Worker's admin page (checks new ones).
 
 // First part of addresses the website itself uses. A short link there would hide the real page.
-const RESERVED = ['about', 'admin', 'api', 'contact', 'donate', 'education', 'events', 'files', 'fundraiser', 'get-involved', 'images', 'img', 'prayers', 'privacy', 'ramadan', 'services', 'terms', 'terms_messaging', 'thanks', 'watch', '_astro', '_redirects', 'index.html', 'favicon.svg', 'admin.css', 'base.css', 'styles.css', 'tokens.css', '404.html'];
+const RESERVED = ['about', 'admin', 'api', 'contact', 'donate', 'education', 'events', 'files', 'fonts', 'fundraiser', 'get-involved', 'images', 'img', 'prayers', 'privacy', 'ramadan', 'services', 'terms', 'terms_messaging', 'thanks', 'watch', '_astro', '_redirects', 'index.html', 'favicon.svg', 'admin.css', 'admin.js', 'base.css', 'styles.css', 'tokens.css', '404.html'];
 
 // "Pledge", "/pledge/" and "www.aubreymasjid.org/pledge" all become "/pledge".
 export function cleanName(v) {

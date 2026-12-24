@@ -1,0 +1,72 @@
+---
+// Announcement banners at the top of every page, set by admins in /admin/ (site.json "notices", "noticeMode").
+// Urgent alerts always come first and stay in view. The others are stacked, or take turns.
+import Icon from './Icon.astro';
+import site from '../data/site.json';
+import { NOTICES } from '../lib/notices.js';
+const all = (site.notices || []).filter((n) => n.text).map((n) => ({ ...NOTICES[n.type] || NOTICES.general, ...n, type: NOTICES[n.type] ? n.type : 'general' }));
+const urgent = all.filter((n) => n.type === 'urgent');
+const others = all.filter((n) => n.type !== 'urgent');
+const groups = [[urgent, false], [others, site.noticeMode === 'rotate']].filter(([list]) => list.length);
+---
+{all.length > 0 && (
+  <div class="notices" role="region" aria-label="Announcements">
+    {groups.map(([list, rotate]) => (
+      <div class="notices__group" data-rotate={rotate ? '' : undefined}>
+        {list.map((n) => (
+          <div class={`notice notice--${n.type}`} data-from={n.from || ''} data-until={n.until || ''}>
+            <div class="container notice__in">
+              {n.icon && <Icon name={n.icon} size={18} />}
+              <p>{n.lead && <strong class="notice__lead">{n.lead}</strong>} {n.text}{n.link && <> <a href={n.link}>Details</a></>}</p>
+            </div>
+          </div>
+        ))}
+        {rotate && (
+          <div class="notices__ctl" hidden>
+            <button type="button" data-go="-1" aria-label="Previous announcement"><Icon name="chevron-left" size={18} /></button>
+            <span class="notices__count"></span>
+            <button type="button" data-go="1" aria-label="Next announcement"><Icon name="chevron-right" size={18} /></button>
+            <button type="button" data-pause aria-label="Pause announcements"><span class="i-pause"><Icon name="pause" size={16} /></span><span class="i-play"><Icon name="play" size={16} /></span></button>
+          </div>
+        )}
+      </div>
+    ))}
+  </div>
+  <script is:inline>
+    (() => {
+      // Dates are Texas dates, and both the first and the last day count.
+      const today = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Chicago' });
+      document.querySelectorAll('.notices .notice').forEach((n) => {
+        if ((n.dataset.from && today < n.dataset.from) || (n.dataset.until && today > n.dataset.until)) n.remove();
+      });
+      const box = document.querySelector('.notices');
+      if (!box.querySelector('.notice')) return box.remove();
+      const group = box.querySelector('[data-rotate]');
+      const items = group ? [...group.querySelectorAll('.notice')] : [];
+      if (items.length < 2) return;
+      const ctl = group.querySelector('.notices__ctl'), pause = ctl.querySelector('[data-pause]');
+      let at = 0, held = false;
+      let paused = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const show = (i) => {
+        at = (i + items.length) % items.length;
+        items.forEach((n, k) => n.classList.toggle('is-on', k === at));
+        group.dataset.type = items[at].className.match(/notice--(\w+)/)[1];
+        ctl.querySelector('.notices__count').textContent = `${at + 1} / ${items.length}`;
+      };
+      const label = () => { pause.classList.toggle('is-paused', paused); pause.setAttribute('aria-label', paused ? 'Play announcements' : 'Pause announcements'); };
+      ctl.hidden = false;
+      group.classList.add('is-turning');
+      show(0); label();
+      ctl.addEventListener('click', (e) => {
+        const b = e.target.closest('button');
+        if (!b) return;
+        if (b.dataset.go) { show(at + Number(b.dataset.go)); paused = true; } else paused = !paused;
+        label();
+      });
+      // Wait while someone is reading or using the controls.
+      group.addEventListener('mouseenter', () => { held = true; });
+      group.addEventListener('mouseleave', () => { held = false; });
+      setInterval(() => { if (!paused && !held && !document.hidden && !group.querySelector(':focus-visible')) show(at + 1); }, 7000);
+    })();
+  </script>
+)}
