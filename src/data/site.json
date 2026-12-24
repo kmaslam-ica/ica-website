@@ -14,11 +14,11 @@
     "until": ""
   },
   "highlight": {
-    "show": "off",
-    "title": "",
-    "text": "",
-    "button": "",
-    "link": "",
+    "show": "section",
+    "title": "Test Title",
+    "text": "Test Message on CTA",
+    "button": "Test Button",
+    "link": "/test",
     "from": "",
     "until": ""
   },
