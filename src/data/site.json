@@ -8,17 +8,9 @@
   "donate": "https://payments.madinaapps.com/aubreymasjid/all",
   "imamBooking": "https://calendar.app.google/6sA5A2dCRGHgq84M6",
   "noticeMode": "stack",
-  "notices": [
-    {
-      "type": "schedule",
-      "text": "This is a test announcement",
-      "link": "",
-      "from": "",
-      "until": ""
-    }
-  ],
+  "notices": [],
   "highlight": {
-    "show": "section",
+    "show": "off",
     "title": "Test Title",
     "text": "Test Message on CTA",
     "image": "",
