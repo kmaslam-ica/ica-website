@@ -32,7 +32,7 @@ async function verifyAccess(request, env) {
 // Groups in the side menu: [heading, [[id, name], ...]]. "inbox" and "history" are their own pages, the rest are parts of Site settings.
 const MENU = [
   ['Messages', [['inbox', 'Inbox']]],
-  ['News', [['announcements', 'Announcements'], ['highlight', 'Highlight']]],
+  ['News', [['announcements', 'Announcements'], ['countdowns', 'Countdowns'], ['highlight', 'Highlight']]],
   ['Prayer', [['jumuah', 'Jumuah'], ['ramadan', 'Ramadan']]],
   ['Giving', [['zeffy', 'Zeffy links'], ['zelle', 'Zelle addresses']]],
   ['General', [['contact', 'Contact'], ['social', 'Social media'], ['links', 'Short links']]],
@@ -41,6 +41,7 @@ const MENU = [
 const PAGES = { inbox: '/admin/', history: '/admin/history/' };
 // Lucide icons (ISC licence)
 const ICONS = {
+  countdowns: '<line x1="10" x2="14" y1="2" y2="2" /> <line x1="12" x2="15" y1="14" y2="11" /> <circle cx="12" cy="14" r="8" />',
   social: '<circle cx="18" cy="5" r="3" /> <circle cx="6" cy="12" r="3" /> <circle cx="18" cy="19" r="3" /> <line x1="8.59" x2="15.42" y1="13.51" y2="17.49" /> <line x1="15.41" x2="8.59" y1="6.51" y2="10.49" />',
   history: '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /> <path d="M3 3v5h5" /> <path d="M12 7v5l4 2" />',
   inbox: '<polyline points="22 12 16 12 14 15 10 15 8 12 2 12" /> <path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11" />',

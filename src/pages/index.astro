@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import PrayerTimes from '../components/PrayerTimes.astro';
 import Icon from '../components/Icon.astro';
+import Countdowns from '../components/Countdowns.astro';
 import Highlight from '../components/Highlight.astro';
 import site from '../data/site.json';
 // Home: compact, side by side on wide screens. Each fact appears once (address and
@@ -29,6 +30,7 @@ const offer = [
     </div>
   </section>
 
+  <Countdowns page="home" />
   <Highlight />
 
   <section class="section">

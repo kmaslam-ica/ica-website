@@ -25,6 +25,9 @@ site.notices = [
   { type: 'schedule', text: 'Maktab is cancelled this Thursday.', link: '/events/', from: '', until: '' },
   { type: 'janazah', text: 'Brother Example Name has returned to Allah. Janazah prayer is today after Dhuhr at the masjid.', link: '', from: '', until: '' },
 ];
+site.countdowns = [
+  { title: 'Ramadan 1448 begins', date: '2027-02-08', time: '', goal: '', raised: '', text: 'Expected first day of fasting, depending on the moon sighting.', button: 'Ramadan at ICA', link: '/ramadan/', page: 'ramadan' },
+];
 site.highlight = { show: 'section', title: 'Become a Pillar of ICA', text: 'Monthly giving keeps our masjid running.', image: '/images/pillar-flyer.jpg', imageAlt: 'Flyer: Be a Pillar of ICA. Monthly giving from $25.', button: 'Become a Pillar', link: '/fundraiser/', from: '', until: '' };
 const files = { 'src/data/site.json': JSON.stringify(site), 'src/data/links.json': fs.readFileSync(at('src/data/links.json'), 'utf8') };
 const save = (date, by, title, details) => ({ sha: date, commit: { committer: { date }, message: `Admin: ${title}\n\nChanged in /admin/ by ${by}\n\nDetails: ${JSON.stringify(details)}` } });
@@ -95,7 +98,7 @@ for (const id of await page.$$eval('[data-panel]', (all) => all.map((p) => p.dat
   await page.click(`[data-nav="${id}"]`);
   await page.waitForSelector(`#panel-${id}:not([hidden])`);
   await shot(id);
-  const rows = await page.$$eval(`#panel-${id} ${id === 'announcements' ? '.adm__item:first-child ' : ''}.adm__field`, (all) => all.map((f) => [f.querySelector('label').textContent, f.querySelector('.adm__help').textContent]));
+  const rows = await page.$$eval(`#panel-${id} ${['announcements', 'countdowns'].includes(id) ? '.adm__item:first-child ' : ''}.adm__field`, (all) => all.map((f) => [f.querySelector('label').textContent, f.querySelector('.adm__help').textContent]));
   if (rows.length) tables[id] = ['| Option | What it does and what to enter |', '|---|---|', ...rows.map((r) => `| **${r[0]}** | ${r[1].replace(/\|/g, '\\|')} |`)].join('\n');
 }
 await page.setViewportSize({ width: 1200, height: 760 });

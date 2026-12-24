@@ -8,6 +8,7 @@ The first half is for anyone who updates the website. The second half is for the
 - [How the admin area works](#how-the-admin-area-works)
 - [Inbox](#inbox)
 - [Announcements](#announcements)
+- [Countdowns](#countdowns)
 - [Home page highlight](#home-page-highlight)
 - [Jumuah](#jumuah)
 - [Ramadan](#ramadan)
@@ -98,6 +99,39 @@ A strip at the top of every page, for news that cannot wait. You can have up to 
 - Urgent alerts always come first and never rotate away.
 
 ![On a phone: rotating, a highlight with a picture, and stacked](docs/images/site-announcements.png)
+
+## Countdowns
+
+![Countdowns settings](docs/images/admin-countdowns.png)
+
+A card on the home page that counts down to a day, shows progress to a fundraising goal, or both. You can have up to 3.
+
+<!-- options:countdowns -->
+| Option | What it does and what to enter |
+|---|---|
+| **Title** | What people are waiting for, for example "Ramadan 1448 begins" or "Building for Generations dinner". |
+| **Date** | The day it happens, or the last day of a fundraiser. The website counts down to it, says "Today" on the day itself, and removes the countdown by itself the next day. Leave it empty for a fundraiser without an end date. |
+| **Time (optional)** | Add it to count hours and minutes too. Without a time, only days are counted. Texas time. |
+| **Fundraising goal in dollars (optional)** | Shows a progress bar. Whole dollars, for example 250000. Leave it empty if this is not a fundraiser. |
+| **Raised so far in dollars** | Shown next to the goal. It does not update by itself: copy the total from Zeffy whenever you want to refresh it, and add gifts made another way, such as Zelle. |
+| **Short note (optional)** | One sentence, for example "Expected first day, depending on the moon sighting." |
+| **Button text (optional)** | What the button says, for example "Give now". Fill in the button link too, or leave both empty. |
+| **Button link (optional)** | The page the button opens. Paste a full address starting with https://, or a page of this site such as /ramadan/. |
+| **Show on** | Every countdown is on the home page, under the prayer times. It can also be at the top of the Ramadan page or the Fundraisers page. |
+<!-- /options -->
+
+| You want | Fill in |
+|---|---|
+| Days until Ramadan | Title and date |
+| Days, hours and minutes until a dinner | Title, date and time |
+| Progress to a fundraising goal | Title, goal and raised so far |
+| A fundraiser with a deadline | Title, date, goal and raised so far |
+
+- A countdown with a date removes itself the day after. One with only a goal stays until you remove it.
+- **Raised so far is typed by hand.** The website does not read totals from Zeffy or Zelle.
+- The Ramadan date here and **Expected first day** in the [Ramadan](#ramadan) group are separate. After the moon sighting, change both if the day moved.
+
+![Countdowns on the website: days only, days with hours, and a fundraising goal](docs/images/site-countdowns.png)
 
 ## Home page highlight
 
@@ -357,7 +391,7 @@ Pushing to `main` publishes. Admins also save to `main`, so run `git pull --reba
 | Path | What is in it |
 |---|---|
 | `src/pages/` | The pages |
-| `src/components/` | Reused parts, such as `Announcements`, `Highlight` and `SocialLinks` |
+| `src/components/` | Reused parts, such as `Announcements`, `Countdowns`, `Highlight` and `SocialLinks` |
 | `src/layouts/Base.astro` | Header, footer and menus |
 | `src/data/site.json` | Everything set in the admin area. Better changed there |
 | `src/data/links.json` | Short links |

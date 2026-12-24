@@ -1,0 +1,70 @@
+---
+// Countdowns set by admins in /admin/ (site.json "countdowns"): time left until a date, progress to a fundraising goal, or both.
+// Usage: <Countdowns page="home" />. "page" is where it is placed: home, ramadan or fundraiser.
+import site from '../data/site.json';
+const { page } = Astro.props;
+const list = (site.countdowns || []).filter((c) => c.title && (c.date || c.goal) && (page === 'home' || c.page === page));
+const usd = (n) => '$' + Number(n).toLocaleString('en-US');
+const day = (d) => new Date(d + 'T12:00:00Z').toLocaleDateString('en-US', { timeZone: 'UTC', weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+const clock = (t) => new Date(`2000-01-01T${t}:00Z`).toLocaleTimeString('en-US', { timeZone: 'UTC', hour: 'numeric', minute: '2-digit' });
+---
+{list.length > 0 && (
+  <section class="section section--tint counts" aria-label="Coming up">
+    <div class="container counts__grid">
+      {list.map((c) => {
+        const raised = Number(c.raised || 0), goal = Number(c.goal || 0), pct = goal ? Math.min(100, Math.floor((raised / goal) * 100)) : 0;
+        return (
+          <article class="card count" data-date={c.date} data-time={c.time}>
+            <div class="count__head">
+              <div>
+                <h2>{c.title}</h2>
+                {c.date && <p class="count__when"><time datetime={c.date + (c.time ? 'T' + c.time : '')}>{day(c.date)}{c.time && `, ${clock(c.time)}`}</time></p>}
+              </div>
+              {c.date && <p class="count__left" hidden></p>}
+            </div>
+            {goal > 0 && (
+              <div class="count__goal">
+                <div class="count__bar" role="progressbar" aria-label={`Raised for ${c.title}`} aria-valuemin="0" aria-valuemax="100" aria-valuenow={pct} aria-valuetext={`${usd(raised)} of ${usd(goal)}`}><span style={`width:${pct}%`}></span></div>
+                <p><strong>{usd(raised)}</strong> raised of {usd(goal)} <span>{raised >= goal ? 'Goal reached, alhamdulillah' : `${pct}%`}</span></p>
+              </div>
+            )}
+            {c.text && <p class="count__text">{c.text}</p>}
+            {c.button && c.link && <p class="count__act"><a class="btn btn--primary" href={c.link}>{c.button}</a></p>}
+          </article>
+        );
+      })}
+    </div>
+  </section>
+  <script is:inline>
+    (() => {
+      // Dates and times are Texas time, wherever the visitor is.
+      const TZ = 'America/Chicago', DAY = 864e5;
+      const today = () => new Date().toLocaleDateString('en-CA', { timeZone: TZ });
+      const moment = (date, time) => {
+        const utc = Date.parse(`${date}T${time}:00Z`);
+        return utc + utc - Date.parse(new Date(utc).toLocaleString('sv-SE', { timeZone: TZ }).replace(' ', 'T') + 'Z');
+      };
+      const box = document.querySelector('.counts');
+      const draw = () => {
+        box.querySelectorAll('.count[data-date]:not([data-date=""])').forEach((el) => {
+          const { date, time } = el.dataset, now = today();
+          if (now > date) return el.remove();
+          const left = time ? moment(date, time) - Date.now() : Date.parse(date) - Date.parse(now);
+          const mins = Math.ceil(left / 6e4), days = Math.floor(mins / 1440);
+          const parts = left <= 0 ? [] : time ? [[days, 'day'], [Math.floor(mins / 60) % 24, 'hour'], [mins % 60, 'min']].slice(days ? 0 : 1) : [[Math.round(left / DAY), 'day']];
+          const out = el.querySelector('.count__left');
+          out.replaceChildren(...(parts.length ? parts : [['Today', '']]).map(([n, unit]) => {
+            const s = document.createElement('span'), b = document.createElement('strong');
+            b.textContent = n;
+            s.append(b, unit && ` ${unit}${n === 1 || unit === 'min' ? '' : 's'}`);
+            return s;
+          }));
+          out.hidden = false;
+        });
+        if (!box.querySelector('.count')) box.remove();
+      };
+      draw();
+      setInterval(() => { if (box.isConnected && !document.hidden) draw(); }, 15000);
+    })();
+  </script>
+)}

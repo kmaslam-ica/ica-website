@@ -9,6 +9,7 @@ const REPO = 'kmaslam-ica/ica-website';
 const SITE = 'src/data/site.json';
 const LINKS = 'src/data/links.json';
 const MAX_NOTICES = 6;
+const MAX_COUNTDOWNS = 3;
 
 export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -121,6 +122,7 @@ async function commit(env, head, files, message) {
 const state = ({ site, links }) => ({
   values: Object.fromEntries([...FIELDS.keys()].map((p) => [p, String(get(site, p) ?? '')])),
   notices: site.notices || [],
+  countdowns: site.countdowns || [],
   links: links.map((l) => (l.setting ? { from: l.from, to: targetOf(l, site), setting: l.setting } : { from: l.from, to: l.to })),
 });
 
@@ -130,7 +132,7 @@ const input = (id, name, kind, options) => {
   if (kind === 'select') return `<select ${at}>${Object.entries(options).map(([k, t]) => `<option value="${k}">${esc(t)}</option>`).join('')}</select>`;
   if (kind === 'textarea') return `<textarea ${at} rows="2"></textarea>`;
   if (kind === 'image') return `<div class="adm__pic" data-image="${name}"><img alt="" hidden><p class="small muted" data-image-note hidden></p><div class="adm__picacts"><label class="btn btn--quiet btn--small" for="${id}" data-image-label>Choose a picture</label><input type="file" id="${id}" accept="image/*" aria-describedby="${id}-help"><button type="button" class="btn btn--quiet btn--small" data-image-remove hidden>Remove</button></div></div>`;
-  return `<input ${at} type="${kind === 'url' ? 'text' : kind}"${kind === 'url' ? ' inputmode="url"' : ''}>`;
+  return `<input ${at} type="${['url', 'number'].includes(kind) ? 'text' : kind}"${kind === 'url' ? ' inputmode="url"' : kind === 'number' ? ' inputmode="numeric"' : ''}>`;
 };
 const row = (id, label, control, help) => `<div class="adm__field"><label for="${id}">${esc(label)}</label><div class="adm__control">${control}<p class="adm__help" id="${id}-help">${esc(help)}</p></div></div>`;
 const panel = (id, title, intro, body) => `<section class="adm__panel" id="panel-${id}" data-panel="${id}" data-title="${esc(title)}" hidden><h2 tabindex="-1">${esc(title)}</h2><p class="adm__intro">${esc(intro)}</p>${body}</section>`;
@@ -153,6 +155,24 @@ const noticesPanel = () => panel('announcements', 'Announcements', 'A strip at t
 <div class="notice adm__preview" data-preview><div class="notice__in"><p><strong class="notice__lead"></strong> <span></span> <u>Details</u></p></div></div>
 ${NOTICE_FIELDS.map(([k, label, help, kind, options]) => row(`n-ID-${k}`, label, input(`n-ID-${k}`, `n.${k}`, kind, options), help)).join('')}</article></template>`);
 
+const COUNT_PAGES = { '': 'Home page only', ramadan: 'Home and Ramadan pages', fundraiser: 'Home and Fundraisers pages' };
+const COUNT_FIELDS = [
+  ['title', 'Title', 'What people are waiting for, for example "Ramadan 1448 begins" or "Building for Generations dinner".', 'text'],
+  ['date', 'Date', 'The day it happens, or the last day of a fundraiser. The website counts down to it, says "Today" on the day itself, and removes the countdown by itself the next day. Leave it empty for a fundraiser without an end date.', 'date'],
+  ['time', 'Time (optional)', 'Add it to count hours and minutes too. Without a time, only days are counted. Texas time.', 'time'],
+  ['goal', 'Fundraising goal in dollars (optional)', 'Shows a progress bar. Whole dollars, for example 250000. Leave it empty if this is not a fundraiser.', 'number'],
+  ['raised', 'Raised so far in dollars', 'Shown next to the goal. It does not update by itself: copy the total from Zeffy whenever you want to refresh it, and add gifts made another way, such as Zelle.', 'number'],
+  ['text', 'Short note (optional)', 'One sentence, for example "Expected first day, depending on the moon sighting."', 'textarea'],
+  ['button', 'Button text (optional)', 'What the button says, for example "Give now". Fill in the button link too, or leave both empty.', 'text'],
+  ['link', 'Button link (optional)', 'The page the button opens. Paste a full address starting with https://, or a page of this site such as /ramadan/.', 'url'],
+  ['page', 'Show on', 'Every countdown is on the home page, under the prayer times. It can also be at the top of the Ramadan page or the Fundraisers page.', 'select', COUNT_PAGES],
+];
+const countdownsPanel = () => panel('countdowns', 'Countdowns', 'Count down to a day such as the start of Ramadan, show progress to a fundraising goal, or both together. Up to 3 at a time.', `
+<div id="count-list"></div><p class="adm__empty" id="count-empty" hidden>No countdowns. Nothing is shown on the website.</p>
+<p><button type="button" class="btn btn--quiet" id="count-add">Add a countdown</button></p>
+<template id="count-tpl"><article class="adm__item"><header><strong data-n></strong><span class="adm__state" data-state></span><span class="adm__acts"><button type="button" data-do="up">Move up</button><button type="button" data-do="down">Move down</button><button type="button" data-do="remove">Remove</button></span></header>
+${COUNT_FIELDS.map(([k, label, help, kind, options]) => row(`c-ID-${k}`, label, input(`c-ID-${k}`, `c.${k}`, kind, options), help)).join('')}</article></template>`);
+
 const linksPanel = () => panel('links', 'Short links', 'Easy addresses for flyers and QR codes. For example, aubreymasjid.org/pledge opens the pledge page.', `
 <div class="adm__linkhead" aria-hidden="true"><span>Short name</span><span>Opens</span></div>
 <div id="link-list"></div><p><button type="button" class="btn btn--quiet" id="link-add">Add a short link</button></p>
@@ -169,9 +189,9 @@ export async function settingsBody(env) {
   const warn = days <= 30 ? `<p class="adm__flash adm__keywarn">The website's GitHub key expires on ${new Date(keyExpires).toLocaleDateString('en-US', { timeZone: 'America/Chicago', month: 'long', day: 'numeric' })}. After that, saving here stops working. The IT team can replace it: see "GitHub key" in the README.</p>` : '';
   return `${warn}<div class="adm__switchrow"><button type="button" class="adm__switch" role="switch" aria-checked="false" id="help-switch"><span class="adm__track"></span>Show help</button></div>
 <div class="adm__flash adm__flash--bad" role="alert" id="errors" hidden></div>
-<form id="settings" novalidate autocomplete="off">${noticesPanel()}${panels.join('')}${linksPanel()}</form>
+<form id="settings" novalidate autocomplete="off">${noticesPanel()}${countdownsPanel()}${panels.join('')}${linksPanel()}</form>
 <div class="adm__savebar" id="savebar" hidden><p role="status"><strong id="save-count"></strong><span id="save-where"></span></p><button type="button" class="btn btn--quiet" id="discard">Discard</button><button type="submit" form="settings" class="btn btn--primary" id="save">Save and publish</button></div>
-<script type="application/json" id="state">${json({ ...state(data), leads: Object.fromEntries(Object.entries(NOTICES).map(([k, n]) => [k, n.lead])), maxNotices: MAX_NOTICES })}</script>`;
+<script type="application/json" id="state">${json({ ...state(data), leads: Object.fromEntries(Object.entries(NOTICES).map(([k, n]) => [k, n.lead])), maxNotices: MAX_NOTICES, maxCountdowns: MAX_COUNTDOWNS })}</script>`;
 }
 
 // ---------- Change history ----------
@@ -179,13 +199,14 @@ export async function settingsBody(env) {
 // history is kept by GitHub and cannot be edited from the admin area.
 const MARK = 'Details: ';
 const sayNotice = (n) => `${NOTICES[n.type]?.name || n.type}: ${n.text}${n.link ? ` (link: ${n.link})` : ''}${n.from ? ` (from ${n.from})` : ''}${n.until ? ` (until ${n.until})` : ''}`;
-function noticeChanges(was, now) {
-  const a = was.map(sayNotice), b = now.map(sayNotice);
+const sayCount = (c) => `${c.title}${c.date ? `, ${c.date}${c.time ? ` ${c.time}` : ''}` : ''}${c.goal ? `, $${c.raised || 0} of $${c.goal}` : ''}${c.text ? `. ${c.text}` : ''}${c.link ? ` (${c.button}: ${c.link})` : ''} (${COUNT_PAGES[c.page]})`;
+function listChanges(name, was, now, say) {
+  const a = was.map(say), b = now.map(say);
   if (a.length === b.length) {
-    if (same([...a].sort(), [...b].sort())) return [['Announcement order', a.join('\n'), b.join('\n')]];
-    return a.flatMap((x, i) => (x === b[i] ? [] : [[`Announcement ${i + 1}`, x, b[i]]]));
+    if (same([...a].sort(), [...b].sort())) return [[`${name} order`, a.join('\n'), b.join('\n')]];
+    return a.flatMap((x, i) => (x === b[i] ? [] : [[`${name} ${i + 1}`, x, b[i]]]));
   }
-  return [...a.filter((x) => !b.includes(x)).map((x) => ['Announcement removed', x, '']), ...b.filter((x) => !a.includes(x)).map((x) => ['Announcement added', '', x])];
+  return [...a.filter((x) => !b.includes(x)).map((x) => [`${name} removed`, x, '']), ...b.filter((x) => !a.includes(x)).map((x) => [`${name} added`, '', x])];
 }
 function linkChanges(was, now, site) {
   const to = (l) => (l ? targetOf(l, site) : '');
@@ -231,7 +252,7 @@ async function pictureFile(base64) {
   return { url: `/images/uploads/${hash}.jpg`, path: `public/images/uploads/${hash}.jpg`, base64 };
 }
 
-// body: { values: { path: { was, now } }, notices?: { was, now }, links?: { was, now }, pictures?: { path: base64 } }
+// body: { values: { path: { was, now } }, notices?: { was, now }, countdowns?: { was, now }, links?: { was, now }, pictures?: { path: base64 } }
 // "was" is what the admin saw. If it no longer matches, another admin changed it since, and nothing is saved.
 export async function saveSettings(env, email, body) {
   if (!env.GITHUB_TOKEN) return { ok: false, errors: [{ message: 'Saving is not switched on yet.' }] };
@@ -273,7 +294,31 @@ export async function saveSettings(env, email, body) {
         if (badDate(n.from) || badDate(n.until)) bad('announcements', `${at}: not a date`);
         else if (n.from && n.until && n.from > n.until) bad('announcements', `${at}: "Start showing" is later than "Hide after"`);
       });
-      if (!same(list, before.notices)) { details.push(...noticeChanges(before.notices, list)); site.notices = list; changed.push('Announcements'); }
+      if (!same(list, before.notices)) { details.push(...listChanges('Announcement', before.notices, list, sayNotice)); site.notices = list; changed.push('Announcements'); }
+    }
+  }
+
+  if (body.countdowns) {
+    if (!same(body.countdowns.was, before.countdowns)) moved('countdowns', 'The list of countdowns');
+    else {
+      const money = (v) => clean(v).replace(/[$,\s]/g, '').replace(/\.\d*$/, '').replace(/^0+(?=\d)/, '');
+      const list = (Array.isArray(body.countdowns.now) ? body.countdowns.now : []).map((c) => ({ title: clean(c.title), date: clean(c.date), time: clean(c.time), goal: money(c.goal), raised: money(c.raised), text: clean(c.text), button: clean(c.button), link: clean(c.link), page: clean(c.page) }));
+      if (list.length > MAX_COUNTDOWNS) bad('countdowns', `Keep it to ${MAX_COUNTDOWNS} countdowns at most`);
+      list.forEach((c, i) => {
+        const at = `Countdown ${i + 1}`;
+        const number = (v) => !v || /^\d{1,9}$/.test(v);
+        if (!c.title) bad('countdowns', `${at}: add a title`);
+        if (!c.date && !c.goal) bad('countdowns', `${at}: add a date, a fundraising goal, or both`);
+        if (badDate(c.date)) bad('countdowns', `${at}: not a date`);
+        if (c.time && !/^([01]\d|2[0-3]):[0-5]\d$/.test(c.time)) bad('countdowns', `${at}: not a time`);
+        if (c.time && !c.date) bad('countdowns', `${at}: add a date to go with the time`);
+        if (!number(c.goal) || !number(c.raised) || c.goal === '0') bad('countdowns', `${at}: write amounts as whole dollars, for example 250000`);
+        else if (c.raised && !c.goal) bad('countdowns', `${at}: add the goal to go with the amount raised`);
+        if (!c.button !== !c.link) bad('countdowns', `${at}: fill in both the button text and the button link, or leave both empty`);
+        if (badUrl(c.link)) bad('countdowns', `${at}: links must start with https:// or /`);
+        if (!Object.hasOwn(COUNT_PAGES, c.page)) bad('countdowns', `${at}: pick where to show it from the list`);
+      });
+      if (!same(list, before.countdowns)) { details.push(...listChanges('Countdown', before.countdowns, list, sayCount)); site.countdowns = list; changed.push('Countdowns'); }
     }
   }
 

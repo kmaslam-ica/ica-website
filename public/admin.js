@@ -12,7 +12,7 @@
   if (!form) return;
 
   let base = JSON.parse($('#state').textContent);
-  const { leads, maxNotices } = base;
+  const { leads, maxNotices, maxCountdowns } = base;
   const pictures = {};   // path -> { url for the preview, base64 }
   const bar = $('#savebar'), errors = $('#errors');
   const today = () => new Date().toLocaleDateString('en-CA', { timeZone: 'America/Chicago' });
@@ -39,17 +39,19 @@
   help(store(() => localStorage.getItem('admin-help')) === 'on');
   sw.addEventListener('click', () => { const on = sw.getAttribute('aria-checked') !== 'true'; help(on); store(() => localStorage.setItem('admin-help', on ? 'on' : 'off')); });
 
-  // ---------- Lists: announcements and short links ----------
-  const nList = $('#notice-list'), lList = $('#link-list');
+  // ---------- Lists: announcements, countdowns and short links ----------
+  const nList = $('#notice-list'), cList = $('#count-list'), lList = $('#link-list');
   let serial = 0;
-  function addNotice(n) {
-    const el = $('#notice-tpl').content.firstElementChild.cloneNode(true);
+  function addItem(list, tpl, prefix, data) {
+    const el = $(tpl).content.firstElementChild.cloneNode(true);
     serial += 1;
     $$('[id], [for], [aria-describedby]', el).forEach((x) => ['id', 'for', 'aria-describedby'].forEach((a) => { if (x.hasAttribute(a)) x.setAttribute(a, x.getAttribute(a).replace('ID', serial)); }));
-    for (const [k, v] of Object.entries(n)) { const f = $(`[name="n.${k}"]`, el); if (f) f.value = v; }
-    nList.append(el);
+    for (const [k, v] of Object.entries(data)) { const f = $(`[name="${prefix}.${k}"]`, el); if (f) f.value = v; }
+    list.append(el);
     return el;
   }
+  const addNotice = (n) => addItem(nList, '#notice-tpl', 'n', n);
+  const addCount = (c) => addItem(cList, '#count-tpl', 'c', c);
   function addLink(l) {
     const el = $('#link-tpl').content.firstElementChild.cloneNode(true);
     $('[name="l.from"]', el).value = l.from.replace(/^\//, '');
@@ -61,30 +63,51 @@
   }
   const val = (el, name) => $(`[name="${name}"]`, el).value.replace(/\r\n/g, '\n');
   const readNotices = () => [...nList.children].map((el) => Object.fromEntries(['type', 'text', 'link', 'from', 'until'].map((k) => [k, val(el, `n.${k}`)])));
+  const readCounts = () => [...cList.children].map((el) => Object.fromEntries(['title', 'date', 'time', 'goal', 'raised', 'text', 'button', 'link', 'page'].map((k) => [k, val(el, `c.${k}`)])));
   const readLinks = () => [...lList.children].map((el) => {
     const from = val(el, 'l.from').trim(), to = val(el, 'l.to');
     const l = { from: from ? '/' + from.replace(/^\/+/, '') : '', to };
     return el.dataset.setting ? { ...l, setting: el.dataset.setting } : l;
   });
 
-  function drawNotices() {
-    const items = [...nList.children];
+  // Names, order buttons and the status label of a list
+  function drawItems(list, name, max, empty, add, state) {
+    const items = [...list.children];
     items.forEach((el, i) => {
-      const n = readNotices()[i], now = today();
-      $('[data-n]', el).textContent = `Announcement ${i + 1}`;
-      const [state, name] = !n.text.trim() ? ['Empty', 'off'] : n.until && now > n.until ? ['Ended', 'off'] : n.from && now < n.from ? ['Scheduled', 'wait'] : ['Showing', 'on'];
-      const s = $('[data-state]', el); s.textContent = state; s.dataset.state = name;
+      $('[data-n]', el).textContent = `${name} ${i + 1}`;
+      const [text, kind] = state(i), s = $('[data-state]', el);
+      s.textContent = text; s.dataset.state = kind;
+      $('[data-do="up"]', el).disabled = i === 0;
+      $('[data-do="down"]', el).disabled = i === items.length - 1;
+      $$('[data-do]', el).forEach((b) => b.setAttribute('aria-label', `${b.textContent}: ${name.toLowerCase()} ${i + 1}`));
+    });
+    $(empty).hidden = items.length > 0;
+    $(add).disabled = items.length >= max;
+  }
+  function drawCounts() {
+    const counts = readCounts(), now = today();
+    drawItems(cList, 'Countdown', maxCountdowns, '#count-empty', '#count-add', (i) => {
+      const c = counts[i];
+      if (!c.title.trim() || (!c.date && !c.goal.trim())) return ['Not finished', 'off'];
+      if (!c.date) return ['Showing', 'on'];
+      const days = Math.round((Date.parse(c.date) - Date.parse(now)) / 864e5);
+      return days < 0 ? ['Ended', 'off'] : [days === 0 ? 'Showing, today' : `Showing, ${days} ${days === 1 ? 'day' : 'days'} left`, 'on'];
+    });
+  }
+  function drawNotices() {
+    const all = readNotices(), now = today();
+    drawItems(nList, 'Announcement', maxNotices, '#notice-empty', '#notice-add', (i) => {
+      const n = all[i];
+      return !n.text.trim() ? ['Empty', 'off'] : n.until && now > n.until ? ['Ended', 'off'] : n.from && now < n.from ? ['Scheduled', 'wait'] : ['Showing', 'on'];
+    });
+    [...nList.children].forEach((el, i) => {
+      const n = all[i];
       const p = $('[data-preview]', el);
       p.className = `notice adm__preview notice--${n.type}`;
       $('.notice__lead', p).textContent = leads[n.type] || '';
       $('span', p).textContent = n.text || 'Your message will look like this.';
       $('u', p).hidden = !n.link;
-      $('[data-do="up"]', el).disabled = i === 0;
-      $('[data-do="down"]', el).disabled = i === items.length - 1;
-      $$('[data-do]', el).forEach((b) => b.setAttribute('aria-label', `${b.textContent}: announcement ${i + 1}`));
     });
-    $('#notice-empty').hidden = items.length > 0;
-    $('#notice-add').disabled = items.length >= maxNotices;
   }
 
   form.addEventListener('click', (e) => {
@@ -93,10 +116,11 @@
     const el = b.closest('.adm__item, .adm__link');
     if (b.dataset.do === 'up') el.previousElementSibling.before(el);
     if (b.dataset.do === 'down') el.nextElementSibling.after(el);
-    if (b.dataset.do === 'remove') { el.remove(); $(el.matches('.adm__link') ? '#link-add' : '#notice-add').focus(); } else if (!b.disabled) b.focus();
+    if (b.dataset.do === 'remove') { const panel = el.closest('[data-panel]'); el.remove(); $('[id$="-add"]', panel).focus(); } else if (!b.disabled) b.focus();
     refresh();
   });
   $('#notice-add').addEventListener('click', () => { const el = addNotice({ type: 'general' }); refresh(); $('[name="n.type"]', el).focus(); });
+  $('#count-add').addEventListener('click', () => { const el = addCount({}); refresh(); $('[name="c.title"]', el).focus(); });
   $('#link-add').addEventListener('click', () => { const el = addLink({ from: '', to: '' }); refresh(); $('[name="l.from"]', el).focus(); });
 
   // ---------- Pictures: shrunk in the browser, so uploads are small and carry no location data ----------
@@ -140,6 +164,7 @@
       if (box) { delete pictures[path]; imageValue[path] = v; drawImage(box); } else control(path).value = v;
     }
     nList.replaceChildren(); base.notices.forEach(addNotice);
+    cList.replaceChildren(); base.countdowns.forEach(addCount);
     lList.replaceChildren(); base.links.forEach(addLink);
     refresh();
   }
@@ -155,14 +180,16 @@
       const el = $(`[data-image="${path}"]`) || $(`[name="${path}"]`);
       count(el.closest('[data-panel]').dataset.panel);
     }
-    const notices = readNotices(), links = readLinks();
+    const notices = readNotices(), counts = readCounts(), links = readLinks();
     if (!same(notices, base.notices)) { out.notices = { was: base.notices, now: notices }; count('announcements'); }
+    if (!same(counts, base.countdowns)) { out.countdowns = { was: base.countdowns, now: counts }; count('countdowns'); }
     if (!same(links, base.links)) { out.links = { was: base.links, now: links }; count('links'); }
     return { out, groups };
   }
 
   function refresh() {
     drawNotices();
+    drawCounts();
     const { groups } = changes();
     const ids = Object.keys(groups);
     $$('[data-nav]').forEach((a) => a.classList.toggle('is-changed', ids.includes(a.dataset.nav)));

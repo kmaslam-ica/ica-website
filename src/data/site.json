@@ -9,6 +9,19 @@
   "imamBooking": "https://calendar.app.google/6sA5A2dCRGHgq84M6",
   "noticeMode": "stack",
   "notices": [],
+  "countdowns": [
+    {
+      "title": "Ramadan 1448 begins",
+      "date": "2027-02-08",
+      "time": "",
+      "goal": "",
+      "raised": "",
+      "text": "Expected first day of fasting, depending on the moon sighting.",
+      "button": "Ramadan at ICA",
+      "link": "/ramadan/",
+      "page": "ramadan"
+    }
+  ],
   "highlight": {
     "show": "off",
     "title": "Test Title",

@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
+import Countdowns from '../components/Countdowns.astro';
 import site from '../data/site.json';
 import { subscribeUrl } from '../lib/social.js';
 const subscribe = subscribeUrl(site);
@@ -26,6 +27,7 @@ const items = [
       {site.social.WhatsApp && <p class="actions"><a class="btn btn--gold btn--big" href={site.social.WhatsApp}><Icon name="bell" />Get updates on WhatsApp</a></p>}
     </div>
   </header>
+  <Countdowns page="ramadan" />
   <div class="container stack">
     <section id="live-stream" class="card live-card" hidden></section>
     <section class="card service service--rose live-off">
