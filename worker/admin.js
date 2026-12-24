@@ -33,10 +33,32 @@ async function verifyAccess(request, env) {
 }
 
 // ---------- Page shell ----------
+// Confirmations go away after 10 seconds. Problems stay, so there is time to read and fix them.
+const flashBox = (html) => html.startsWith('Not saved')
+  ? `<div class="container"><p class="adm__flash adm__flash--bad" role="alert">${html}</p></div>`
+  : `<p class="adm__flash adm__flash--ok" role="status">${html}</p>`;
+
+// A form field with a "?" button. The help stays hidden until the button (or "Show all help") is pressed.
+const field = (id, label, input, help) => `<div class="adm__field"><div class="adm__label"><label for="${id}">${esc(label)}</label><button type="button" class="adm__q" aria-expanded="false" aria-controls="${id}-help" aria-label="Help for ${esc(label)}" title="${esc(help)}">?</button></div>${input}<p class="adm__help" id="${id}-help" hidden>${esc(help)}</p></div>`;
+const HELP_ALL = '<p class="adm__helpall"><button type="button" class="btn btn--quiet" data-help-all aria-pressed="false">Show all help</button></p>';
+
+const SCRIPT = `(() => {
+  const ok = document.querySelector('.adm__flash--ok');
+  if (ok) setTimeout(() => ok.remove(), 10000);
+  const qs = [...document.querySelectorAll('.adm__q')];
+  const all = document.querySelector('[data-help-all]');
+  const show = (q, on) => { q.setAttribute('aria-expanded', on); document.getElementById(q.getAttribute('aria-controls')).hidden = !on; };
+  const label = () => { if (!all) return; const on = qs.every((q) => q.getAttribute('aria-expanded') === 'true'); all.setAttribute('aria-pressed', on); all.textContent = on ? 'Hide all help' : 'Show all help'; };
+  qs.forEach((q) => q.addEventListener('click', () => { show(q, q.getAttribute('aria-expanded') !== 'true'); label(); }));
+  if (all) all.addEventListener('click', () => { const on = all.getAttribute('aria-pressed') !== 'true'; qs.forEach((q) => show(q, on)); label(); });
+  const tab = document.querySelector('.adm__tabs [aria-current]');
+  if (tab) tab.parentNode.scrollLeft = tab.offsetLeft - 24;
+})();`;
+
 function page(title, body, email, flash = '') {
   return new Response(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${esc(title)} · ICA admin</title><link rel="stylesheet" href="/tokens.css"><link rel="stylesheet" href="/base.css"><link rel="stylesheet" href="/styles.css"><link rel="stylesheet" href="/admin.css"></head><body class="adm">
 <header class="adm__bar"><div class="container adm__in"><a class="adm__brand" href="/admin/">ICA website admin</a><nav><a href="/admin/">Inbox</a><a href="/admin/settings/">Site settings</a><a href="/admin/links/">Short links</a><a href="/" target="_blank" rel="noopener">View site</a></nav><span class="adm__who">${esc(email)}</span></div></header>
-<main class="container adm__main">${flash ? `<p class="adm__flash">${flash}</p>` : ''}<h1>${esc(title)}</h1>${body}</main></body></html>`, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-robots-tag': 'noindex', 'x-frame-options': 'DENY' } });
+${flash ? flashBox(flash) : ''}<main class="container adm__main"><h1>${esc(title)}</h1>${body}</main><script>${SCRIPT}</script></body></html>`, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-robots-tag': 'noindex', 'x-frame-options': 'DENY' } });
 }
 
 // ---------- Inbox ----------
@@ -79,39 +101,49 @@ async function exportCsv(env, url) {
 // ---------- Settings ----------
 // Each field: [path in site.json, label, help, kind]
 const SECTIONS = [
-  ['Announcement banner', 'Shows at the top of every page. Leave the text empty to hide it.', [
-    ['notice.text', 'Announcement', 'One or two short sentences, for example "Eid prayer is at 8 AM in the masjid parking lot."', 'textarea'],
-    ['notice.link', 'Link (optional)', 'A page or website with the details, starting with https:// or /', 'url'],
-    ['notice.until', 'Hide after (optional)', 'The banner disappears after this day.', 'date'],
+  ['Announcement banner', 'A strip at the top of every page, for news that cannot wait.', [
+    ['notice.text', 'Announcement', 'One or two short sentences, for example "Eid prayer is at 8 AM in the masjid parking lot." To take the banner down, empty this box and save.', 'textarea'],
+    ['notice.link', 'Link (optional)', 'Adds a "Details" link after the announcement. Paste a full address starting with https://, or a page of this site such as /ramadan/. Leave it empty if there is nothing more to read.', 'url'],
+    ['notice.until', 'Hide after (optional)', 'The last day the banner should show. It disappears by itself the next day. If you leave this empty, the banner stays until you remove the text.', 'date'],
   ]],
-  ['Jumuah', 'Times shown on the home page and the prayer times page.', [
-    ['jumuah.0.khutbah', '1st Jumuah: khutbah', 'For example 1:35 PM', 'text'],
-    ['jumuah.0.salah', '1st Jumuah: prayer', '', 'text'],
-    ['jumuah.1.khutbah', '2nd Jumuah: khutbah', '', 'text'],
-    ['jumuah.1.salah', '2nd Jumuah: prayer', '', 'text'],
+  ['Jumuah', 'Times shown on the home page and the Prayer times page.', [
+    ['jumuah.0.khutbah', '1st Jumuah: khutbah', 'When the first khutbah starts. Write it the way visitors should read it, for example 1:35 PM.', 'text'],
+    ['jumuah.0.salah', '1st Jumuah: prayer', 'When the first Jumuah prayer starts, after the khutbah. For example 1:50 PM.', 'text'],
+    ['jumuah.1.khutbah', '2nd Jumuah: khutbah', 'When the second khutbah starts, for example 2:30 PM.', 'text'],
+    ['jumuah.1.salah', '2nd Jumuah: prayer', 'When the second Jumuah prayer starts, for example 2:45 PM.', 'text'],
   ]],
-  ['Ramadan', 'Shown on the Ramadan page. Leave a box empty and the page says "to be confirmed".', [
-    ['ramadan.start', 'Expected first day', 'For example Monday, February 8, 2027', 'text'],
-    ['ramadan.taraweeh', 'Taraweeh time', 'For example "Taraweeh starts right after Isha, at about 8:15 PM."', 'textarea'],
-    ['ramadan.schedule', 'Daily schedule', 'Isha and Taraweeh times, or anything else about the nights.', 'textarea'],
-    ['ramadan.eid', 'Eid-ul-Fitr', 'Place, takbeer and prayer time.', 'textarea'],
-    ['ramadan.zakatFitrOrgs', 'Zakat-ul-Fitr organizations', 'Names of the organizations people can give through.', 'textarea'],
-    ['ramadan.iftarSponsor', 'Iftar sponsorship link', 'The Zeffy page for sponsoring an iftar.', 'url'],
+  ['Ramadan', 'Shown on the Ramadan page.', [
+    ['ramadan.start', 'Expected first day', 'Shown on the Ramadan page and the home page. Include the day and year, for example Monday, February 8, 2027.', 'text'],
+    ['ramadan.taraweeh', 'Taraweeh time', 'A full sentence, for example "Taraweeh starts right after Isha, at about 8:15 PM." While this is empty, the page says the start time is to be confirmed.', 'textarea'],
+    ['ramadan.schedule', 'Daily schedule', 'Isha and Taraweeh times, or anything else people should know about the nights. While this is empty, the page says it is to be confirmed.', 'textarea'],
+    ['ramadan.eid', 'Eid-ul-Fitr', 'Where Eid prayer is, when takbeer starts and when the prayer starts. While this is empty, the page says it is to be confirmed.', 'textarea'],
+    ['ramadan.zakatFitrOrgs', 'Zakat-ul-Fitr organizations', 'Names of the organizations people can give Zakat-ul-Fitr through, separated by commas. ICA does not collect it. While this is empty, the page says the list is coming.', 'textarea'],
+    ['ramadan.iftarSponsor', 'Iftar sponsorship link', 'The page that opens when someone presses "Sponsor an iftar". Copy the address from Zeffy.', 'url'],
   ]],
-  ['Contact', '', [
-    ['phone', 'Phone', '', 'text'],
-    ['email', 'Main email', '', 'email'],
-    ['social.WhatsApp', 'WhatsApp group link', '', 'url'],
-    ['imamBooking', 'Imam booking page', '', 'url'],
+  ['Contact', 'How people reach the masjid.', [
+    ['phone', 'Phone', 'Shown at the bottom of every page and on the Contact, Donate and Services pages. On a phone, tapping it starts a call.', 'text'],
+    ['email', 'Main email', 'The address visitors see at the bottom of every page and on the Contact page. Messages from the website forms still go to contact@aubreymasjid.org, even if you change this.', 'email'],
+    ['social.WhatsApp', 'WhatsApp group link', 'Used by every WhatsApp button and by the short link /social-whatsapp. To get it, open the group in WhatsApp, tap its name, then "Invite via link".', 'url'],
+    ['imamBooking', 'Imam booking page', 'Opens when someone presses "Book a time with the Imam". Copy the booking page link from the appointments@ Google Calendar.', 'url'],
   ]],
-  ['Zeffy links', 'Where each "Give", "Register" and "Sign up" button goes.', [
-    ['zeffy.operations', 'Masjid operations', '', 'url'], ['zeffy.zakat', 'Zakat', '', 'url'], ['zeffy.sadaqa', 'Sadaqah', '', 'url'], ['zeffy.construction', 'Construction', '', 'url'],
-    ['zeffy.fundraiser', 'Fall fundraiser tickets', '', 'url'], ['zeffy.fallPledge', 'Fall fundraiser online giving', '', 'url'],
-    ['zeffy.membership', 'Membership', '', 'url'], ['zeffy.newsletter', 'Newsletter', '', 'url'],
-    ['zeffy.maktab', 'Maktab registration', '', 'url'], ['zeffy.hifdh', 'Hifdh registration', '', 'url'], ['zeffy.sponsorEducation', 'Sponsor educational programs', '', 'url'],
+  ['Zeffy links', 'Where the "Give", "Register" and "Sign up" buttons go. Copy each address from Zeffy.', [
+    ['zeffy.operations', 'Masjid operations', 'For everyday costs such as rent and utilities. Used on the Donate and Fundraisers pages.', 'url'],
+    ['zeffy.zakat', 'Zakat', 'For annual Zakat. Used on the Donate and Ramadan pages.', 'url'],
+    ['zeffy.sadaqa', 'Sadaqah', 'For general charity. Used on the Donate and Ramadan pages.', 'url'],
+    ['zeffy.construction', 'Construction', 'For building our own masjid. Used on the Donate and Fundraisers pages.', 'url'],
+    ['zeffy.fundraiser', 'Fall fundraiser tickets', 'Dinner tickets for the fall fundraiser, Building for Generations. Update it each year on the Zeffy event you create.', 'url'],
+    ['zeffy.fallPledge', 'Fall fundraiser online giving', 'Opens from "Give online now" in the fall fundraiser section. The short link /pledge is separate: change it under Short links.', 'url'],
+    ['zeffy.membership', 'Membership', 'The yearly membership sign-up. Used on the About and Donate pages.', 'url'],
+    ['zeffy.newsletter', 'Newsletter', 'The email newsletter sign-up. Used at the bottom of every page and on the Donate and Watch pages.', 'url'],
+    ['zeffy.maktab', 'Maktab registration', 'Opens from "Register for Maktab" on the Classes page.', 'url'],
+    ['zeffy.hifdh', 'Hifdh registration', 'Opens from "Register for Hifdh" on the Classes page.', 'url'],
+    ['zeffy.sponsorEducation', 'Sponsor educational programs', 'Pays for classes and financial assistance. Used on the Classes and Donate pages.', 'url'],
   ]],
-  ['Zelle addresses', 'Shown on the Donate page with Copy buttons.', [
-    ['zelle.operations', 'Masjid operations', '', 'email'], ['zelle.zakat', 'Zakat', '', 'email'], ['zelle.sadaqa', 'Sadaqah', '', 'email'], ['zelle.construction', 'Construction', '', 'email'],
+  ['Zelle addresses', 'Shown on the Donate page with Copy buttons. Check each one twice: money sent to a wrong address is hard to get back.', [
+    ['zelle.operations', 'Masjid operations', 'The email enrolled in Zelle for everyday masjid costs.', 'email'],
+    ['zelle.zakat', 'Zakat', 'The email enrolled in Zelle for Zakat.', 'email'],
+    ['zelle.sadaqa', 'Sadaqah', 'The email enrolled in Zelle for general charity.', 'email'],
+    ['zelle.construction', 'Construction', 'The email enrolled in Zelle for building our masjid.', 'email'],
   ]],
 ];
 // One page per group: /admin/settings/?group=jumuah
@@ -141,12 +173,12 @@ async function settings(env, email, url, { flash, typed, saved } = {}) {
   // After a save, show what was saved: GitHub can briefly return the previous version.
   const data = saved || (await readSite(env)).data;
   if (typed) for (const [k] of current[2]) if (typed.has(k)) set(data, k, String(typed.get(k)));
-  const tabs = `<nav class="adm__tabs" aria-label="Settings groups">${SECTIONS.map(([t]) => `<a href="/admin/settings/?group=${slug(t)}"${t === current[0] ? ' aria-current="page"' : ''}>${esc(t)}</a>`).join('')}</nav>`;
-  const html = [current].map(([title, help, fields]) => `<fieldset class="card adm__set"><legend>${esc(title)}</legend>${help ? `<p class="muted small">${esc(help)}</p>` : ''}${fields.map(([path, label, hint, kind]) => {
+  const tabs = `<nav class="adm__tabs adm__tabs--panel" aria-label="Settings groups">${SECTIONS.map(([t]) => `<a href="/admin/settings/?group=${slug(t)}"${t === current[0] ? ' aria-current="page"' : ''}>${esc(t)}</a>`).join('')}</nav>`;
+  const html = [current].map(([title, help, fields]) => `<fieldset class="card adm__set"><legend>${esc(title)}</legend><p class="muted small">${esc(help)}</p>${HELP_ALL}${fields.map(([path, label, hint, kind]) => {
     const v = get(data, path) ?? '';
     const id = 'f-' + path.replace(/\./g, '-');
     const input = kind === 'textarea' ? `<textarea id="${id}" name="${path}" rows="2">${esc(v)}</textarea>` : `<input id="${id}" name="${path}" type="${kind === 'url' ? 'text' : kind}" value="${esc(v)}"${kind === 'url' ? ' inputmode="url"' : ''}>`;
-    return `<p class="adm__field"><label for="${id}">${esc(label)}</label>${input}${hint ? `<span class="small muted">${esc(hint)}</span>` : ''}</p>`;
+    return field(id, label, input, hint);
   }).join('')}</fieldset>`).join('');
   const body = `<p class="lead">Change the details below and press Save. Each group is saved on its own, and the website updates itself about 2 minutes later.</p>${tabs}<form method="post" action="/admin/settings/?group=${slug(current[0])}" class="adm__settings">${html}<p class="adm__save"><button class="btn btn--primary" type="submit">Save and publish</button></p></form>
 <script>
@@ -193,8 +225,8 @@ async function links(env, email, { flash, saved, typed = {} } = {}) {
   }).join('');
   const body = `<p class="lead">Easy addresses for flyers and QR codes. For example, aubreymasjid.org/pledge opens the pledge page. Changes go live about 2 minutes after you save.</p>
 <form method="post" class="card adm__add"><h2>Add a short link</h2>
-<p class="adm__field"><label for="new-from">Short name</label><input id="new-from" name="from" type="text" autocapitalize="none" autocomplete="off" required value="${esc(typed.from)}"><span class="small muted">For example iftar, which becomes aubreymasjid.org/iftar</span></p>
-<p class="adm__field"><label for="new-to">Opens</label><input id="new-to" name="to" type="text" inputmode="url" required value="${esc(typed.to)}"><span class="small muted">A full address starting with https://, or a page of this site such as /ramadan/</span></p>
+${field('new-from', 'Short name', `<input id="new-from" name="from" type="text" autocapitalize="none" autocomplete="off" required value="${esc(typed.from)}">`, 'The part after the slash. For example, type iftar to create aubreymasjid.org/iftar. Use letters, numbers and dashes only.')}
+${field('new-to', 'Opens', `<input id="new-to" name="to" type="text" inputmode="url" required value="${esc(typed.to)}">`, 'The page people should land on. Paste a full address starting with https://, or a page of this site such as /ramadan/.')}
 <p><button class="btn btn--primary" name="do" value="add">Add and publish</button></p></form>
 <h2 class="adm__h2">Current short links</h2>${rows || '<p class="card muted">No short links yet.</p>'}`;
   return page('Short links', body, email, flash);

@@ -104,7 +104,7 @@ const tel = `tel:${site.phone.replace(/\D/g, '')}`;
   )}
   <script is:inline>
     // An announcement with an end date hides itself after that day.
-    document.querySelectorAll('.notice[data-until]').forEach((n) => { const u = n.dataset.until; if (u && new Date().toISOString().slice(0, 10) > u) n.remove(); });
+    document.querySelectorAll('.notice[data-until]').forEach((n) => { const u = n.dataset.until; if (u && new Date().toLocaleDateString('en-CA', { timeZone: 'America/Chicago' }) > u) n.remove(); });
   </script>
   <main id="main"><slot /></main>
   <footer class="foot">
