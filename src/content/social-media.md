@@ -19,7 +19,7 @@ url: https://www.aubreymasjid.org/social-media/
 
 [Google](https://g.co/kgs/wvjCQM)
 
-[Whatsapp](https://chat.whatsapp.com/HEF8OsVXUEU65dD7Cazsa9)
+[Whatsapp](https://chat.whatsapp.com/G6KC7u4qz9cJ22BaWKSKJU)
 
 > [View this profile on Instagram](https://www.instagram.com/islamiccenterofaubrey/?utm_source=ig_embed&utm_campaign=loading)
 >

@@ -31,3 +31,11 @@
 .adm__field input, .adm__field textarea { width: 100%; font: inherit; padding: 0.55em 0.7em; border: 1px solid var(--line-2); border-radius: var(--r-sm); background: var(--bg); color: var(--ink); }
 .adm__save { position: sticky; bottom: 0; padding-block: var(--s3); background: var(--bg); border-top: 1px solid var(--line); margin-top: var(--s4); }
 .adm, .adm input, .adm textarea, .adm button { font-family: var(--font); }
+.adm__main .adm__add { display: grid; gap: var(--s2); max-width: none; margin: 0; padding: var(--s4); text-align: left; justify-items: stretch; }
+.adm__h2 { margin-top: var(--s5); }
+.adm__link { display: grid; grid-template-columns: 10rem 1fr auto; gap: var(--s2) var(--s3); align-items: center; padding-block: var(--s2); border-bottom: 1px solid var(--line); }
+.adm__link > label { font-weight: 600; overflow-wrap: anywhere; }
+.adm__link > input[type="text"] { width: 100%; min-width: 0; padding: 0.5em 0.7em; font-size: var(--fs-sm); border: 1px solid var(--line-2); border-radius: var(--r-sm); background: var(--bg); color: var(--ink); }
+.adm__follow { display: grid; font-size: var(--fs-sm); overflow-wrap: anywhere; }
+.adm__acts { display: flex; gap: var(--s2); justify-content: flex-end; }
+@media (max-width: 40rem) { .adm__link { grid-template-columns: 1fr; } .adm__acts { justify-content: flex-start; } }

@@ -3,10 +3,12 @@
 // again here: the Access token must be valid and issued for this app, or nothing is shown.
 // Settings are saved by committing src/data/site.json to GitHub, which rebuilds the site (~2 minutes).
 import FORMS from '../src/data/forms.json';
+import { cleanName, nameError, targetError, targetOf } from '../src/lib/links.js';
 
 const TEAM = 'https://ica-it.cloudflareaccess.com';
 const REPO = 'kmaslam-ica/ica-website';
 const FILE = 'src/data/site.json';
+const LINKS = 'src/data/links.json';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -33,7 +35,7 @@ async function verifyAccess(request, env) {
 // ---------- Page shell ----------
 function page(title, body, email, flash = '') {
   return new Response(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${esc(title)} · ICA admin</title><link rel="stylesheet" href="/tokens.css"><link rel="stylesheet" href="/base.css"><link rel="stylesheet" href="/styles.css"><link rel="stylesheet" href="/admin.css"></head><body class="adm">
-<header class="adm__bar"><div class="container adm__in"><a class="adm__brand" href="/admin/">ICA website admin</a><nav><a href="/admin/">Inbox</a><a href="/admin/settings/">Site settings</a><a href="/" target="_blank" rel="noopener">View site</a></nav><span class="adm__who">${esc(email)}</span></div></header>
+<header class="adm__bar"><div class="container adm__in"><a class="adm__brand" href="/admin/">ICA website admin</a><nav><a href="/admin/">Inbox</a><a href="/admin/settings/">Site settings</a><a href="/admin/links/">Short links</a><a href="/" target="_blank" rel="noopener">View site</a></nav><span class="adm__who">${esc(email)}</span></div></header>
 <main class="container adm__main">${flash ? `<p class="adm__flash">${flash}</p>` : ''}<h1>${esc(title)}</h1>${body}</main></body></html>`, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-robots-tag': 'noindex', 'x-frame-options': 'DENY' } });
 }
 
@@ -120,16 +122,18 @@ function set(o, path, v) { const ks = path.split('.'); let x = o; for (const k o
 
 async function github(env, method, path, body) {
   const r = await fetch(`https://api.github.com/repos/${REPO}/${path}`, { method, headers: { Authorization: `Bearer ${env.GITHUB_TOKEN}`, Accept: 'application/vnd.github+json', 'User-Agent': 'ICA-Website-Admin', 'X-GitHub-Api-Version': '2022-11-28' }, body: body && JSON.stringify(body) });
+  if (r.status === 409) throw new Error('Someone else saved a change at the same moment, so yours was not saved. Go back and try again.');
   if (!r.ok) throw new Error(`GitHub ${r.status}: ${(await r.text()).slice(0, 200)}`);
   return r.json();
 }
 const fromB64 = (s) => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\n/g, '')), (c) => c.charCodeAt(0)));
 const toB64 = (s) => { let bin = ''; for (const b of new TextEncoder().encode(s)) bin += String.fromCharCode(b); return btoa(bin); };
 
-async function readSite(env) {
-  const f = await github(env, 'GET', `contents/${FILE}?ref=main`);
+async function readJson(env, file) {
+  const f = await github(env, 'GET', `contents/${file}?ref=main`);
   return { sha: f.sha, data: JSON.parse(fromB64(f.content)) };
 }
+const readSite = (env) => readJson(env, FILE);
 
 async function settings(env, email, url, { flash, typed, saved } = {}) {
   const current = sectionFor(url);
@@ -176,6 +180,64 @@ async function saveSettings(request, env, email, url) {
   return settings(env, email, url, { flash: `Saved: ${changed.map(esc).join(', ')}. The website will show it in about 2 minutes.`, saved: data });
 }
 
+// ---------- Short links ----------
+async function links(env, email, { flash, saved, typed = {} } = {}) {
+  if (!env.GITHUB_TOKEN) return page('Short links', '<p class="card">Saving is not switched on yet: the site needs a GitHub access key (GITHUB_TOKEN). Ask the IT team.</p>', email);
+  const [site, list] = await Promise.all([readSite(env), saved ? { data: saved } : readJson(env, LINKS)]);
+  const rows = list.data.map((l) => {
+    const to = targetOf(l, site.data);
+    const id = 'l-' + l.from.slice(1);
+    return `<form method="post" class="adm__link"><input type="hidden" name="from" value="${esc(l.from)}"><label for="${esc(id)}">${esc(l.from)}</label>${l.setting
+      ? `<span class="adm__follow"><a href="${esc(to)}" target="_blank" rel="noopener">${esc(to)}</a><span class="small muted">Follows the WhatsApp link in <a href="/admin/settings/?group=contact">Site settings, Contact</a></span></span>`
+      : `<input id="${esc(id)}" name="to" type="text" inputmode="url" value="${esc(to)}" required>`}<span class="adm__acts">${l.setting ? '' : '<button class="btn btn--quiet" name="do" value="change">Save</button>'}<button class="btn btn--quiet" name="do" value="remove" formnovalidate aria-label="Remove ${esc(l.from)}">Remove</button></span></form>`;
+  }).join('');
+  const body = `<p class="lead">Easy addresses for flyers and QR codes. For example, aubreymasjid.org/pledge opens the pledge page. Changes go live about 2 minutes after you save.</p>
+<form method="post" class="card adm__add"><h2>Add a short link</h2>
+<p class="adm__field"><label for="new-from">Short name</label><input id="new-from" name="from" type="text" autocapitalize="none" autocomplete="off" required value="${esc(typed.from)}"><span class="small muted">For example iftar, which becomes aubreymasjid.org/iftar</span></p>
+<p class="adm__field"><label for="new-to">Opens</label><input id="new-to" name="to" type="text" inputmode="url" required value="${esc(typed.to)}"><span class="small muted">A full address starting with https://, or a page of this site such as /ramadan/</span></p>
+<p><button class="btn btn--primary" name="do" value="add">Add and publish</button></p></form>
+<h2 class="adm__h2">Current short links</h2>${rows || '<p class="card muted">No short links yet.</p>'}`;
+  return page('Short links', body, email, flash);
+}
+
+async function saveLinks(request, env, email) {
+  if (!env.GITHUB_TOKEN) return new Response('Not configured', { status: 503 });
+  const form = await request.formData();
+  const action = form.get('do');
+  const from = cleanName(form.get('from') || '');
+  const to = String(form.get('to') || '').trim();
+  const { sha, data } = await readJson(env, LINKS);
+  const at = data.findIndex((l) => l.from === from);
+  const refuse = (why) => links(env, email, { flash: `Not saved. ${esc(why)}`, saved: data, typed: action === 'add' ? { from: form.get('from'), to } : {} });
+
+  let done;
+  if (action === 'add') {
+    if (at >= 0) return refuse(`${from} already exists. Change it in the list below.`);
+    const bad = nameError(from) || targetError(to);
+    if (bad) return refuse(bad);
+    data.push({ from, to });
+    done = `Added ${from}`;
+  } else if (at < 0) {
+    return refuse(`${from} is not in the list any more.`);
+  } else if (action === 'change') {
+    if (data[at].setting) return refuse(`${from} follows a link in Site settings. Change it there.`);
+    if (targetError(to)) return refuse(targetError(to));
+    if (data[at].to === to) return links(env, email, { flash: 'Nothing changed.', saved: data });
+    data[at].to = to;
+    done = `Changed ${from}`;
+  } else if (action === 'remove') {
+    const old = data[at].to;
+    data.splice(at, 1);
+    done = `Removed ${from}${old ? ` (it opened ${old})` : ''}`;
+  } else return new Response('Unknown action', { status: 400 });
+
+  await github(env, 'PUT', `contents/${LINKS}`, {
+    message: `Admin: ${done.replace(/ \(it opened .*/, '')}\n\nChanged in /admin/ by ${email}`,
+    content: toB64(JSON.stringify(data, null, 2) + '\n'), sha, branch: 'main',
+  });
+  return links(env, email, { flash: `${esc(done)}. The website will update in about 2 minutes.`, saved: data });
+}
+
 // ---------- Router ----------
 export async function handleAdmin(request, env, url) {
   // A malformed token counts as not signed in.
@@ -185,6 +247,13 @@ export async function handleAdmin(request, env, url) {
   try {
     if (path === '/admin' || path === '/admin/') return inbox(env, url, email);
     if (path === '/admin/export.csv') return exportCsv(env, url);
+    if (path === '/admin/links/' || path === '/admin/links') {
+      if (request.method === 'POST') {
+        if (request.headers.get('Origin') !== url.origin) return new Response('Bad origin', { status: 403 });
+        return await saveLinks(request, env, email);
+      }
+      return await links(env, email);
+    }
     if (path === '/admin/settings/' || path === '/admin/settings') {
       if (request.method === 'POST') {
         // Only accept saves sent from our own admin page.

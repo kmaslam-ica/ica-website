@@ -1,0 +1,30 @@
+[
+  {
+    "from": "/calendar.ics",
+    "to": "https://calendar.google.com/calendar/ical/c_d882c9569455596c1c88307fc1470d690b03df08ba6ff2442fe387cda9c4c79a%40group.calendar.google.com/public/basic.ics"
+  },
+  {
+    "from": "/fitness",
+    "to": "https://www.lafitness.com/?company=aubreymasjidvouchers"
+  },
+  {
+    "from": "/social-whatsapp",
+    "setting": "social.WhatsApp"
+  },
+  {
+    "from": "/social-youtube",
+    "to": "https://www.youtube.com/channel/UCGAPGRySCEb891dttJAEskg"
+  },
+  {
+    "from": "/tajweed",
+    "to": "https://www.zeffy.com/en-US/ticketing/girls-tajweed-and-quran-recitation-class"
+  },
+  {
+    "from": "/expansion",
+    "to": "https://www.zeffy.com/en-US/donation-form/icas-expansion-project"
+  },
+  {
+    "from": "/pledge",
+    "to": "https://www.zeffy.com/en-US/peer-to-peer/ica-annual-fundraiser?donate=true"
+  }
+]
