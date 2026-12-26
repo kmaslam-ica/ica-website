@@ -8,6 +8,15 @@
   const openMenu = (on) => menu.setAttribute('aria-expanded', on);
   menu.addEventListener('click', () => openMenu(menu.getAttribute('aria-expanded') !== 'true'));
 
+  // ---------- Help switch (remembered on this device) ----------
+  const sw = $('#help-switch');
+  const store = (fn) => { try { return fn(); } catch { return null; } };
+  const help = (on) => { sw.setAttribute('aria-checked', on); document.body.classList.toggle('show-help', on); };
+  if (sw) {
+    help(store(() => localStorage.getItem('admin-help')) === 'on');
+    sw.addEventListener('click', () => { const on = sw.getAttribute('aria-checked') !== 'true'; help(on); store(() => localStorage.setItem('admin-help', on ? 'on' : 'off')); });
+  }
+
   const form = $('#settings');
   if (!form) return;
 
@@ -31,13 +40,6 @@
   }
   const fromHash = () => location.hash.slice(1);
   addEventListener('hashchange', () => open(fromHash(), true));
-
-  // ---------- Help switch (remembered on this device) ----------
-  const sw = $('#help-switch');
-  const store = (fn) => { try { return fn(); } catch { return null; } };
-  const help = (on) => { sw.setAttribute('aria-checked', on); document.body.classList.toggle('show-help', on); };
-  help(store(() => localStorage.getItem('admin-help')) === 'on');
-  sw.addEventListener('click', () => { const on = sw.getAttribute('aria-checked') !== 'true'; help(on); store(() => localStorage.setItem('admin-help', on ? 'on' : 'off')); });
 
   // ---------- Lists: announcements, countdowns and short links ----------
   const nList = $('#notice-list'), cList = $('#count-list'), lList = $('#link-list');
