@@ -27,12 +27,6 @@ const SECTIONS = [
     ['highlight.from', 'Start showing (optional)', 'The first day it shows. Leave it empty to start right away.', 'date'],
     ['highlight.until', 'Hide after (optional)', 'The last day it shows. If you leave it empty, it stays until you switch it off.', 'date'],
   ]],
-  ['jumuah', 'Jumuah', 'Times shown on the home page and the Prayer times page.', [
-    ['jumuah.0.khutbah', '1st Jumuah: khutbah', 'When the first khutbah starts. Write it the way visitors should read it, for example 1:35 PM.', 'text'],
-    ['jumuah.0.salah', '1st Jumuah: prayer', 'When the first Jumuah prayer starts, after the khutbah. For example 1:50 PM.', 'text'],
-    ['jumuah.1.khutbah', '2nd Jumuah: khutbah', 'When the second khutbah starts, for example 2:30 PM.', 'text'],
-    ['jumuah.1.salah', '2nd Jumuah: prayer', 'When the second Jumuah prayer starts, for example 2:45 PM.', 'text'],
-  ]],
   ['ramadan', 'Ramadan', 'Shown on the Ramadan page.', [
     ['ramadan.start', 'Expected first day', 'Shown on the Ramadan page and the home page. Include the day and year, for example Monday, February 8, 2027.', 'text'],
     ['ramadan.taraweeh', 'Taraweeh time', 'A full sentence, for example "Taraweeh starts right after Isha, at about 8:15 PM." While this is empty, the page says the start time is to be confirmed.', 'textarea'],
