@@ -1,9 +1,10 @@
 // Admin area at /admin/: form inbox and site settings.
 // Sign-in is done by Cloudflare Access (Google accounts of the masjid). Every request is checked
 // again here: the Access token must be valid and issued for this app, or nothing is shown.
-// Settings are in admin-settings.js.
+// Settings are in admin-settings.js, the pages for the masjid's TVs in displays.js.
 import FORMS from '../src/data/forms.json';
 import { esc, historyBody, saveSettings, settingsBody } from './admin-settings.js';
+import { DISPLAY_PAGES, displayData, displayPage } from './displays.js';
 
 const TEAM = 'https://ica-it.cloudflareaccess.com';
 
@@ -29,18 +30,22 @@ async function verifyAccess(request, env) {
 }
 
 // ---------- Page shell ----------
-// Groups in the side menu: [heading, [[id, name], ...]]. "inbox" and "history" are their own pages, the rest are parts of Site settings.
+// Groups in the side menu: [heading, [[id, name], ...]]. The ones in PAGES are their own pages, the rest are parts of Site settings.
 const MENU = [
   ['Messages', [['inbox', 'Inbox']]],
   ['News', [['announcements', 'Announcements'], ['countdowns', 'Countdowns'], ['highlight', 'Highlight']]],
-  ['Prayer', [['jumuah', 'Jumuah'], ['ramadan', 'Ramadan']]],
+  ['Prayer', [['prayer-times', 'Prayer times'], ['jumuah', 'Jumuah'], ['ramadan', 'Ramadan']]],
+  ['Displays', [['tvs', 'TVs'], ['slideshow', 'Slideshow']]],
   ['Giving', [['zeffy', 'Zeffy links'], ['zelle', 'Zelle addresses']]],
   ['General', [['contact', 'Contact'], ['social', 'Social media'], ['links', 'Short links']]],
   ['Records', [['history', 'Change history']]],
 ];
-const PAGES = { inbox: '/admin/', history: '/admin/history/' };
+const PAGES = { inbox: '/admin/', history: '/admin/history/', ...Object.fromEntries(Object.keys(DISPLAY_PAGES).map((id) => [id, `/admin/${id}/`])) };
 // Lucide icons (ISC licence)
 const ICONS = {
+  'prayer-times': '<circle cx="12" cy="12" r="10" /> <path d="M12 6v6l4 2" />',
+  tvs: '<path d="m17 2-5 5-5-5" /> <rect width="20" height="15" x="2" y="7" rx="2" />',
+  slideshow: '<path d="m22 11-1.296-1.296a2.4 2.4 0 0 0-3.408 0L11 16" /> <path d="M4 8a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2" /> <circle cx="13" cy="7" r="1" fill="currentColor" /> <rect x="8" y="2" width="14" height="14" rx="2" />',
   countdowns: '<line x1="10" x2="14" y1="2" y2="2" /> <line x1="12" x2="15" y1="14" y2="11" /> <circle cx="12" cy="14" r="8" />',
   social: '<circle cx="18" cy="5" r="3" /> <circle cx="6" cy="12" r="3" /> <circle cx="18" cy="19" r="3" /> <line x1="8.59" x2="15.42" y1="13.51" y2="17.49" /> <line x1="15.41" x2="8.59" y1="6.51" y2="10.49" />',
   history: '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /> <path d="M3 3v5h5" /> <path d="M12 7v5l4 2" />',
@@ -112,6 +117,12 @@ export async function handleAdmin(request, env, url) {
     if (path === '/admin/export.csv') return exportCsv(env, url);
     if (path === '/admin/links/' || path === '/admin/links') return Response.redirect(`${url.origin}/admin/settings/#links`, 302);
     if (path === '/admin/history/' || path === '/admin/history') return page('Change history', await historyBody(env, url), email, 'history');
+    const display = path.split('/')[2];
+    if (Object.hasOwn(DISPLAY_PAGES, display)) return page(...displayPage(display), email, display);
+    if (display === 'displays') {
+      if (request.method !== 'GET' && request.headers.get('Origin') !== url.origin) return new Response('Bad origin', { status: 403 });
+      return await displayData(request, env, path);
+    }
     if (path === '/admin/settings/' || path === '/admin/settings') {
       if (request.method !== 'POST') return page('Site settings', await settingsBody(env), email);
       // Only accept saves sent from our own admin page.
