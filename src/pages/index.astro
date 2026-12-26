@@ -71,7 +71,7 @@ const offer = [
       <article class="panel">
         <p class="eyebrow">Every Friday</p>
         <h2>Jumuah</h2>
-        <dl class="times">
+        <dl class="times" id="jumuah-times">
           {site.jumuah.map((j) => <div><dt>{j.label}</dt><dd>{j.khutbah}</dd><dd class="times__sub">Prayer {j.salah}</dd></div>)}
         </dl>
         <p class="more-link"><a href="/prayers/#jumuah">Parking and details</a></p>

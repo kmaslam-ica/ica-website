@@ -16,6 +16,7 @@ The first half is for anyone who updates the website. The second half is for the
 - [TVs](#tvs)
 - [TV profiles](#tv-profiles)
 - [Slides](#slides)
+- [Special screens](#special-screens)
 - [Overlays](#overlays)
 - [Zeffy links](#zeffy-links)
 - [Zelle addresses](#zelle-addresses)
@@ -60,7 +61,7 @@ Only members of the Google groups **admin@** and **it@** can get in. There is no
 
 Please save everything in one go instead of after every small edit. Each save rebuilds the website.
 
-**Prayer times and the pages under Displays work differently.** Each has its own **Save and publish** button and does not rebuild the website. The TVs follow within about a minute, and the website shows new prayer times right away. These saves are not in the change history: each page shows who saved last.
+**Prayer times, Jumuah and the pages under Displays work differently.** Each has its own **Save and publish** button and does not rebuild the website. The TVs follow within about a minute, and the website shows new prayer times right away. These saves are not in the change history: each page shows who saved last.
 
 ## Inbox
 
@@ -169,36 +170,33 @@ One big message on the home page, for a campaign or a special event.
 
 ![Prayer times](docs/images/displays-prayer-times.png)
 
-The prayer times on this website and on the masjid's TVs. ICA's approved schedule to the end of 2036 is already in. Adhan times are calculated.
+The prayer times on this website and on the masjid's TVs. Everything is calculated for Aubrey, to the end of 2050: adhan with the ISNA method (15 degrees) and the standard Asr, and iqamah from the adhan with ICA's own rules.
 
-> The mobile app (MasjidApps) and the donation kiosks (Madina Apps) do not follow these times. The [Jumuah](#jumuah) and [Ramadan](#ramadan) groups are separate too: if you change those times here, change them there as well.
+> The mobile app (MasjidApps) and the donation kiosks (Madina Apps) do not follow these times. The texts under [Ramadan](#ramadan) are typed by hand too.
 
 | Part | What to do |
 |---|---|
 | **Sunday School days** | Click the Sundays with school, from the calendar the school makes each year. Dhuhr is later on these days. For a weather closure, press **Cancel School This Day** at the top. |
-| **Fajr, Asr and Isha** | Each change starts on its date and stays until the next one. Change, add or remove any of them. |
+| **Fajr, Asr and Isha Iqamah** | The rules, such as minutes after adhan and the earliest and latest time. Iqamah changes on Sundays only, to a quarter of an hour that is right for the whole week. |
+| **Your Own Iqamah Times** | For days that should not follow the rules. Give the first and last day and only the prayers you want to change. |
 | **Dhuhr, Jumuah and Maghrib** | These have no start date: a change counts from the day you save it. |
-| **Next Ramadan** | The first and last day, for the longer time between adhan and iqamah at Maghrib. Correct them after the moon sighting. |
-| **Notices and Hijri Date** | How many days before an iqamah change the TVs and the home page announce it, and a correction for the Hijri date. |
+| **Islamic Months** | Each month begins when Chicago Hilal announces it, which is looked up every hour. Until then the date is the expected one. If ICA decides differently, fill in **Our Own First Day**. Ramadan times and the Hijri date follow. |
+| **Notices** | How many days before an iqamah change the TVs and the home page announce it. |
 
+- **Next Changes** beside the form shows the coming iqamah changes.
 - Before you save, **What Will Change** lists every prayer that moves, and on which dates.
 - Times that cannot be right are refused, such as an iqamah before the prayer begins.
 - **Coming changes are announced by themselves**, with the same words on the TVs and at the top of the home page, until the prayer begins on that day. This includes Dhuhr on Sunday School days.
 
 ## Jumuah
 
-![Jumuah settings](docs/images/admin-jumuah.png)
+![Jumuah khateebs](docs/images/displays-jumuah.png)
 
-These times are typed by hand, for the Jumuah cards on the website. The TVs and the timetable use the ones under [Prayer times](#prayer-times).
+Who gives each khutbah on the coming Fridays, with a topic if you like.
 
-<!-- options:jumuah -->
-| Option | What it does and what to enter |
-|---|---|
-| **1st Jumuah: khutbah** | When the first khutbah starts. Write it the way visitors should read it, for example 1:35 PM. |
-| **1st Jumuah: prayer** | When the first Jumuah prayer starts, after the khutbah. For example 1:50 PM. |
-| **2nd Jumuah: khutbah** | When the second khutbah starts, for example 2:30 PM. |
-| **2nd Jumuah: prayer** | When the second Jumuah prayer starts, for example 2:45 PM. |
-<!-- /options -->
+- The home page and the Prayer times page show the names for the coming Friday. The TVs announce them from three days before.
+- Leave a name empty while it is not known. Nothing is shown for that khutbah.
+- The Jumuah times themselves are under [Prayer times](#prayer-times).
 
 ## Ramadan
 
@@ -231,7 +229,7 @@ These times are typed by hand, for the Jumuah cards on the website. The TVs and 
 A profile says what a TV shows and when it goes quiet. One profile can be used on many TVs.
 
 - Three are ready: **Prayer Times**, **Slideshow** and **Front Screen (Dark)**. To make another, open the one that is most like it and press **Make a Copy**.
-- Switch each part on or off: prayer times, slideshow, overlays, announcements from this website, and iqamah changes. With prayer times and slideshow both on, they take turns.
+- Switch each part on or off: prayer times, slideshow, overlays, announcements from this website, iqamah changes, and Jumuah khateebs. With prayer times and slideshow both on, they take turns.
 - **Quiet** minutes before and after iqamah are set once and follow the prayer times by themselves.
 - **Soft Light for the Front** is for a TV that people face while they pray.
 - A profile that a TV still uses cannot be removed.
@@ -240,11 +238,20 @@ A profile says what a TV shows and when it goes quiet. One profile can be used o
 
 ![Slides](docs/images/displays-slides.png)
 
-The pictures in the slides folder on Google Drive. Each shows all the time until you give it a schedule:
+The pictures in the slides folder on Google Drive. A new picture joins the slideshow by itself within about five minutes. It shows all the time, on every TV with a slideshow, until you switch it off or change this:
+
+- **Where to Show:** the TV profiles that show it. For example, a sisters' event only on the sisters' side.
 
 - **When to Show:** first and last day (it expires by itself), days of the week, and hours of the day.
 - **When Not to Show:** hide it during Jumuah time, or add any day and time to hide it.
 - **Before Iqamah:** show it only in the last minutes before each iqamah, also while the slideshow is quiet.
+- **Copy This Schedule to Other Slides:** set one slide, then choose the slides that should get the same.
+
+## Special screens
+
+![Special screens](docs/images/displays-special.png)
+
+The screens around the prayer: the countdown, the reminders to straighten the rows and silence phones, the quiet screen, and the welcome when there is no slide. Change the words, or upload a picture (3840 × 2160 or 1920 × 1080 is best). When each one shows is set in the [TV profile](#tv-profiles).
 
 ## Overlays
 
@@ -386,7 +393,7 @@ Page texts, photos, the board list and the forms are part of the website's code.
 | **Cloudflare Workers Builds** | Rebuilds and publishes the website after every change to the `main` branch, in 1 to 2 minutes |
 | **Cloudflare Worker** `ica-website` | Serves the website, adds prayer times, events and videos, receives forms, and runs the admin area |
 | **Cloudflare D1** `ica-forms` | Stores form messages. A daily job deletes those older than 2 years |
-| **Cloudflare Worker** `masjid-display-trial` | Runs the masjid's TVs at tv.aubreymasjid.org. The website reads its prayer times there, and the admin pages Prayer times, TVs, TV profiles, Slides and Overlays keep their data there |
+| **Cloudflare Worker** `masjid-display-trial` | Runs the masjid's TVs at tv.aubreymasjid.org. The website reads its prayer times there, and the admin pages Prayer times, Jumuah, TVs, TV profiles, Slides, Special screens and Overlays keep their data there |
 | **Cloudflare Access** | Asks for the Google sign-in before `/admin/` |
 | **Cloudflare Email Sending** | Sends form messages to contact@, from website@aubreymasjid.org |
 
@@ -436,7 +443,7 @@ The admin area needs a key to save settings into GitHub and to show the change h
 | `ACCESS_AUD` | `wrangler.jsonc` | Identifies the Cloudflare Access app "ICA Website Admin". Not a secret. |
 | `DB` | `wrangler.jsonc` | The D1 database `ica-forms` |
 | `EMAIL` | `wrangler.jsonc` | Cloudflare Email Sending |
-| `DISPLAYS` | `wrangler.jsonc` | The Worker of the TVs (tv.aubreymasjid.org). It gives the website its prayer times and has the data of the admin pages Prayer times, TVs, TV profiles, Slides and Overlays. It checks the sign-in again with the same `ACCESS_AUD` |
+| `DISPLAYS` | `wrangler.jsonc` | The Worker of the TVs (tv.aubreymasjid.org). It gives the website its prayer times and has the data of the admin pages Prayer times, Jumuah, TVs, TV profiles, Slides, Special screens and Overlays. It checks the sign-in again with the same `ACCESS_AUD` |
 
 Form recipients are in `src/data/forms.json`. New recipient addresses must first be verified in Cloudflare.
 

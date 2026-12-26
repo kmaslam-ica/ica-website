@@ -34,7 +34,7 @@ const save = (date, by, title, details) => ({ sha: date, commit: { committer: { 
 const history = [
   save('2027-01-14T21:05:00Z', 'admin@example.org', 'Announcements', [['Announcement added', '', 'Schedule change: Maktab is cancelled this Thursday. (link: /events/)']]),
   save('2027-01-12T16:40:00Z', 'it@example.org', 'Phone, Short links', [['Contact: Phone', '(469) 555-0100', '(469) 555-0123'], ['Short link /iftar', '', '/ramadan/']]),
-  save('2027-01-10T02:15:00Z', 'admin@example.org', '2nd Jumuah: khutbah', [['Jumuah: 2nd Jumuah: khutbah', '2:15 PM', '2:30 PM']]),
+  save('2027-01-10T02:15:00Z', 'admin@example.org', 'Email', [['Contact: Email', 'office@example.org', 'info@example.org']]),
 ];
 const messages = [
   { id: 2, form: 'contact', name: 'Sample Visitor', email: 'visitor@example.org', phone: '(555) 010-0100', data: JSON.stringify({ message: 'Assalamu alaikum. Is there parking on Fridays?' }), created_at: '2027-01-14 18:20:00', emailed: 1, ip_country: 'US' },
@@ -104,8 +104,7 @@ for (const id of await page.$$eval('[data-panel]', (all) => all.map((p) => p.dat
 await page.setViewportSize({ width: 1200, height: 760 });
 await page.click('[data-nav="contact"]');
 await page.fill('[name="phone"]', '(469) 555-0123');
-await page.click('[data-nav="jumuah"]');
-await page.fill('[name="jumuah.1.khutbah"]', '2:15 PM');
+await page.fill('[name="email"]', 'info@example.org');
 await page.click('#help-switch');
 await page.waitForTimeout(300);
 await page.screenshot({ path: at('docs/images/admin-save.png') });

@@ -14,7 +14,7 @@ function todayISO() {
 // with times in minutes since midnight. They are set in /admin/prayer-times/. The last good answer is kept for when that Worker does not answer.
 async function prayerTimes(env, ctx, date) {
   const cache = caches.default;
-  const key = new Request('https://cache.internal/prayer-times/v1');
+  const key = new Request('https://cache.internal/prayer-times/v2');
   let data;
   try {
     const res = await env.DISPLAYS.fetch('https://tv.aubreymasjid.org/website.json');
@@ -27,7 +27,7 @@ async function prayerTimes(env, ctx, date) {
     if (!hit) throw e;
     data = await hit.json();
     // Only the table of days is still right on a later day.
-    if (data.today !== date) data = { ...data, hijri: '', sunrise: null, notices: [] };
+    if (data.today !== date) data = { ...data, hijri: '', sunrise: null, notices: [], ...(data.jumuah.date < date && { jumuah: { ...data.jumuah, times: data.jumuah.times.map(({ khateeb, topic, ...t }) => t) } }) };
   }
   if (!data.days[date]) throw new Error(`No prayer times for ${date}`);
   return data;
@@ -48,6 +48,12 @@ ${rows.map((r, i) => `<tr><th scope="row">${r.name}</th><td>${esc(r.adhan)}</td>
 </tbody></table>`;
 }
 
+
+// The coming Jumuah: times, and the khateebs once they are known. The home page has room for one line each.
+const nth = (i) => `${['1st', '2nd', '3rd', '4th'][i]} Jumuah`;
+const fridayOf = (date) => new Intl.DateTimeFormat('en-US', { timeZone: TZ, month: 'long', day: 'numeric' }).format(new Date(`${date}T12:00:00Z`));
+const renderJumuahShort = ({ times }) => times.map((t, i) => `<div><dt>${nth(i)}</dt><dd>${esc(t.khutbah)}</dd><dd class="times__sub">Prayer ${esc(t.prayer)}</dd>${t.khateeb ? `<dd class="times__sub">Khateeb: ${esc(t.khateeb)}</dd>` : ''}</div>`).join('');
+const renderJumuah = ({ date, times }) => times.map((t, i) => `<li class="slot"><h3>${nth(i)}</h3><dl><div><dt>Khutbah</dt><dd>${esc(t.khutbah)}</dd></div><div><dt>Prayer</dt><dd>${esc(t.prayer)}</dd></div></dl>${t.khateeb ? `<p class="slot__khateeb"><span>Khateeb, ${fridayOf(date)}</span><strong>${esc(t.khateeb)}</strong>${t.topic ? `“${esc(t.topic)}”` : ''}</p>` : ''}</li>`).join('');
 
 // ---------- Forms ----------
 
@@ -228,16 +234,18 @@ export default {
 
     const rw = new HTMLRewriter();
     if (path === '/' || path === '/prayers/') {
-      const fill = (id, html) => rw.on(`section#${id}`, { element(el) { el.setInnerContent(html, { html: true }); } });
+      const fill = (id, html, tag = 'section') => rw.on(`${tag}#${id}`, { element(el) { el.setInnerContent(html, { html: true }); } });
       try {
         const times = await prayerTimes(env, ctx, date);
         fill('prayer-times', render(times, date));
+        if (path === '/') fill('jumuah-times', renderJumuahShort(times.jumuah), 'dl'); else fill('jumuah-slots', renderJumuah(times.jumuah), 'ol');
         if (path === '/prayers/') fill('month-times', renderMonth(times.days, date));
         else if (times.notices.length) rw.on('main#main', { element(el) { el.before(renderChanges(times.notices), { html: true }); } });
       } catch (e) {
         console.error('prayer times', e);
         // The page itself holds sample times, which must never pass for real ones.
         fill('prayer-times', '<h2>Prayer times</h2><p class="note">The prayer times are not available right now. Please try again in a few minutes.</p>');
+        if (path === '/') fill('jumuah-times', '<div><dt>The Jumuah times are not available right now.</dt></div>', 'dl'); else fill('jumuah-slots', '<li>The Jumuah times are not available right now.</li>', 'ol');
       }
     }
     if (path === '/' || path === '/events/') {

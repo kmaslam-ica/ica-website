@@ -59,6 +59,13 @@
 .disp #shown { margin: var(--s2) 0; }
 .disp > .bar { max-width: 46rem; }
 
+.disp .copy { margin-top: var(--s4); padding: var(--s3); border-radius: var(--r-sm); background: var(--tint); }
+.disp .copy summary { font-weight: 500; cursor: pointer; }
+.disp .copy + .help:empty, .disp input[type="file"] + .help:empty { display: none; }
+.disp .day span { overflow-wrap: anywhere; }
+.disp .friday { padding-bottom: var(--s4); border-bottom: 1px solid var(--line); }
+.disp img.big { display: block; width: 100%; max-width: 24rem; border-radius: var(--r-sm); }
+
 /* ---------- TVs ---------- */
 .disp .tv { margin-top: var(--s2); padding: var(--s4); border: 1px solid var(--line); border-radius: var(--r); background: var(--card); }
 .disp .tv.new { border-color: var(--gold); background: var(--note); }
