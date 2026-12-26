@@ -10,8 +10,11 @@ The first half is for anyone who updates the website. The second half is for the
 - [Announcements](#announcements)
 - [Countdowns](#countdowns)
 - [Home page highlight](#home-page-highlight)
+- [Prayer times on the TVs](#prayer-times-on-the-tvs)
 - [Jumuah](#jumuah)
 - [Ramadan](#ramadan)
+- [TVs](#tvs)
+- [Slideshow](#slideshow)
 - [Zeffy links](#zeffy-links)
 - [Zelle addresses](#zelle-addresses)
 - [Contact](#contact)
@@ -54,6 +57,8 @@ Only members of the Google groups **admin@** and **it@** can get in. There is no
 - **Two people at once:** if another admin changed the same option after you opened the page, your save is refused, so their work is not overwritten. Reload the page and try again.
 
 Please save everything in one go instead of after every small edit. Each save rebuilds the website.
+
+**Prayer times, TVs and Slideshow work differently.** They belong to the masjid's TVs, not to the website. Each page has its own **Save to the TVs** button, and the TVs follow within about a minute. Nothing on the website changes, and these saves are not in the change history: each page shows who saved last.
 
 ## Inbox
 
@@ -158,6 +163,24 @@ One big message on the home page, for a campaign or a special event.
 
 ![The highlight as a section on the home page](docs/images/site-highlight.png)
 
+## Prayer times on the TVs
+
+![Prayer times for the TVs](docs/images/displays-prayer-times.png)
+
+The iqamah times on the masjid's TVs. ICA's approved schedule to the end of 2036 is already in. Adhan times are calculated.
+
+> For now only the TVs follow these times. The website still takes its times from Masjidal, and the Jumuah and Ramadan groups are separate. A change has to be made in each place.
+
+| Part | What to do |
+|---|---|
+| **Sunday School days** | Click the Sundays with school, from the calendar the school makes each year. Dhuhr is later on these days. For a weather closure, press **Cancel School This Day** at the top. |
+| **Fajr, Asr and Isha** | Each change starts on its date and stays until the next one. Change, add or remove any of them. |
+| **Dhuhr, Jumuah and Maghrib** | These have no start date: a change counts from the day you save it. |
+| **Next Ramadan** | The first and last day, for the longer time between adhan and iqamah at Maghrib. Correct them after the moon sighting. |
+
+- Before you save, **What Will Change** lists every prayer that moves, and on which dates.
+- Times that cannot be right are refused, such as an iqamah before the prayer begins.
+
 ## Jumuah
 
 ![Jumuah settings](docs/images/admin-jumuah.png)
@@ -187,6 +210,21 @@ These times are typed by hand. The five daily prayer times come from Masjidal: s
 | **Zakat-ul-Fitr organizations** | Names of the organizations people can give Zakat-ul-Fitr through, separated by commas. ICA does not collect it. While this is empty, the page says the list is coming. |
 | **Iftar sponsorship link** | The page that opens when someone presses "Sponsor an iftar". Copy the address from Zeffy. |
 <!-- /options -->
+
+## TVs
+
+![TVs](docs/images/displays-tvs.png)
+
+- **A new TV** shows a code and waits. It appears here within a few seconds. Compare the code, say where the TV is and what it shows, and press **Approve**. Block a code that is not on a TV you can see.
+- **Change** moves a TV to another screen: Prayer Times, Slideshow, or the dark Front Screen. Nothing has to be done on the TV itself.
+- **Remove** takes a TV out of use. If it is still on, it asks again with a new code.
+- **Not seen** in red means that the TV is off or has no internet. It keeps showing the last times it had.
+
+## Slideshow
+
+![Slideshow messages](docs/images/displays-slideshow.png)
+
+The messages between the flyers, such as the donation code or the guest WiFi. The preview shows the message you are editing. The flyers themselves are the pictures in the slides folder on Google Drive.
 
 ## Zeffy links
 
@@ -287,7 +325,7 @@ Who changed what in the settings and short links, and when, with the old value c
 
 | What | Where to change it | Shows on the website |
 |---|---|---|
-| Daily prayer times | Masjidal | Within 6 hours |
+| Daily prayer times on the website | Masjidal. The masjid's TVs follow [Prayer times on the TVs](#prayer-times-on-the-tvs) instead | Within 6 hours |
 | Events | The public Google Calendar | Within 1 hour |
 | Event flyers | Attach the picture to the calendar event, from the **Flyers** folder in the **Admin** shared drive. That folder is open to anyone with the link. Pictures from other folders do not show. | Within 1 hour |
 | Who an event is for | Write a tag in the event description, for example `*App-W*` | Within 1 hour |
@@ -321,6 +359,7 @@ Page texts, photos, the board list and the forms are part of the website's code.
 | **Cloudflare Workers Builds** | Rebuilds and publishes the website after every change to the `main` branch, in 1 to 2 minutes |
 | **Cloudflare Worker** `ica-website` | Serves the website, adds prayer times, events and videos, receives forms, and runs the admin area |
 | **Cloudflare D1** `ica-forms` | Stores form messages. A daily job deletes those older than 2 years |
+| **Cloudflare Worker** `masjid-display-trial` | Runs the masjid's TVs at tv.aubreymasjid.org. The admin pages Prayer times, TVs and Slideshow read and save their data there |
 | **Cloudflare Access** | Asks for the Google sign-in before `/admin/` |
 | **Cloudflare Email Sending** | Sends form messages to contact@, from website@aubreymasjid.org |
 
@@ -371,6 +410,7 @@ The admin area needs a key to save settings into GitHub and to show the change h
 | `ACCESS_AUD` | `wrangler.jsonc` | Identifies the Cloudflare Access app "ICA Website Admin". Not a secret. |
 | `DB` | `wrangler.jsonc` | The D1 database `ica-forms` |
 | `EMAIL` | `wrangler.jsonc` | Cloudflare Email Sending |
+| `DISPLAYS` | `wrangler.jsonc` | The Worker of the TVs, for the admin pages Prayer times, TVs and Slideshow. It checks the sign-in again with the same `ACCESS_AUD` |
 
 Form recipients are in `src/data/forms.json`. New recipient addresses must first be verified in Cloudflare.
 
@@ -401,6 +441,7 @@ Pushing to `main` publishes. Admins also save to `main`, so run `git pull --reba
 | `worker/index.js` | Prayer times, events, videos and forms |
 | `worker/admin.js` | Admin sign-in check, page frame and inbox |
 | `worker/admin-settings.js` | Settings page, saving and change history |
+| `worker/displays.js` | The admin pages for the TVs. Their scripts come from the TVs' Worker, their look is in `public/admin-displays.css` |
 | `docs/` | Pictures for this document and the script that refreshes them |
 
 **To add a setting:** add a line with a label and help text to `SECTIONS` in `worker/admin-settings.js`, add its value to `site.json`, and use it on the page.
@@ -421,4 +462,4 @@ Update this file in the same change as the feature it describes. After changing 
 npm run build && node docs/update.mjs
 ```
 
-It rewrites the option tables from the help texts and retakes the `admin-` screenshots, with sample data. The `site-` pictures and the rest of the text are updated by hand.
+It rewrites the option tables from the help texts and retakes the `admin-` screenshots, with sample data. The `site-` and `displays-` pictures and the rest of the text are updated by hand.

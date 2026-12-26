@@ -9,6 +9,8 @@
     "run_worker_first": ["/", "/prayers/", "/events/", "/watch/", "/ramadan/", "/api/*", "/admin", "/admin/*"]
   },
   "d1_databases": [{ "binding": "DB", "database_name": "ica-forms", "database_id": "f919a27f-2271-4b26-b5e9-b6442d33a197" }],
+  // The masjid's TVs (tv.aubreymasjid.org), for the TV pages of the admin area
+  "services": [{ "binding": "DISPLAYS", "service": "masjid-display-trial" }],
   "send_email": [{ "name": "EMAIL" }],
   // Audience tag of the Cloudflare Access app "ICA Website Admin" (an identifier, not a secret)
   "vars": { "ACCESS_AUD": "8b2b33f723aa18d20fc43051a707e672d83d7af50f5573e43134f177237f5c03" },

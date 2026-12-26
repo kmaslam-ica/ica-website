@@ -1,0 +1,93 @@
+/* The pages for the masjid's TVs in the admin area. Their scripts come from the TVs' own Worker (see worker/displays.js) and
+   use these plain class names, so everything here stays inside .disp. */
+.disp { margin-top: var(--s4); font-size: 0.9375rem; }
+.disp > :last-child { margin-top: var(--s4); }
+.disp .split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: var(--s5); align-items: start; }
+.disp .stay { position: sticky; top: calc(61px + var(--s4)); }
+.disp :is(h2, h3) { font-size: 1rem; font-weight: 600; }
+.disp h3 { margin-top: var(--s4); }
+.disp fieldset { min-width: 0; margin: 0; border: 0; }
+.disp .panel { margin-bottom: var(--s4); padding: var(--s4); }
+.disp .panel > h2 { font-size: var(--fs-h3); }
+.disp label { display: block; font-size: var(--fs-sm); font-weight: 500; }
+.disp :is(label small, .help) { display: block; margin: 0; font-size: var(--fs-xs); font-weight: 400; line-height: 1.5; color: var(--muted); }
+.disp :is(input, select) { margin-top: 0.25rem; }
+.disp .row :is(input, select) { max-width: none; }
+.disp input[aria-invalid="true"] { border-color: var(--error); }
+.disp .error { font-size: var(--fs-sm); font-weight: 500; color: var(--error); }
+.disp .status { min-height: 1.5rem; color: var(--ink-2); }
+.disp .status.bad { color: var(--error); font-weight: 500; }
+.disp .row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--s3); margin-top: var(--s3); }
+.disp .row > * { flex: 1 1 10rem; }
+.disp .actions { margin-top: var(--s3); }
+
+.disp button { min-height: 42px; padding: 0.4em 1em; border: 1px solid var(--line-2); border-radius: var(--r-sm); background: var(--bg); color: var(--purple); font-size: 0.9375rem; font-weight: 500; cursor: pointer; }
+.disp button:hover:not(:disabled) { border-color: var(--purple); background: var(--purple-soft); }
+.disp button.main { border-color: var(--btn); background: var(--btn); color: #fff; }
+.disp button.main:hover:not(:disabled) { background: #4a1f7a; }
+.disp button:disabled { opacity: 0.5; }
+.disp .panel > button { margin-top: var(--s3); }
+
+/* ---------- Switches ---------- */
+.disp .switch { display: flex; align-items: center; gap: 0.6rem; min-height: 44px; font-size: 0.9375rem; cursor: pointer; }
+.disp .switch input[type="checkbox"] { appearance: none; flex: none; position: relative; width: 40px; min-height: 0; height: 22px; margin: 0; padding: 0; border: 0; border-radius: 999px; background: #8a8292; cursor: pointer; transition: background 150ms; }
+.disp .switch input[type="checkbox"]::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: transform 150ms; }
+.disp .switch input[type="checkbox"]:checked { background: var(--btn); }
+.disp .switch input[type="checkbox"]:checked::after { transform: translateX(18px); }
+
+/* ---------- Slideshow ---------- */
+.disp #frame { position: relative; padding-top: 56.25%; overflow: hidden; border-radius: var(--r-sm); background: #1a0c2b; }
+/* The TV page is drawn at its real size and scaled down, so the preview matches the TV. */
+.disp #frame iframe { position: absolute; top: 0; left: 0; width: 1920px; height: 1080px; border: 0; transform-origin: 0 0; pointer-events: none; }
+.disp #frame + .status { margin-top: var(--s2); }
+.disp .card { margin-top: var(--s2); padding: 0; border-radius: var(--r-sm); }
+.disp .card > .top { position: static; display: flex; align-items: center; gap: var(--s3); padding: 0.35rem var(--s3); border: 0; background: none; }
+.disp .card > .top .switch { flex: 1; min-width: 0; }
+.disp .card .body { padding: 0 var(--s3) var(--s3); }
+
+/* ---------- TVs ---------- */
+.disp .tv { margin-top: var(--s2); padding: var(--s4); border: 1px solid var(--line); border-radius: var(--r); background: var(--card); }
+.disp .tv.new { border-color: var(--gold); background: var(--note); }
+.disp .tv p { margin: 0; }
+.disp .tv .code { font-size: 1.75rem; font-weight: 600; letter-spacing: 0.12em; line-height: 1.2; }
+.disp .tv .name { font-weight: 600; }
+.disp .tv .line { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s3); }
+.disp .tv .line > div { flex: 1 1 16rem; min-width: 0; }
+.disp .tv .state { font-weight: 500; }
+.disp .tv .state.on { color: #1f6b3b; }
+.theme-dark .disp .tv .state.on { color: #8fd3a5; }
+.disp .tv .state.off { color: var(--error); }
+
+/* ---------- Prayer times ---------- */
+.disp #changes ul { margin: var(--s1) 0 0; padding-left: 1.2rem; }
+.disp #changes li { margin-top: 0.35rem; font-size: var(--fs-sm); }
+.disp #changes strong { display: block; font-weight: 600; }
+.disp #changes .look { color: var(--sand-2); }
+.disp #coming { overflow-x: auto; }
+.disp table { width: 100%; margin-top: var(--s1); border-collapse: collapse; font-size: var(--fs-sm); }
+.disp :is(th, td) { padding: 0.45rem 0.4rem 0.45rem 0; border-bottom: 1px solid var(--line); text-align: left; white-space: nowrap; }
+.disp th { font-weight: 500; }
+.disp td.new { background: var(--purple-soft); color: var(--purple); font-weight: 600; }
+.disp .row.change { gap: var(--s2); padding-bottom: var(--s3); border-bottom: 1px solid var(--line); }
+.disp .row.change > * { flex: 1 1 6.6rem; }
+.disp .row.change > button { flex: 0 0 auto; }
+.disp .today { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s2); margin-block: var(--s3); padding: var(--s3); border-radius: var(--r-sm); background: var(--tint); }
+.disp .today strong { display: block; font-weight: 600; }
+.disp .panel .today p { margin: 0; }
+.disp .month { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem var(--s3); min-width: 0; margin-top: var(--s2); }
+.disp .month h3 { flex: 0 0 8.5rem; margin: 0; font-size: var(--fs-sm); font-weight: 500; }
+.disp .days { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+.disp .day { position: relative; font-weight: 400; cursor: pointer; }
+.disp .day input[type="checkbox"] { position: absolute; width: 100%; height: 100%; min-height: 0; margin: 0; opacity: 0; cursor: pointer; }
+.disp .day span { display: block; min-width: 4.1rem; padding: 0.5rem 0.4rem; border: 1px solid var(--line-2); border-radius: 6px; background: var(--bg); text-align: center; }
+.disp .day input:checked + span { border-color: var(--btn); background: var(--btn); color: #fff; }
+.disp .day input:focus-visible + span { outline: 2px solid var(--purple); outline-offset: 2px; }
+
+@media (max-width: 60rem) {
+  .disp .split { grid-template-columns: minmax(0, 1fr); }
+  .disp .stay { position: static; }
+  /* The save button stays in view, under the logo bar and the menu bar. */
+  .disp .stay:has(> .bar) { display: contents; }
+  .disp .bar { position: sticky; top: 109px; z-index: 2; padding-bottom: var(--s2); background: var(--tint); }
+}
+@media (prefers-reduced-motion: reduce) { .disp .switch input[type="checkbox"], .disp .switch input[type="checkbox"]::after { transition: none; } }
