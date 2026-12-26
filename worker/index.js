@@ -6,83 +6,45 @@ import { handleAdmin } from './admin.js';
 import { videos, liveNow, instagram, renderVideos, renderLive, renderLiveBanner, renderInstagram } from './media.js';
 // Cloudflare Worker: serves the static Astro build and fills in live prayer times.
 const TZ = 'America/Chicago';
-const PRAYERS = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
-const LABELS = { fajr: 'Fajr', dhuhr: 'Dhuhr', asr: 'Asr', maghrib: 'Maghrib', isha: 'Isha' };
-const ALIASES = { dhuhr: ['dhuhr', 'zuhr', 'duhr', 'thuhr'], isha: ['isha', 'ishaa'], fajr: ['fajr'], asr: ['asr'], maghrib: ['maghrib'] };
-
 function todayISO() {
   return new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
 }
 
-async function fetchTimings(env, ctx, start, end) {
+// ICA's own prayer times, from the Worker of the masjid's TVs: { today, hijri, sunrise, notices, days: { date: [{ name, adhan, at, iqamah? }] } },
+// with times in minutes since midnight. They are set in /admin/prayer-times/. The last good answer is kept for when that Worker does not answer.
+async function prayerTimes(env, ctx, date) {
   const cache = caches.default;
-  const key = new Request(`https://cache.internal/masjidal/${start}/${end}`);
-  const hit = await cache.match(key);
-  if (hit) return hit.json();
-  const res = await fetch(`https://api.masjidal.com/timings?start_date=${start}&end_date=${end}`, {
-    headers: { Accept: 'application/vnd.masjidal.com.v1+json', 'x-api-key': (env.MASJIDAL_SERVER_KEY || '').trim(), 'User-Agent': 'ICA-Website/1.0 (+https://www.aubreymasjid.org)' },
-  });
-  if (!res.ok) {
-    throw new Error(`Masjidal ${res.status}: ${(await res.text()).slice(0, 200)}`);
+  const key = new Request('https://cache.internal/prayer-times/v1');
+  let data;
+  try {
+    const res = await env.DISPLAYS.fetch('https://tv.aubreymasjid.org/website.json');
+    if (!res.ok) throw new Error(`Prayer times ${res.status}`);
+    data = await res.json();
+    ctx.waitUntil(cache.put(key, Response.json(data, { headers: { 'Cache-Control': 'max-age=604800' } })));
+  } catch (e) {
+    console.error('prayer times', e);
+    const hit = await cache.match(key);
+    if (!hit) throw e;
+    data = await hit.json();
+    // Only the table of days is still right on a later day.
+    if (data.today !== date) data = { ...data, hijri: '', sunrise: null, notices: [] };
   }
-  const data = await res.json();
-  ctx.waitUntil(cache.put(key, new Response(JSON.stringify(data), { headers: { 'Cache-Control': 'max-age=21600', 'Content-Type': 'application/json' } })));
+  if (!data.days[date]) throw new Error(`No prayer times for ${date}`);
   return data;
 }
 
-// Flatten nested objects into [path, value] pairs so we can find fields whatever the exact shape is.
-function flatten(obj, prefix = '', out = []) {
-  if (obj && typeof obj === 'object') {
-    for (const [k, v] of Object.entries(obj)) flatten(v, prefix ? `${prefix}.${k}` : k, out);
-  } else out.push([prefix.toLowerCase(), obj]);
-  return out;
-}
-
-function findDays(data) {
-  if (Array.isArray(data)) return data;
-  if (!data || typeof data !== 'object') return null;
-  for (const v of Object.values(data)) {
-    const d = findDays(v);
-    if (d && d.length) return d;
-  }
-  return null;
-}
-
-function pick(pairs, name, wantIqamah) {
-  const names = ALIASES[name];
-  const hits = pairs.filter(([p, v]) => v != null && v !== '' && names.some((n) => p.split('.').some((seg) => seg.includes(n))));
-  const iq = (p) => /iqam|jamaa?t|jamah|congreg/.test(p);
-  const found = hits.find(([p]) => (wantIqamah ? iq(p) : !iq(p)));
-  return found ? String(found[1]) : '';
-}
-
-function fmt(t) {
-  if (!t) return '';
-  const m = String(t).match(/(\d{1,2}):(\d{2})(?::\d{2})?\s*([ap]m)?/i);
-  if (!m) return String(t);
-  let h = Number(m[1]);
-  const ap = m[3] ? m[3].toUpperCase() : h >= 12 ? 'PM' : 'AM';
-  if (!m[3]) h = h % 12 || 12;
-  return `${h}:${m[2]} ${ap}`;
-}
+const clock = (min) => `${Math.floor(min / 60) % 12 || 12}:${String(min % 60).padStart(2, '0')}`;
+const fmt = (min) => (min == null ? '' : `${clock(min)} ${min < 720 ? 'AM' : 'PM'}`);
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
-function render(day, date) {
-  const pairs = flatten(day);
-  const rows = PRAYERS.map((p) => ({ name: LABELS[p], adhan: fmt(pick(pairs, p, false)), iqamah: fmt(pick(pairs, p, true)) }));
-  // On Fridays show Jumuah in place of Dhuhr, using Masjidal's jummah times.
-  const isFriday = new Date(`${date}T12:00:00Z`).getUTCDay() === 5;
-  const jummah = pairs.filter(([p, v]) => /jumm?ah\d/.test(p) && v && !/n\/a/i.test(String(v))).map(([, v]) => fmt(v));
-  if (isFriday && jummah.length) rows[1] = { name: 'Jumuah', adhan: '', iqamah: jummah.join(' · ') };
-  const sunrise = fmt((pairs.find(([p]) => p.includes('sunrise') || p.includes('shuruq')) || [])[1]);
-  const hd = String((pairs.find(([p]) => p === 'hijri_date') || [])[1] || '');
-  const hm = String((pairs.find(([p]) => p === 'hijri_month') || [])[1] || '');
-  const hijri = hd && hm ? hd.replace(/^(\d+),\s*(\d+)$/, `$1 ${hm} $2`) : hd || '';
+function render({ days, hijri, sunrise }, date) {
+  // On Fridays Jumuah is in place of Dhuhr, with the times of the khutbahs.
+  const rows = days[date].map((p) => ({ name: p.name, adhan: fmt(p.adhan), iqamah: p.at.map(fmt).join(' · ') }));
   const pretty = new Intl.DateTimeFormat('en-US', { timeZone: TZ, weekday: 'long', month: 'long', day: 'numeric' }).format(new Date(`${date}T12:00:00Z`));
   return `<div class="prayer-head"><div><h2>Prayer times</h2><p class="muted">${esc(pretty)}${hijri ? ' · ' + esc(hijri) : ''}</p></div><a class="btn ghost" href="/prayers/#month">Full month</a></div>
 <table><thead><tr><th scope="col">Prayer</th><th scope="col">Adhan</th><th scope="col">Iqamah</th></tr></thead><tbody>
-${rows.map((r, i) => `<tr><th scope="row">${r.name}</th><td>${esc(r.adhan)}</td><td><strong>${esc(r.iqamah || '')}</strong></td></tr>${i === 0 && sunrise ? `\n<tr class="sunrise"><th scope="row">Sunrise</th><td></td><td>${esc(sunrise)}</td></tr>` : ''}`).join('\n')}
+${rows.map((r, i) => `<tr><th scope="row">${r.name}</th><td>${esc(r.adhan)}</td><td><strong>${esc(r.iqamah)}</strong></td></tr>${i === 0 && sunrise != null ? `\n<tr class="sunrise"><th scope="row">Sunrise</th><td></td><td>${fmt(sunrise)}</td></tr>` : ''}`).join('\n')}
 </tbody></table>`;
 }
 
@@ -93,28 +55,25 @@ ${rows.map((r, i) => `<tr><th scope="row">${r.name}</th><td>${esc(r.adhan)}</td>
 function renderMonth(days, today) {
   const wd = new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', weekday: 'short' });
   const md = new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', month: 'short', day: 'numeric' });
-  const body = days.map((day, n) => {
-    const pairs = flatten(day);
-    // Masjidal's date format is not documented; use it when it is ISO, otherwise count from today.
-    let date = String((pairs.find(([p]) => p === 'date') || [])[1] || '').slice(0, 10);
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
-      const t = Date.parse(String((pairs.find(([p]) => p === 'date') || [])[1] || ''));
-      date = new Date((Number.isNaN(t) ? Date.parse(`${today}T12:00:00Z`) + n * 864e5 : t + 12 * 36e5)).toISOString().slice(0, 10);
-    }
+  const body = Object.keys(days).filter((date) => date >= today).sort().slice(0, 30).map((date) => {
     const d = new Date(`${date}T12:00:00Z`);
-    let cells = PRAYERS.map((p) => { const a = fmt(pick(pairs, p, false)).replace(/ [AP]M/, ''); const i = fmt(pick(pairs, p, true)).replace(/ [AP]M/, ''); return `<td><strong>${esc(i || a)}</strong>${i && a ? `<span>${esc(a)}</span>` : ''}</td>`; }).join('');
-    const fri = d.getUTCDay() === 5 ? ' class="is-fri"' : '';
     // Fridays: the Dhuhr column shows the Jumuah times instead.
-    const jum = pairs.filter(([p, v]) => /jumm?ah\d/.test(p) && v && !/n\/a/i.test(String(v))).map(([, v]) => fmt(v).replace(/ [AP]M/, ''));
-    if (fri && jum.length) cells = cells.split('</td>').map((c, i) => (i === 1 ? `<td><strong>${esc(jum.join(' · '))}</strong><span>Jumuah</span>` : c)).join('</td>');
+    const cells = days[date].map((p) => `<td><strong>${p.at.map(clock).join(' · ')}</strong><span>${p.adhan == null ? 'Jumuah' : clock(p.adhan)}</span></td>`).join('');
+    const fri = d.getUTCDay() === 5 ? ' class="is-fri"' : '';
     return `<tr${date === today ? ' class="is-today" aria-current="date"' : fri}><th scope="row">${wd.format(d)}<span>${md.format(d)}</span></th>${cells}</tr>`;
   }).join('\n');
-  if (!body.trim()) return '';
   return `<h2>Next 30 days</h2><p class="muted">Iqamah in bold, adhan below.</p>
-<div class="month-wrap"><table class="month"><thead><tr><th scope="col">Day</th>${PRAYERS.map((p) => `<th scope="col">${LABELS[p]}</th>`).join('')}</tr></thead><tbody>
+<div class="month-wrap"><table class="month"><thead><tr><th scope="col">Day</th>${['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'].map((p) => `<th scope="col">${p}</th>`).join('')}</tr></thead><tbody>
 ${body}
 </tbody></table></div>`;
 }
+
+// Coming iqamah changes, in the strip under the announcements on the home page. The TVs say the same on the same days.
+// The icon is Lucide's calendar-clock (ISC licence).
+const renderChanges = (notices) => `<div class="notices" role="region" aria-label="Iqamah changes"><div class="notices__group">${notices.map((n) => {
+  const at = n.indexOf(': ') + 1;
+  return `<div class="notice notice--schedule"><div class="container notice__in"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 14v2.2l1.6 1M16 2v4M21 7.5V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h3.5M3 10h5M8 2v4"/><circle cx="16" cy="16" r="6"/></svg><p><strong class="notice__lead">${esc(n.slice(0, at))}</strong>${esc(n.slice(at))}</p></div></div>`;
+}).join('')}</div></div>`;
 
 const FROM = 'ICA Website <website@aubreymasjid.org>';
 
@@ -268,20 +227,17 @@ export default {
     if (!html || !['/', '/prayers/', '/events/', '/watch/', '/ramadan/'].includes(path)) return res;
 
     const rw = new HTMLRewriter();
-    if ((path === '/' || path === '/prayers/') && env.MASJIDAL_SERVER_KEY) {
+    if (path === '/' || path === '/prayers/') {
+      const fill = (id, html) => rw.on(`section#${id}`, { element(el) { el.setInnerContent(html, { html: true }); } });
       try {
-        const data = await fetchTimings(env, ctx, date, date);
-        const days = findDays(data) || [data];
-        const block = render(days[0], date);
-        rw.on('section#prayer-times', { element(el) { el.setInnerContent(block, { html: true }); } });
-      } catch (e) { console.error('prayer times', e); }
-      if (path === '/prayers/') {
-        try {
-          const end = new Date(Date.parse(`${date}T12:00:00Z`) + 29 * 864e5).toISOString().slice(0, 10);
-          const mdata = await fetchTimings(env, ctx, date, end);
-          const html = renderMonth(findDays(mdata) || [], date);
-          if (html) rw.on('section#month-times', { element(el) { el.setInnerContent(html, { html: true }); } });
-        } catch (e) { console.error('month times', e); }
+        const times = await prayerTimes(env, ctx, date);
+        fill('prayer-times', render(times, date));
+        if (path === '/prayers/') fill('month-times', renderMonth(times.days, date));
+        else if (times.notices.length) rw.on('main#main', { element(el) { el.before(renderChanges(times.notices), { html: true }); } });
+      } catch (e) {
+        console.error('prayer times', e);
+        // The page itself holds sample times, which must never pass for real ones.
+        fill('prayer-times', '<h2>Prayer times</h2><p class="note">The prayer times are not available right now. Please try again in a few minutes.</p>');
       }
     }
     if (path === '/' || path === '/events/') {

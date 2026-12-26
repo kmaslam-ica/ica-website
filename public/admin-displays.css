@@ -10,14 +10,14 @@
 .disp .panel { margin-bottom: var(--s4); padding: var(--s4); }
 .disp .panel > h2 { font-size: var(--fs-h3); }
 .disp label { display: block; font-size: var(--fs-sm); font-weight: 500; }
-.disp :is(label small, .help) { display: block; margin: 0; font-size: var(--fs-xs); font-weight: 400; line-height: 1.5; color: var(--muted); }
+.disp .help { display: block; margin: 0; font-size: var(--fs-xs); font-weight: 400; line-height: 1.5; color: var(--muted); }
 .disp :is(input, select) { margin-top: 0.25rem; }
 .disp .row :is(input, select) { max-width: none; }
 .disp input[aria-invalid="true"] { border-color: var(--error); }
 .disp .error { font-size: var(--fs-sm); font-weight: 500; color: var(--error); }
 .disp .status { min-height: 1.5rem; color: var(--ink-2); }
 .disp .status.bad { color: var(--error); font-weight: 500; }
-.disp .row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--s3); margin-top: var(--s3); }
+.disp .row { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--s3); margin-top: var(--s3); }
 .disp .row > * { flex: 1 1 10rem; }
 .disp .actions { margin-top: var(--s3); }
 
@@ -35,7 +35,7 @@
 .disp .switch input[type="checkbox"]:checked { background: var(--btn); }
 .disp .switch input[type="checkbox"]:checked::after { transform: translateX(18px); }
 
-/* ---------- Slideshow ---------- */
+/* ---------- Profiles, slides and overlays ---------- */
 .disp #frame { position: relative; padding-top: 56.25%; overflow: hidden; border-radius: var(--r-sm); background: #1a0c2b; }
 /* The TV page is drawn at its real size and scaled down, so the preview matches the TV. */
 .disp #frame iframe { position: absolute; top: 0; left: 0; width: 1920px; height: 1080px; border: 0; transform-origin: 0 0; pointer-events: none; }
@@ -44,6 +44,20 @@
 .disp .card > .top { position: static; display: flex; align-items: center; gap: var(--s3); padding: 0.35rem var(--s3); border: 0; background: none; }
 .disp .card > .top .switch { flex: 1; min-width: 0; }
 .disp .card .body { padding: 0 var(--s3) var(--s3); }
+.disp .card .body > * + * { margin-top: var(--s3); }
+.disp .card .body > .toggle + .toggle { margin-top: 0; }
+.disp .card .body h3 { margin-top: var(--s4); padding-top: var(--s3); border-top: 1px solid var(--line); }
+.disp .names { flex: 1; min-width: 0; }
+.disp .name { display: block; font-weight: 600; }
+.disp .when-words { font-size: var(--fs-xs); color: var(--muted); }
+.disp .thumb { flex: none; width: 96px; height: 54px; object-fit: contain; border-radius: 4px; background: #1a0c2b; }
+.disp .toggle .adm__help { margin: 0 0 var(--s2); }
+.disp .when > * + * { margin-top: var(--s3); }
+.disp .legend { margin: var(--s3) 0 0.35rem; font-size: var(--fs-sm); font-weight: 500; }
+.disp .legend + .days { margin-top: 0; }
+.disp .when .day span { min-width: 3.2rem; }
+.disp #shown { margin: var(--s2) 0; }
+.disp > .bar { max-width: 46rem; }
 
 /* ---------- TVs ---------- */
 .disp .tv { margin-top: var(--s2); padding: var(--s4); border: 1px solid var(--line); border-radius: var(--r); background: var(--card); }
@@ -70,7 +84,7 @@
 .disp td.new { background: var(--purple-soft); color: var(--purple); font-weight: 600; }
 .disp .row.change { gap: var(--s2); padding-bottom: var(--s3); border-bottom: 1px solid var(--line); }
 .disp .row.change > * { flex: 1 1 6.6rem; }
-.disp .row.change > button { flex: 0 0 auto; }
+.disp .row.change > button { flex: 0 0 auto; align-self: flex-end; }
 .disp .today { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s2); margin-block: var(--s3); padding: var(--s3); border-radius: var(--r-sm); background: var(--tint); }
 .disp .today strong { display: block; font-weight: 600; }
 .disp .panel .today p { margin: 0; }
@@ -83,6 +97,8 @@
 .disp .day input:checked + span { border-color: var(--btn); background: var(--btn); color: #fff; }
 .disp .day input:focus-visible + span { outline: 2px solid var(--purple); outline-offset: 2px; }
 
+/* The help switch stands beside the page's title. */
+@media (min-width: 60.01rem) { .adm__switchrow { margin-top: -3.1rem; } }
 @media (max-width: 60rem) {
   .disp .split { grid-template-columns: minmax(0, 1fr); }
   .disp .stay { position: static; }
